@@ -1,4 +1,10 @@
 export * from './types'
+export {
+  MAX_CONFIG_BYTES,
+  parseConfig,
+  validateConfig,
+  type ConfigValidationResult,
+} from './config'
 
 export {
   clamp,

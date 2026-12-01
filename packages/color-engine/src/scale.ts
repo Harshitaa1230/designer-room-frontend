@@ -22,7 +22,7 @@ const LIGHTNESS_FLOOR = 0.06
 
 /** 8-bit HEX quantizes near-black OKLCH steps, so spacing grows near the floor. */
 function lightnessStep(reference: number): number {
-  return reference < 0.14 ? 0.016 : MIN_LIGHTNESS_STEP
+  return reference < 0.24 ? 0.016 : MIN_LIGHTNESS_STEP
 }
 
 export interface BuildScaleOptions {

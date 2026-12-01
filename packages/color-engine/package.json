@@ -1,12 +1,24 @@
 {
   "name": "@dr/color-engine",
-  "version": "0.1.0",
-  "private": true,
+  "version": "2.0.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "prepare": "npm run build"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "dependencies": {
     "culori": "^4.0.2"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0"
   }
 }

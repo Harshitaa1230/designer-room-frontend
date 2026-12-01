@@ -50,13 +50,20 @@ export function MiniTimeline({
     <section className="design-section design-section--timeline">
       <div className="design-section__header">
         <h3>Color timeline</h3>
-        <span className="design-section__meta">11 shades</span>
+        <span className="design-section__meta">50–950</span>
       </div>
       <div className="design-mini-timeline">
+        <div className="design-mini-timeline__ruler" aria-hidden="true">
+          <span />
+          <span />
+          <div className="design-mini-timeline__scale">
+            {SHADES.map((shade) => <span key={shade}>{shade}</span>)}
+          </div>
+        </div>
         {SCALE_ROLES.map((role) => (
           <div key={role} className="design-mini-timeline__row">
             {lockButton(role, role)}
-            <span className="design-mini-timeline__label">{role.slice(0, 2)}</span>
+            <span className="design-mini-timeline__label">{role}</span>
             <div className="design-mini-timeline__swatches">
               {SHADES.map((shade) => {
                 const active = selected.role === role && selected.shade === shade
@@ -79,7 +86,7 @@ export function MiniTimeline({
 
         <div className="design-mini-timeline__row design-mini-timeline__row--semantic">
           {lockButton('semantic', 'semantic colors')}
-          <span className="design-mini-timeline__label">SM</span>
+          <span className="design-mini-timeline__label">Semantic</span>
           <div className="design-mini-timeline__swatches design-mini-timeline__swatches--semantic">
             {SEMANTIC_NAMES.map((name) => {
               const role = `semantic.${name}` as const
@@ -100,7 +107,6 @@ export function MiniTimeline({
           </div>
         </div>
       </div>
-      <p className="design-mini-timeline__hint">Select a swatch to preview it.</p>
     </section>
   )
 }

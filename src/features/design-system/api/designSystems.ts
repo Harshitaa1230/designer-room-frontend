@@ -19,21 +19,23 @@ export interface DesignSystemPreset {
   tags: string[]
 }
 
-export type ExportFormat = 'css' | 'tailwind' | 'json' | 'figma'
+export type ExportFormat = 'css' | 'tailwind-v4' | 'dtcg' | 'figma' | 'png' | 'pdf'
 
 export interface ExportResult {
   format: ExportFormat
   filename: string
-  content: string
+  content: string | Blob
 }
 
-export const EXPORT_FORMATS: ExportFormat[] = ['css', 'tailwind', 'json', 'figma']
+export const EXPORT_FORMATS: ExportFormat[] = ['css', 'tailwind-v4', 'dtcg', 'figma', 'png', 'pdf']
 
 export const EXPORT_LABELS: Record<ExportFormat, string> = {
   css: 'CSS variables',
-  tailwind: 'Tailwind',
-  json: 'Tokens JSON',
-  figma: 'Figma',
+  'tailwind-v4': 'Tailwind v4',
+  dtcg: 'DTCG JSON',
+  figma: 'Figma variables JSON',
+  png: 'PNG',
+  pdf: 'PDF',
 }
 
 function engineVersionFromExtensions(config: PaletteConfig): 1 | 2 | null {
@@ -72,8 +74,9 @@ export async function listPresets(): Promise<DesignSystemPreset[]> {
 }
 
 export async function listDesignSystems(): Promise<DesignSystem[]> {
-  const { data } = await apiClient.get<DesignSystem[]>('/design-systems')
-  return data.map(mapSystem)
+  const { data } = await apiClient.get<DesignSystem[] | { items: DesignSystem[] }>('/design-systems')
+  const items = Array.isArray(data) ? data : data.items
+  return items.map(mapSystem)
 }
 
 export async function getDesignSystem(id: string): Promise<DesignSystem> {
@@ -125,6 +128,16 @@ export async function forkDesignSystem(id: string): Promise<DesignSystem> {
 }
 
 export async function exportDesignSystem(id: string, format: ExportFormat): Promise<ExportResult> {
+  if (format === 'png' || format === 'pdf') {
+    const { data, headers } = await apiClient.get<Blob>(`/design-systems/${id}/export`, {
+      params: { format },
+      responseType: 'blob',
+    })
+    const disposition = headers['content-disposition']
+    const filename = /filename="?([^";]+)"?/i.exec(disposition ?? '')?.[1] ?? `palette.${format}`
+    return { format, filename, content: data }
+  }
+
   const { data } = await apiClient.get<ExportResult>(`/design-systems/${id}/export`, {
     params: { format },
   })

@@ -6,16 +6,16 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
   return (
     <section className="relative z-10 mx-auto max-w-4xl px-6 pt-6 pb-20 md:pb-28">
       {/* The Glow Card Container */}
-      <div className="relative overflow-hidden rounded-2xl border border-amber-700/20 bg-gradient-to-b from-[#241208]/90 via-[#140a04]/95 to-[#090503] px-6 py-16 text-center shadow-[0_20px_60px_-15px_rgba(217,103,58,0.15)] sm:py-20 md:rounded-3xl">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-accent)] bg-[var(--bg-card)] px-6 py-16 text-center shadow-2xl sm:py-20 md:rounded-3xl">
         {/* Ambient Top Radial Light */}
         <div
-          className="pointer-events-none absolute -top-24 left-1/2 h-[240px] w-[500px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,#ea580c_0%,#c2410c_50%,transparent_75%)] opacity-60 blur-[60px] filter"
+          className="pointer-events-none absolute -top-24 left-1/2 h-[240px] w-[500px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--accent)_0%,var(--accent-strong)_50%,transparent_75%)] opacity-50 blur-[60px] filter"
           aria-hidden="true"
         />
 
         {/* Ambient Subtle Center Light */}
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(249,115,22,0.18)_0%,transparent_60%)] opacity-40"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,var(--accent-soft-hover)_0%,transparent_60%)] opacity-40"
           aria-hidden="true"
         />
 
@@ -33,7 +33,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             strokeWidth="1.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-amber-200"
+            className="text-[var(--accent-soft-text)]"
           >
             {/* 45-degree triangle ruler */}
             <path d="M12 56 L56 56 L12 12 Z" />
@@ -68,7 +68,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             strokeWidth="1.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-amber-200"
+            className="text-[var(--accent-soft-text)]"
           >
             {/* Isometric Cylinder top */}
             <ellipse cx="26" cy="22" rx="14" ry="7" />
@@ -94,7 +94,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             strokeWidth="1.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-amber-200"
+            className="text-[var(--accent-soft-text)]"
           >
             {/* Fountain pen / pen tool nib */}
             <path d="M28 8 L38 24 L32 38 L24 38 L18 24 Z" />
@@ -119,7 +119,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             strokeWidth="1.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-amber-200"
+            className="text-[var(--accent-soft-text)]"
           >
             {/* Small isometric diamond cube 1 */}
             <path d="M36 28 L48 21 L48 35 L36 42 Z" />
@@ -133,12 +133,12 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
         </div>
 
         {/* Floating sparkles */}
-        <div className="pointer-events-none absolute top-12 left-28 text-amber-200 opacity-25">
+        <div className="pointer-events-none absolute top-12 left-28 text-[var(--accent-soft-text)] opacity-25">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z" />
           </svg>
         </div>
-        <div className="pointer-events-none absolute right-32 bottom-14 text-amber-200 opacity-25">
+        <div className="pointer-events-none absolute right-32 bottom-14 text-[var(--accent-soft-text)] opacity-25">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z" />
           </svg>
@@ -146,7 +146,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
 
         {/* Center Headline & Call To Action */}
         <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center">
-          <h2 className="text-2xl leading-snug font-medium tracking-tight text-white sm:text-3xl md:text-[34px]">
+          <h2 className="text-2xl leading-snug font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-[34px]">
             <span>Your room is ready. Come in</span>
             <span className="mt-1 block">and start growing.</span>
           </h2>
@@ -155,7 +155,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             <button
               type="button"
               onClick={() => onOpenAuth?.('signup')}
-              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#f4ece1] px-7 py-3 text-xs font-semibold text-zinc-900 shadow-[0_4px_24px_rgba(0,0,0,0.4)] transition-all duration-200 hover:bg-white active:scale-[0.98] sm:text-sm"
+              className="btn-3d inline-flex cursor-pointer items-center justify-center px-7 py-3 text-xs sm:text-sm"
             >
               Create an Account
             </button>

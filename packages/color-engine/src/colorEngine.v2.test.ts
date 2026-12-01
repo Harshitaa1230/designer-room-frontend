@@ -87,6 +87,14 @@ describe('Color Engine v2 properties', () => {
     )
   })
 
+  it('keeps near-black dark ramps strictly monotonic after HEX quantization', () => {
+    const palette = generatePalette(configFor('#043716'), 0, 'dark')
+    for (const role of SCALE_ROLES) {
+      const lightness = SHADES.map((shade) => oklchInfo(palette[role][shade]).l)
+      expect(lightness.every((value, index) => index === 0 || lightness[index - 1] > value)).toBe(true)
+    }
+  })
+
   it('meets WCAG scale targets unless the exact anchor occupies that step', () => {
     fc.assert(
       fc.property(arbitraryHex, (primary) => {

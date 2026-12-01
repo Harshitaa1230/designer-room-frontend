@@ -1,5 +1,7 @@
 # @dr/color-engine
 
+Build the distributable ESM package and declarations with `npm run build --workspace=@dr/color-engine`.
+
 Craftroom’s client-side color engine. It turns a small config-only payload into a complete palette and provides contrast, conversion, export, and migration helpers.
 
 The backend never receives computed palettes. Engine version is carried through `extensions.colorEngineVersion` so the strict backend config validator stays unchanged.

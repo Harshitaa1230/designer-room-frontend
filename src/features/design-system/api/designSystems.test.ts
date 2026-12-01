@@ -76,6 +76,15 @@ describe('design systems API', () => {
     expect(apiClient.get).toHaveBeenCalledWith('/design-systems/id/export', { params: { format: 'css' } })
   })
 
+  it('reads the paged list envelope and still tolerates an older array response', async () => {
+    const item = { id: 'system-1', config, visibility: 'private' as const }
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: { items: [item], nextCursor: null } })
+    await expect(listDesignSystems()).resolves.toEqual([item])
+
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: [item] })
+    await expect(listDesignSystems()).resolves.toEqual([item])
+  })
+
   it('never sends computed colors in an autosave payload', async () => {
     vi.mocked(apiClient.patch).mockResolvedValue({ data: {} })
 
@@ -108,6 +117,6 @@ describe('design systems API', () => {
   })
 
   it('exposes exactly the four documented export formats', () => {
-    expect(EXPORT_FORMATS).toEqual(['css', 'tailwind', 'json', 'figma'])
+    expect(EXPORT_FORMATS).toEqual(['css', 'tailwind-v4', 'dtcg', 'figma', 'png', 'pdf'])
   })
 })

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Download, Moon, Redo2, Save, Share2, Sun, Undo2, GitFork } from 'lucide-react'
+import logo from '@/assets/logo.svg'
 import type { PreviewMode, SaveStatus } from '@/features/design-system/state/usePaletteStore'
 import {
   ICON_BUTTON_CLASS,
@@ -58,8 +59,9 @@ export function TopBar({
   return (
     <header className="design-toolbar">
       <div className="design-toolbar__identity">
-        <Link to="/" className="design-wordmark">
-          Designers Room
+        <Link to="/" className="design-brand" aria-label="Designers Room home">
+          <img src={logo} alt="Designers Room" className="h-5 w-auto shrink-0 dark:invert-0 light:invert sm:h-6" />
+          <span className="design-brand__beta">BETA</span>
         </Link>
         <span className="design-toolbar__divider" aria-hidden="true" />
 

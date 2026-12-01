@@ -8,13 +8,13 @@ export interface DtcgDocument {
 }
 
 export function exportDtcg(palette: GeneratedPalette): DtcgDocument {
-  const document: DtcgDocument = {
+  const tokenDocument: DtcgDocument = {
     $description: `Craftroom color palette · engine v${palette.engineVersion} · ${palette.meta.mode}`,
   }
 
   for (const token of paletteTokens(palette)) {
     const path = token.name.replace(/^--/, '').split('-')
-    let group = document as Record<string, unknown>
+    let group = tokenDocument as Record<string, unknown>
     for (const segment of path.slice(0, -1)) {
       const existing = group[segment]
       if (!existing || typeof existing !== 'object') group[segment] = {}
@@ -27,5 +27,5 @@ export function exportDtcg(palette: GeneratedPalette): DtcgDocument {
     }
   }
 
-  return document
+  return tokenDocument
 }

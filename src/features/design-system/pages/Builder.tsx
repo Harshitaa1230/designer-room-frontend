@@ -176,19 +176,11 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
   }, [requireAuth, saveCurrent, status])
 
   const openExport = useCallback(
-    async (format: ExportFormat = 'css') => {
-      if (status !== 'authed') {
-        requireAuth({ kind: 'export', format }, 'Sign in to export this palette in your chosen format.')
-        return
-      }
-      if (usePaletteStore.getState().dirty || !usePaletteStore.getState().systemId) {
-        const system = await saveCurrent()
-        if (!system) return
-      }
+    (format: ExportFormat = 'css') => {
       setExportFormat(format)
       setExportOpen(true)
     },
-    [requireAuth, saveCurrent, status],
+    [],
   )
 
   useEffect(() => {
@@ -253,7 +245,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
   return (
     <div className="design-editor relative flex h-dvh min-h-[640px] flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Seo
-        title={readOnly ? `${name} · Designers Room` : 'Color System Builder · Designers Room'}
+        title={readOnly ? `${name} · Designers Room` : 'Craftroom · Designers Room'}
         description="Build, preview, and export a complete color system."
         noindex={!readOnly}
       />
@@ -281,7 +273,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
         <div className="design-subbar">
           <span className="design-subbar__label">
             <span className="design-subbar__dot" aria-hidden="true" />
-            Palette studio
+            Craftroom
           </span>
           <div className="design-subbar__actions">
             <div className="hidden items-center gap-1 lg:flex" aria-label="Panel visibility">
@@ -324,7 +316,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
               {controls}
             </section>
             <section className={`${PANEL_CLASS} min-h-[34rem]`} aria-label="Live preview">
-              <PreviewCard palette={palette} selected={selected} mode={previewMode} />
+              <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
             </section>
           </div>
         ) : (
@@ -337,7 +329,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
 
             <Panel defaultSize="80%" minSize="60%">
               <div className={`${PANEL_CLASS} h-full rounded-none border-l-0`}>
-                <PreviewCard palette={palette} selected={selected} mode={previewMode} />
+                <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
               </div>
             </Panel>
           </Group>
@@ -360,6 +352,10 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
             key={exportFormat}
             open={exportOpen}
             systemId={systemId}
+            allowRemoteExports={status === 'authed'}
+            config={config}
+            name={name}
+            mode={previewMode}
             initialFormat={exportFormat}
             onClose={() => setExportOpen(false)}
           />

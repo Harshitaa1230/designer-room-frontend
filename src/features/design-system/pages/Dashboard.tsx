@@ -39,7 +39,7 @@ export function DesignSystemsDashboard() {
               My design systems
             </h1>
             <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-[var(--text-body)]">
-              Every palette you saved, ready to open or delete.
+              Your saved palettes, all in one place.
             </p>
           </div>
           <Link to="/craftroom" className="btn-3d inline-flex items-center gap-2 px-5 py-2.5 text-sm">

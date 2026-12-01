@@ -39,9 +39,9 @@ describe('engine exports', () => {
   })
 
   it('writes DTCG JSON tokens', () => {
-    const document = exportDtcg(generatePalette(config)) as unknown as Record<string, Record<string, unknown>>
-    expect(document.$description).toContain('engine v2')
-    expect(document.primary['600']).toMatchObject({ $type: 'color' })
+    const tokenDocument = exportDtcg(generatePalette(config)) as unknown as Record<string, Record<string, unknown>>
+    expect(tokenDocument.$description).toContain('engine v2')
+    expect(tokenDocument.primary['600']).toMatchObject({ $type: 'color' })
   })
 
   it('writes Figma variables and dispatches formats', () => {
