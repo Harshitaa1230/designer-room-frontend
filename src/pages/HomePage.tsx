@@ -1,6 +1,5 @@
 import { GradientBackground } from '@/components/GradientBackground'
 import { Hero } from '@/components/Hero'
-import { FeaturesSection } from '@/components/FeaturesSection'
 import { Seo } from '@/components/Seo'
 import { organizationJsonLd, websiteJsonLd } from '@/components/seo-data'
 
@@ -18,9 +17,6 @@ export function HomePage() {
         <GradientBackground />
         <Hero />
       </div>
-
-      {/* What's inside — feature list */}
-      <FeaturesSection />
     </div>
   )
 }

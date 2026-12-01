@@ -14,15 +14,10 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
 /**
  * Endpoints that resolve auth themselves: they are never replayed through the
- * 401 → refresh → retry cycle (refresh must not call itself, and TOTP
- * responses are failures of user input, not of the session).
+ * 401 → refresh → retry cycle. Refresh must not call itself, and the Google
+ * entry point performs a full browser redirect.
  */
-const NON_REFRESHABLE_PATHS = [
-  '/auth/refresh',
-  '/auth/totp/challenge',
-  '/auth/totp/recover',
-  '/auth/google',
-]
+const NON_REFRESHABLE_PATHS = ['/auth/refresh', '/auth/google']
 
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken
@@ -158,23 +153,6 @@ export async function logout(): Promise<void> {
 
 export async function logoutAll(): Promise<void> {
   await apiClient.post('/auth/logout-all')
-}
-
-async function mfaExchange(path: '/auth/totp/challenge' | '/auth/totp/recover', mfaToken: string, code: string): Promise<string> {
-  const { data } = await apiClient.post<{ access_token: string }>(path, { mfaToken, code })
-  return data.access_token
-}
-
-export function totpChallenge(mfaToken: string, code: string): Promise<string> {
-  return mfaExchange('/auth/totp/challenge', mfaToken, code)
-}
-
-export function totpRecover(mfaToken: string, code: string): Promise<string> {
-  return mfaExchange('/auth/totp/recover', mfaToken, code)
-}
-
-export async function completeMfaSession(access_token: string): Promise<boolean> {
-  return establishSession(access_token)
 }
 
 // ── Error helpers ────────────────────────────────────────────────────────────

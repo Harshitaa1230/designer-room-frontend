@@ -2,13 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /craftroom
+Disallow: /design-systems
 Disallow: /auth/
 Disallow: /attempts/
-Disallow: /guidebook/
-Disallow: /roadmaps/
 Disallow: /weeks/
 Disallow: /challenges/
-Disallow: /guidebook/
 Disallow: /challenge/
 
 User-agent: GPTBot

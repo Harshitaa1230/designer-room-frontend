@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@dr/color-engine': fileURLToPath(new URL('./packages/color-engine/src/index.ts', import.meta.url)),
     },
   },
   test: {

@@ -1,38 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/roadmaps",
-      "destination": "/guidebook",
-      "permanent": true
-    },
-    {
-      "source": "/roadmaps/:id",
-      "destination": "/guidebook/:id",
-      "permanent": true
-    },
-    {
-      "source": "/weeks",
-      "destination": "/challenge",
-      "permanent": true
-    },
-    {
-      "source": "/weeks/:id",
-      "destination": "/challenge/week/:id",
-      "permanent": true
-    },
-    {
-      "source": "/challenges",
-      "destination": "/challenge",
-      "permanent": true
-    },
-    {
-      "source": "/challenges/:id",
-      "destination": "/challenge/:id",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/assets/:path*",
@@ -48,7 +16,11 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/admin",
+      "source": "/craftroom",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/design-systems",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
@@ -56,58 +28,21 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/waitlist",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/leaderboard",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
       "source": "/auth/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/guidebook/:id",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/challenge/week/:id",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/guidebook/:roadmapId/:topicId",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/challenge/:id",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/attempts/:id",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ],
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://auth.anviklabs.site/:path*"
+      "destination": "https://api.anviklabs.site/:path*"
     },
     { "source": "/", "destination": "/index.html" },
-    { "source": "/guidebook", "destination": "/guidebook/index.html" },
-    { "source": "/guidebook/:id", "destination": "/guidebook/index.html" },
-    { "source": "/guidebook/:roadmapId/:topicId", "destination": "/guidebook/index.html" },
-    { "source": "/challenge", "destination": "/challenge/index.html" },
-    { "source": "/challenge/week/:id", "destination": "/challenge/index.html" },
-    { "source": "/challenge/:id", "destination": "/challenge/index.html" },
-    { "source": "/community", "destination": "/community/index.html" },
-    { "source": "/leaderboard", "destination": "/leaderboard/index.html" },
-    { "source": "/waitlist", "destination": "/waitlist/index.html" },
     { "source": "/login", "destination": "/login/index.html" },
     { "source": "/auth/callback", "destination": "/login/index.html" },
-    { "source": "/auth/mfa", "destination": "/login/index.html" },
     { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/attempts/:id", "destination": "/challenge/index.html" }
+    { "source": "/craftroom", "destination": "/index.html" },
+    { "source": "/design-systems", "destination": "/index.html" },
+    { "source": "/s/:slug", "destination": "/index.html" }
   ]
 }

@@ -18,7 +18,8 @@
 
     /* Path aliases */
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@dr/color-engine": ["../packages/color-engine/src/index.ts"]
     },
 
     /* Linting */

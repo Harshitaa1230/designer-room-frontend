@@ -1,0 +1,426 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
+import { Menu, PanelLeft, PanelRight, Sparkles } from 'lucide-react'
+import { generatePalette, type ColorRole, type ColorSelection } from '@dr/color-engine'
+import {
+  createDesignSystem,
+  designSystemError,
+  getDesignSystem,
+  renameDesignSystem,
+  updateDesignSystemConfig,
+  type DesignSystem,
+  type ExportFormat,
+} from '@/features/design-system/api/designSystems'
+import { useAutosave } from '@/features/design-system/state/useAutosave'
+import {
+  consumePendingBuilderAction,
+  rememberPendingBuilderAction,
+  type PendingBuilderAction,
+} from '@/features/design-system/state/pendingAction'
+import {
+  createDefaultConfig,
+  normalizePaletteConfig,
+  usePaletteStore,
+  type PreviewMode,
+} from '@/features/design-system/state/usePaletteStore'
+import { TopBar } from '@/features/design-system/components/TopBar'
+import { LeftPanel } from '@/features/design-system/components/LeftPanel'
+import { PreviewCard } from '@/features/design-system/components/PreviewCard'
+import { Inspector } from '@/features/design-system/components/Inspector'
+import { ExportModal } from '@/features/design-system/components/ExportModal'
+import { SharePopover } from '@/features/design-system/components/SharePopover'
+import { LoginPrompt } from '@/features/design-system/components/LoginPrompt'
+import { UpgradeDialog } from '@/features/design-system/components/UpgradeDialog'
+import { Seo } from '@/components/Seo'
+import { rememberAuthRedirect } from '@/lib/authRedirect'
+import { useAuthStore } from '@/store/auth'
+import { PANEL_CLASS, SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
+
+interface BuilderProps {
+  readOnly?: boolean
+  initialSystem?: DesignSystem | null
+  onFork?: () => void
+}
+
+interface LoginState {
+  action: PendingBuilderAction
+  message: string
+}
+
+function useIsCompactEditor() {
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
+  )
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1023px)')
+    const update = () => setCompact(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  return compact
+}
+
+export function Builder({ readOnly = false, initialSystem = null, onFork }: BuilderProps) {
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const status = useAuthStore((state) => state.status)
+  const compact = useIsCompactEditor()
+
+  const storedName = usePaletteStore((state) => state.name)
+  const storedConfig = usePaletteStore((state) => state.config)
+  const storedSelected = usePaletteStore((state) => state.selected)
+  const storedPreviewMode = usePaletteStore((state) => state.previewMode)
+  const systemId = usePaletteStore((state) => state.systemId)
+  const slug = usePaletteStore((state) => state.slug)
+  const visibility = usePaletteStore((state) => state.visibility)
+  const storedSaveStatus = usePaletteStore((state) => state.saveStatus)
+  const dirty = usePaletteStore((state) => state.dirty)
+  const errorMessage = usePaletteStore((state) => state.errorMessage)
+  const historyLength = usePaletteStore((state) => state.history.length)
+  const futureLength = usePaletteStore((state) => state.future.length)
+
+  const [shareOpen, setShareOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('css')
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [login, setLogin] = useState<LoginState | null>(null)
+  const [readOnlyName] = useState(() => initialSystem?.name ?? 'Untitled palette')
+  const [readOnlyConfig] = useState(() => normalizePaletteConfig(initialSystem?.config) ?? createDefaultConfig())
+  const [readOnlySelected, setReadOnlySelected] = useState<ColorSelection>(() => ({ role: 'primary', shade: 600 }))
+  const [readOnlyPreviewMode, setReadOnlyPreviewMode] = useState<PreviewMode>('dark')
+
+  const name = readOnly ? readOnlyName : storedName
+  const config = readOnly ? readOnlyConfig : storedConfig
+  const selected = readOnly ? readOnlySelected : storedSelected
+  const previewMode = readOnly ? readOnlyPreviewMode : storedPreviewMode
+  const saveStatus = readOnly ? 'Saved' : storedSaveStatus
+  const savedNameRef = useRef(name)
+  const pendingHandledRef = useRef(false)
+
+  const palette = useMemo(
+    () => generatePalette(config, 0, previewMode === 'dark' ? 'dark' : 'light'),
+    [config, previewMode],
+  )
+  const idParam = searchParams.get('id')
+
+  useAutosave({ enabled: !readOnly && status === 'authed', systemId })
+
+  const openedQuery = useQuery({
+    queryKey: ['design-system', idParam],
+    queryFn: () => getDesignSystem(idParam!),
+    enabled: !readOnly && status === 'authed' && Boolean(idParam),
+    retry: false,
+  })
+
+  useEffect(() => {
+    if (!readOnly && openedQuery.data) usePaletteStore.getState().loadSystem(openedQuery.data)
+  }, [openedQuery.data, readOnly])
+
+  useEffect(() => {
+    if (saveStatus === 'Saved') savedNameRef.current = name
+  }, [name, saveStatus])
+
+  const requireAuth = useCallback((action: PendingBuilderAction, message: string) => {
+    setLogin({ action, message })
+  }, [])
+
+  const saveCurrent = useCallback(async (): Promise<DesignSystem | null> => {
+    const state = usePaletteStore.getState()
+    if (status !== 'authed') {
+      requireAuth({ kind: 'save' }, 'Sign in to save this palette to your design systems.')
+      return null
+    }
+
+    state.setSaveStatus('Saving')
+    state.setErrorMessage(null)
+    try {
+      const safeName = state.name.trim() || 'Untitled palette'
+      let system: DesignSystem
+      if (!state.systemId) {
+        system = await createDesignSystem({
+          name: safeName,
+          config: state.config,
+          visibility: state.visibility,
+        })
+      } else {
+        if (savedNameRef.current !== safeName) {
+          await renameDesignSystem(state.systemId, safeName)
+        }
+        system = state.dirty
+          ? await updateDesignSystemConfig(state.systemId, state.config)
+          : await getDesignSystem(state.systemId)
+      }
+      savedNameRef.current = system.name
+      state.markSaved(system)
+      return system
+    } catch (error) {
+      state.setSaveStatus('Error')
+      state.setErrorMessage(designSystemError(error, 'Could not save your palette.'))
+      return null
+    }
+  }, [requireAuth, status])
+
+  const openShare = useCallback(async () => {
+    if (status !== 'authed') {
+      requireAuth({ kind: 'share' }, 'Sign in to choose who can open this palette.')
+      return
+    }
+    if (!usePaletteStore.getState().systemId) {
+      const system = await saveCurrent()
+      if (!system) return
+    }
+    setShareOpen(true)
+  }, [requireAuth, saveCurrent, status])
+
+  const openExport = useCallback(
+    async (format: ExportFormat = 'css') => {
+      if (status !== 'authed') {
+        requireAuth({ kind: 'export', format }, 'Sign in to export this palette in your chosen format.')
+        return
+      }
+      if (usePaletteStore.getState().dirty || !usePaletteStore.getState().systemId) {
+        const system = await saveCurrent()
+        if (!system) return
+      }
+      setExportFormat(format)
+      setExportOpen(true)
+    },
+    [requireAuth, saveCurrent, status],
+  )
+
+  useEffect(() => {
+    if (readOnly || status !== 'authed' || pendingHandledRef.current) return
+    pendingHandledRef.current = true
+    const action = consumePendingBuilderAction()
+    if (!action) return
+
+    void (async () => {
+      if (action.kind === 'save') await saveCurrent()
+      if (action.kind === 'share') {
+        const system = await saveCurrent()
+        if (system) setShareOpen(true)
+      }
+      if (action.kind === 'export') {
+        const system = await saveCurrent()
+        if (system) {
+          setExportFormat(action.format)
+          setExportOpen(true)
+        }
+      }
+    })()
+  }, [readOnly, saveCurrent, status])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return
+      event.preventDefault()
+      if (event.shiftKey) usePaletteStore.getState().redo()
+      else usePaletteStore.getState().undo()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const leftRef = usePanelRef()
+  const inspectorRef = usePanelRef()
+
+  const togglePanel = (ref: { current: { isCollapsed: () => boolean; collapse: () => void; expand: () => void } | null }) => {
+    const panel = ref.current
+    if (!panel) return
+    if (panel.isCollapsed()) panel.expand()
+    else panel.collapse()
+  }
+
+  const controls = (
+    <LeftPanel
+      config={config}
+      palette={palette}
+      selected={selected}
+      readOnly={readOnly}
+      onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
+      onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
+      onSelect={(selection) =>
+        readOnly ? setReadOnlySelected(selection) : usePaletteStore.getState().setSelected(selection)
+      }
+      onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
+    />
+  )
+
+  const inspector = (
+    <Inspector
+      config={config}
+      palette={palette}
+      selected={selected}
+      readOnly={readOnly}
+      onOverride={(key, color, mergeKey) => usePaletteStore.getState().setOverrideForKey(key, color, mergeKey ?? undefined)}
+      onReset={(key) => usePaletteStore.getState().resetOverrideForKey(key)}
+      onSetBase={(role, color) => usePaletteStore.getState().setBaseColor(role, color)}
+      onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
+    />
+  )
+
+  return (
+    <div className="design-editor relative flex h-dvh min-h-[640px] flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
+      <Seo
+        title={readOnly ? `${name} · Designers Room` : 'Color System Builder · Designers Room'}
+        description="Build, preview, and export a complete color system."
+        noindex={!readOnly}
+      />
+
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        <TopBar
+          readOnly={readOnly}
+          name={name}
+          saveStatus={saveStatus}
+          canUndo={historyLength > 0}
+          canRedo={futureLength > 0}
+          previewMode={previewMode}
+          onNameChange={(value) => usePaletteStore.getState().setName(value)}
+          onUndo={() => usePaletteStore.getState().undo()}
+          onRedo={() => usePaletteStore.getState().redo()}
+          onPreviewModeChange={(mode) =>
+            readOnly ? setReadOnlyPreviewMode(mode) : usePaletteStore.getState().setPreviewMode(mode)
+          }
+          onSave={() => void saveCurrent()}
+          onFork={() => onFork?.()}
+          onOpenShare={() => void openShare()}
+          onOpenExport={() => void openExport()}
+        />
+
+        <div className="design-subbar">
+          <span className="design-subbar__label">
+            <span className="design-subbar__dot" aria-hidden="true" />
+            Palette studio
+          </span>
+          <div className="design-subbar__actions">
+            <div className="hidden items-center gap-1 lg:flex" aria-label="Panel visibility">
+              <button type="button" onClick={() => togglePanel(leftRef)} className={SUBTLE_BUTTON_CLASS}>
+                <PanelLeft className="size-3.5" aria-hidden="true" />
+                Controls
+              </button>
+              <button type="button" onClick={() => togglePanel(inspectorRef)} className={SUBTLE_BUTTON_CLASS}>
+                <PanelRight className="size-3.5" aria-hidden="true" />
+                Inspector
+              </button>
+            </div>
+            {!readOnly && (
+              <>
+                {config.engineVersion !== 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeOpen(true)}
+                    className={SUBTLE_BUTTON_CLASS}
+                    title="Preview the v2 color engine before upgrading"
+                  >
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    Upgrade to v2
+                  </button>
+                )}
+                <button type="button" onClick={() => usePaletteStore.getState().resetToNew()} className={SUBTLE_BUTTON_CLASS}>
+                  <Menu className="size-3.5" aria-hidden="true" />
+                  New palette
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {(errorMessage || openedQuery.isError) && (
+          <div role="alert" className="design-alert">
+            {errorMessage ?? designSystemError(openedQuery.error, 'Could not open this palette.')}
+          </div>
+        )}
+
+        {compact ? (
+          <div className="design-compact">
+            <section className={`${PANEL_CLASS} min-h-[22rem]`} aria-label="Palette controls">
+              {controls}
+            </section>
+            <section className={`${PANEL_CLASS} min-h-[30rem]`} aria-label="Live preview">
+              <PreviewCard palette={palette} config={config} mode={previewMode} />
+            </section>
+            <section className={`${PANEL_CLASS} min-h-[26rem]`} aria-label="Color inspector">
+              {inspector}
+            </section>
+          </div>
+        ) : (
+          <Group orientation="horizontal" className="min-h-0 flex-1">
+            <Panel id="controls" defaultSize="20%" minSize="14%" collapsible collapsedSize="0%" panelRef={leftRef}>
+              <div className={`${PANEL_CLASS} h-full rounded-r-none border-l-0`}>{controls}</div>
+            </Panel>
+
+            <Separator className="design-separator w-1" />
+
+            <Panel defaultSize="55%" minSize="32%">
+              <div className={`${PANEL_CLASS} h-full rounded-none border-x-0`}>
+                <PreviewCard palette={palette} config={config} mode={previewMode} />
+              </div>
+            </Panel>
+
+            <Separator className="design-separator w-1" />
+
+            <Panel id="inspector" defaultSize="25%" minSize="17%" collapsible collapsedSize="0%" panelRef={inspectorRef}>
+              <div className={`${PANEL_CLASS} h-full rounded-l-none border-r-0`}>{inspector}</div>
+            </Panel>
+          </Group>
+        )}
+      </div>
+
+      {!readOnly && (
+        <>
+          <div className="relative z-40">
+            <SharePopover
+              open={shareOpen}
+              systemId={systemId}
+              slug={slug}
+              visibility={visibility}
+              onClose={() => setShareOpen(false)}
+              onVisibilityChange={(next) => usePaletteStore.getState().setVisibility(next)}
+            />
+          </div>
+          <ExportModal
+            key={exportFormat}
+            open={exportOpen}
+            systemId={systemId}
+            initialFormat={exportFormat}
+            onClose={() => setExportOpen(false)}
+          />
+        </>
+      )}
+
+      <UpgradeDialog
+        open={upgradeOpen && !readOnly && config.engineVersion !== 2}
+        config={config}
+        onClose={() => setUpgradeOpen(false)}
+        onConfirm={() => {
+          usePaletteStore.getState().upgradeToV2()
+          setUpgradeOpen(false)
+        }}
+      />
+
+      {login && (
+        <LoginPrompt
+          message={login.message}
+          onClose={() => setLogin(null)}
+          onContinue={() => {
+            rememberPendingBuilderAction(login.action)
+            rememberAuthRedirect(`${location.pathname}${location.search}`)
+            setLogin(null)
+          }}
+        />
+      )}
+
+      {!readOnly && dirty && status === 'authed' && systemId && (
+        <span className="sr-only" aria-live="polite">
+          Unsaved changes will be saved automatically in two seconds.
+        </span>
+      )}
+    </div>
+  )
+}

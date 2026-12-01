@@ -1,25 +1,25 @@
+/* eslint-disable react-refresh/only-export-components */
 import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 
 import { AppLayout } from '@/App'
-import { RequireAdmin, RequireAuth } from '@/components/RequireAuth'
+import { RequireAuth } from '@/components/RequireAuth'
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
-const RoadmapsPage = lazy(() => import('@/pages/RoadmapsPage').then((module) => ({ default: module.RoadmapsPage })))
-const RoadmapDetailPage = lazy(() => import('@/pages/RoadmapDetailPage').then((module) => ({ default: module.RoadmapDetailPage })))
-const GuidebookPage = lazy(() => import('@/pages/GuidebookPage').then((module) => ({ default: module.GuidebookPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
-const AdminPage = lazy(() => import('@/pages/AdminPage').then((module) => ({ default: module.AdminPage })))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage').then((module) => ({ default: module.AuthCallbackPage })))
-const MfaPage = lazy(() => import('@/pages/MfaPage').then((module) => ({ default: module.MfaPage })))
-const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage').then((module) => ({ default: module.ComingSoonPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
-const WeeksPage = lazy(() => import('@/pages/challenges/WeeksPage').then((module) => ({ default: module.WeeksPage })))
-const WeekDetailPage = lazy(() => import('@/pages/challenges/WeekDetailPage').then((module) => ({ default: module.WeekDetailPage })))
-const ChallengeDetailPage = lazy(() => import('@/pages/challenges/ChallengeDetailPage').then((module) => ({ default: module.ChallengeDetailPage })))
-const AttemptPage = lazy(() => import('@/pages/challenges/AttemptPage').then((module) => ({ default: module.AttemptPage })))
-const LeaderboardPage = lazy(() => import('@/pages/challenges/LeaderboardPage').then((module) => ({ default: module.LeaderboardPage })))
+
+const ColorBuilderPage = lazy(() =>
+  import('@/features/design-system/pages/Builder').then((module) => ({ default: module.Builder })),
+)
+const DesignSystemsPage = lazy(() =>
+  import('@/features/design-system/pages/Dashboard').then((module) => ({ default: module.DesignSystemsDashboard })),
+)
+const PublicDesignSystemPage = lazy(() =>
+  import('@/features/design-system/pages/PublicView').then((module) => ({ default: module.PublicView })),
+)
 
 export const router = createBrowserRouter([
   {
@@ -27,15 +27,6 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'guidebook', element: <RoadmapsPage /> },
-      { path: 'challenge', element: <WeeksPage /> },
-      { path: 'challenge/week/:id', element: <WeekDetailPage /> },
-      { path: 'challenge/:id', element: <RequireAuth><ChallengeDetailPage /></RequireAuth> },
-      { path: 'attempts/:id', element: <RequireAuth><AttemptPage /></RequireAuth> },
-      { path: 'leaderboard', element: <LeaderboardPage /> },
-      { path: 'community', element: <ComingSoonPage kind="community" /> },
-      { path: 'guidebook/:id', element: <RoadmapDetailPage /> },
-      { path: 'guidebook/:roadmapId/:topicId', element: <GuidebookPage /> },
       {
         path: 'dashboard',
         element: (
@@ -45,17 +36,20 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin',
+        path: 'design-systems',
         element: (
-          <RequireAdmin>
-            <AdminPage />
-          </RequireAdmin>
+          <RequireAuth>
+            <DesignSystemsPage />
+          </RequireAuth>
         ),
       },
     ],
   },
+  // The editor owns its own chrome; the shared navbar and footer would steal
+  // vertical space from the resizable panels.
+  { path: '/craftroom', element: <ColorBuilderPage /> },
+  { path: '/s/:slug', element: <PublicDesignSystemPage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/auth/callback', element: <AuthCallbackPage /> },
-  { path: '/auth/mfa', element: <MfaPage /> },
   { path: '*', element: <NotFoundPage /> },
 ])

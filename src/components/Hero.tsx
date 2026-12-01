@@ -26,10 +26,9 @@ export const Hero = () => {
         </h1>
 
         <p className="mx-auto mt-5 max-w-[325px] text-[13px] leading-[1.64] font-[450] tracking-normal text-white/95 light:text-[var(--text-soft)] light:[text-shadow:none] [text-shadow:0_1px_14px_rgba(0,0,0,.4)] [text-wrap:pretty] sm:mt-7 sm:max-w-[940px] sm:text-base sm:leading-relaxed md:text-lg lg:text-xl">
-          Everything that took us years to figure out, organized in one place. Structured roadmaps,
+          Everything that took us years to figure out, organized in one place —
           <br className="hidden sm:inline" />
-          theory without the fluff, challenges that build your portfolio, and a community to grow
-          with.
+          without the fluff.
         </p>
 
         {/* CTAs — mb-2 reserves room for the 3D edge shadow */}
@@ -39,12 +38,6 @@ export const Hero = () => {
             className="btn-3d inline-flex items-center justify-center gap-1.5 px-3 py-3 text-xs whitespace-nowrap sm:gap-2 sm:px-6 sm:py-3.5 sm:text-sm"
           >
             Start Practising →
-          </Link>
-          <Link
-            to="/guidebook"
-            className="btn-3d-ghost inline-flex items-center justify-center px-3 py-3 text-xs whitespace-nowrap sm:px-6 sm:py-3.5 sm:text-sm"
-          >
-            Browse Guidebook
           </Link>
         </div>
       </div>

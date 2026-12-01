@@ -1,0 +1,91 @@
+export * from './types'
+
+export {
+  clamp,
+  deltaEOkLab,
+  fitChroma,
+  hexFromOklch,
+  isInGamut,
+  maxChroma,
+  normalizeColor,
+  normalizeHue,
+  maxP3Chroma,
+  oklchInfo,
+  oklchString,
+  p3FromOklch,
+  p3String,
+  parseColor,
+  safeColor,
+  shortestHueDistance,
+  type OklchValues,
+} from './gamut'
+
+export {
+  apca,
+  contrastCheck,
+  contrastPasses,
+  contrastRatio,
+  contrastValue,
+  readableTextColor,
+  relativeLuminance,
+  solveLightness,
+  suggestFix,
+  wcagRatio,
+} from './contrast'
+
+export {
+  colorFromHsv,
+  formatColorValue,
+  parseColorValue,
+  colorToHsv,
+} from './format'
+
+export { generatePaletteV1, deriveBasesV1, fromOklchValuesV1, toOklchValuesV1 } from './v1'
+export { HARMONY_SHIFTS, deriveBasesV2 } from './harmony'
+export { SEMANTIC_HUES, generateSemanticV2, semanticDeficiencyDeltaE } from './semantic'
+export { deriveNeutralV2 } from './neutral'
+export { DARK_BACKGROUND_LIGHTNESS, DARK_SHADE_LIGHTNESS, darkSurfaces } from './dark'
+export {
+  LIGHT_SHADE_LIGHTNESS,
+  applyScaleOverrides,
+  buildScale,
+  scaleTextColors,
+  type BuildScaleOptions,
+} from './scale'
+export { generatePaletteV2, generateDarkPalette } from './v2'
+export { generatePalette, resolveEngineVersion } from './palette'
+
+export {
+  colorForSelection,
+  isEdited,
+  isRoleEdited,
+  isRoleLocked,
+  keysForRole,
+  overrideKeyFor,
+  regenerateUnlocked,
+  resetOverride,
+  setOverride,
+  setRoleBase,
+  toggleRoleLock,
+} from './mutations'
+
+export * from './export'
+
+import { hexFromOklch, oklchInfo } from './gamut'
+import { resolveEngineVersion } from './palette'
+import type { PaletteConfig } from './types'
+
+/** Converts OKLCH UI values to a gamut-fitted HEX color. */
+export function fromOklchValues(values: { l: number; c: number; h: number }): string {
+  return hexFromOklch(values.l, values.c, values.h)
+}
+
+/** Reads OKLCH values from any parseable color string. */
+export function toOklchValues(value: string): { l: number; c: number; h: number } {
+  return oklchInfo(value)
+}
+
+/** True when a config uses the v2 engine, including persisted extension values. */
+export function usesV2(config: PaletteConfig): boolean {
+  return resolveEngineVersion(config) === 2
+}

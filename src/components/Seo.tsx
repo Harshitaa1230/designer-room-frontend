@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const DEFAULT_DESCRIPTION = 'Structured design roadmaps, practical theory, portfolio-building challenges, and a community to grow with.'
+const DEFAULT_DESCRIPTION = 'Your design journey, all in one room.'
 
 interface SeoProps {
   title: string

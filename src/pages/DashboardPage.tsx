@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogOut, MonitorSmartphone, Pencil, Save, Shield, X } from 'lucide-react'
 import { logout, logoutAll, messageOf } from '@/lib/api'
-import { getMe, listRoadmaps, updateMe } from '@/lib/endpoints'
+import { getMe, updateMe } from '@/lib/endpoints'
 import { useAuthStore } from '@/store/auth'
 import { Spinner } from '@/components/LoadingState'
 
@@ -40,11 +40,6 @@ export function DashboardPage() {
     queryKey: ['me'],
     queryFn: getMe,
     initialData: user ?? undefined,
-  })
-
-  const roadmapsQuery = useQuery({
-    queryKey: ['roadmaps', 'preview'],
-    queryFn: () => listRoadmaps({ limit: 6 }),
   })
 
   const nameMutation = useMutation({
@@ -87,9 +82,22 @@ export function DashboardPage() {
             Welcome back{displayName ? `, ${displayName.split(' ')[0]}` : ''}.
           </h1>
           <p className="max-w-[52ch] text-[15px] leading-relaxed text-[var(--text-body)]">
-            Your room is ready — pick a roadmap and keep the streak going.
+            Your room is ready — settle in and make it yours.
           </p>
         </header>
+
+        <Link
+          to="/design-systems"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--border-card)] bg-[var(--bg-card)] px-6 py-5 transition-colors hover:border-[var(--border-accent)] hover:bg-[var(--bg-card-hover)]"
+        >
+          <span>
+            <span className="block text-base font-medium text-[var(--text-primary)]">My design systems</span>
+            <span className="mt-1 block text-sm text-[var(--text-body)]">
+              Open, share, and export the color palettes you have saved.
+            </span>
+          </span>
+          <span className="text-sm font-medium text-[var(--accent-text)]">Open →</span>
+        </Link>
 
         <div className="grid gap-5 lg:grid-cols-5">
           {/* Profile */}
@@ -182,15 +190,6 @@ export function DashboardPage() {
                   <p className="mt-1 text-[15px] break-all text-[var(--text-primary)]">{isEmailShown}</p>
                 </div>
 
-                {role === 'ADMIN' && (
-                  <Link
-                    to="/admin"
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-text)] hover:bg-[var(--accent-soft)]"
-                  >
-                    <Shield className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-                    Manage roadmaps
-                  </Link>
-                )}
               </div>
             )}
           </Card>
@@ -257,57 +256,6 @@ export function DashboardPage() {
           </Card>
         </div>
 
-        {/* Roadmaps preview */}
-        <Card>
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-base font-medium text-[var(--text-primary)]">Guidebook</h2>
-            <Link
-              to="/guidebook"
-              className="text-xs font-medium text-[var(--accent-text)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              Browse all →
-            </Link>
-          </div>
-
-          {roadmapsQuery.isPending ? (
-            <div className="flex items-center gap-2 py-6 text-sm text-[var(--text-muted)]">
-              <Spinner /> Loading roadmaps…
-            </div>
-          ) : roadmapsQuery.isError ? (
-            <div className="flex flex-wrap items-center gap-3 py-4">
-              <p className="text-sm text-[var(--accent-text)]">
-                {messageOf(roadmapsQuery.error, 'Could not load roadmaps.')}
-              </p>
-              <button
-                type="button"
-                onClick={() => void roadmapsQuery.refetch()}
-                className="rounded-full border border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
-              >
-                Try again
-              </button>
-            </div>
-          ) : roadmapsQuery.data.items.length === 0 ? (
-            <p className="py-6 text-sm text-[var(--text-muted)]">No roadmaps published yet — check back soon.</p>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {roadmapsQuery.data.items.map((roadmap) => (
-                <li key={roadmap.id}>
-                  <Link
-                    to={`/guidebook/${roadmap.id}`}
-                    className="flex h-full flex-col gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 transition-all hover:border-[var(--accent-text)] hover:bg-[var(--accent-wash)]"
-                  >
-                    <span className="text-sm font-medium text-[var(--text-primary)]">{roadmap.title}</span>
-                    {roadmap.description && (
-                      <span className="line-clamp-2 text-xs leading-relaxed text-[var(--text-body)]">
-                        {roadmap.description}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       </div>
     </div>
   )

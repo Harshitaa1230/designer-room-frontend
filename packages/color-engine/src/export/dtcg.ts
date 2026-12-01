@@ -1,0 +1,31 @@
+import { oklchString } from '../gamut'
+import type { GeneratedPalette } from '../types'
+import { paletteTokens } from './tokens'
+
+export interface DtcgDocument {
+  $description: string
+  [group: string]: unknown
+}
+
+export function exportDtcg(palette: GeneratedPalette): DtcgDocument {
+  const document: DtcgDocument = {
+    $description: `Craftroom color palette · engine v${palette.engineVersion} · ${palette.meta.mode}`,
+  }
+
+  for (const token of paletteTokens(palette)) {
+    const path = token.name.replace(/^--/, '').split('-')
+    let group = document as Record<string, unknown>
+    for (const segment of path.slice(0, -1)) {
+      const existing = group[segment]
+      if (!existing || typeof existing !== 'object') group[segment] = {}
+      group = group[segment] as Record<string, unknown>
+    }
+    group[path[path.length - 1]] = {
+      $type: 'color',
+      $value: token.value,
+      $extensions: { 'com.craftroom.oklch': oklchString(token.value) },
+    }
+  }
+
+  return document
+}

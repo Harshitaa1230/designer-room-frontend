@@ -20,12 +20,6 @@ const CloseIcon = () => (
   </svg>
 )
 
-const NAV_LINKS = [
-  { label: 'Guidebook', to: '/guidebook' },
-  { label: 'Challenge', to: '/challenge' },
-  { label: 'Community', to: '/community' },
-]
-
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -91,28 +85,23 @@ export const Navbar = () => {
           </span>
         </div>
 
-        {/* Centre nav links — hidden on small screens */}
-        <div className="hidden items-center gap-4 md:flex lg:gap-7">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                cn(
-                  'text-sm font-medium opacity-95 transition-colors duration-150 lg:text-base',
-                  isActive
-                    ? 'text-[#fffaee] light:text-zinc-900'
-                    : 'text-[#fffaee] hover:text-[#fffaee] light:text-zinc-600 light:hover:text-zinc-900',
-                )
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </div>
-
         {/* Right side: CTA + mobile menu trigger */}
         <div className={cn('flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
+          <NavLink
+            to="/craftroom"
+            className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
+          >
+            Craftroom
+          </NavLink>
+          {status === 'authed' && (
+            <NavLink
+              to="/design-systems"
+              className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
+            >
+              Systems
+            </NavLink>
+          )}
+
           {/* CTA */}
           <Link
             to={status === 'authed' ? '/dashboard' : '/login'}
@@ -158,26 +147,29 @@ export const Navbar = () => {
             'light:border-black/10 light:bg-[#faf8f4]/95',
           )}
         >
-          <nav aria-label="Mobile" className="flex flex-col">
-            {NAV_LINKS.map((link, idx) => (
+          <nav
+            aria-label="Mobile primary"
+            className={cn(
+              'mobile-menu-item flex flex-col gap-1 border-t border-white/10 p-2 light:border-black/10',
+              menuOpen ? '' : 'pointer-events-none',
+            )}
+          >
+            <NavLink
+              to="/craftroom"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
+            >
+              Craftroom
+            </NavLink>
+            {status === 'authed' && (
               <NavLink
-                key={link.to}
-                to={link.to}
+                to="/design-systems"
                 onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'mobile-menu-item flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors',
-                    isActive
-                      ? 'bg-white/[0.06] text-[#fffaee] light:bg-zinc-100 light:text-zinc-900'
-                      : 'text-[#fffaee]/80 hover:bg-white/[0.04] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-zinc-100 light:hover:text-zinc-900',
-                  )
-                }
-                style={{ animationDelay: `${60 + idx * 35}ms` }}
+                className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
               >
-                {link.label}
-                <img src={arrow} alt="" aria-hidden="true" className="h-3 w-3 invert opacity-60 light:invert-0 light:opacity-40" />
+                My design systems
               </NavLink>
-            ))}
+            )}
           </nav>
 
           <div
