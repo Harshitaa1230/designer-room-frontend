@@ -96,23 +96,6 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
           </header>
 
           <div className="design-preview-body">
-            <section className="design-preview-overview" aria-label="Palette overview">
-              <dl className="design-preview-overview__meta">
-                <div>
-                  <dt>Palette</dt>
-                  <dd>CR-{paletteId}</dd>
-                </div>
-                <div>
-                  <dt>Active</dt>
-                  <dd>{activeSwatch?.token ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Value</dt>
-                  <dd>{activeSwatch?.value.toUpperCase() ?? '—'}</dd>
-                </div>
-              </dl>
-            </section>
-
             <section className="design-preview-section" aria-label="Color rectangles">
               <div className="design-preview-section__head">
                 <h3>Color rectangles</h3>
