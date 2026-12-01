@@ -30,6 +30,8 @@ describe('PreviewCard', () => {
     )
     expect(screen.getByLabelText(`secondary.500 ${palette.secondary[500].toUpperCase()}`)).toBeInTheDocument()
     expect(screen.getByLabelText(`semantic.success ${palette.semantic.success.toUpperCase()}`)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Color system' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Every color type has its own rectangle/)).not.toBeInTheDocument()
   })
 
   it('updates and highlights only the selected color type', () => {

@@ -97,10 +97,6 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
 
           <div className="design-preview-body">
             <section className="design-preview-overview" aria-label="Palette overview">
-              <div className="design-preview-overview__intro">
-                <h2>Color system</h2>
-                <p>Every color type has its own rectangle. Selecting a shade updates and highlights its rectangle.</p>
-              </div>
               <dl className="design-preview-overview__meta">
                 <div>
                   <dt>Palette</dt>

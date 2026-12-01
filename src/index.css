@@ -1382,23 +1382,6 @@ html.light .animate-alive-text {
   border-bottom: 1px solid color-mix(in srgb, var(--preview-border) 70%, transparent);
   background: var(--preview-bg);
 }
-.design-preview-overview__intro {
-  min-width: 0;
-}
-.design-preview-overview h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-.design-preview-overview p {
-  max-width: 52ch;
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--preview-muted);
-}
 .design-preview-overview__meta {
   display: flex;
   flex-wrap: wrap;
