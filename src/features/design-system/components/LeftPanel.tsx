@@ -7,6 +7,7 @@ import {
   type ColorRole,
   type ColorSelection,
   type GeneratedPalette,
+  type HarmonyMode,
   type PaletteConfig,
   type TrackRole,
 } from '@dr/color-engine'
@@ -22,6 +23,7 @@ interface LeftPanelProps {
   selected: ColorSelection
   readOnly: boolean
   onBaseColorChange: (color: string) => void
+  onHarmonyChange: (mode: HarmonyMode) => void
   onRoleColorChange: (role: ColorRole, color: string) => void
   onSelect: (selection: ColorSelection) => void
   onToggleLock: (role: ColorRole | TrackRole) => void
@@ -46,12 +48,41 @@ const MANUAL_ROLES: ManualRole[] = [
   })),
 ]
 
+const HARMONY_OPTIONS: { value: HarmonyMode; label: string; description: string }[] = [
+  {
+    value: 'analogous',
+    label: 'Analogous',
+    description: 'Secondary and Accent use nearby hues, about 30 degrees to either side of Primary. For red, that means orange and magenta. Choose this for a calm palette where the colors feel related.',
+  },
+  {
+    value: 'complementary',
+    label: 'Complementary',
+    description: 'Secondary uses the hue opposite Primary (180 degrees apart), while Accent stays nearby (about 24 degrees away). For red, expect cyan and red-orange. Choose this when you want one strong contrasting color.',
+  },
+  {
+    value: 'triadic',
+    label: 'Triadic',
+    description: 'Secondary and Accent are placed about 120 degrees and 240 degrees around the hue wheel from Primary. For red, expect green and blue. Choose this for three clearly different, balanced colors.',
+  },
+  {
+    value: 'split-complementary',
+    label: 'Split complementary',
+    description: 'Secondary and Accent sit on either side of the hue opposite Primary (about 150 degrees and 210 degrees away). For red, expect blue-green and blue-violet. Choose this for strong contrast without relying on one exact opposite color.',
+  },
+  {
+    value: 'monochrome',
+    label: 'Monochromatic',
+    description: 'Secondary and Accent keep the same hue as Primary, with less intensity and small lightness changes. For red, all three remain reds. Choose this for a restrained palette with one consistent color identity.',
+  },
+]
+
 export function LeftPanel({
   config,
   palette,
   selected,
   readOnly,
   onBaseColorChange,
+  onHarmonyChange,
   onRoleColorChange,
   onSelect,
   onToggleLock,
@@ -143,6 +174,28 @@ export function LeftPanel({
                 />
               </div>
             </div>
+          </section>
+          <section className="design-section">
+            <label className="design-field" htmlFor="harmony-mode">
+              <span className="design-field__label">Harmony style</span>
+              <select
+                id="harmony-mode"
+                className="design-input design-field__input"
+                value={config.harmonyMode}
+                disabled={readOnly}
+                onChange={(event) => onHarmonyChange(event.target.value as HarmonyMode)}
+              >
+                {HARMONY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              {HARMONY_OPTIONS.find((option) => option.value === config.harmonyMode)?.description}
+            </p>
+            <p className="mt-1 text-[10px] leading-relaxed text-[var(--text-faint)]">
+              If you chose Secondary or Accent manually, changing harmony keeps those colors as chosen.
+            </p>
           </section>
           <MiniTimeline
             config={config}

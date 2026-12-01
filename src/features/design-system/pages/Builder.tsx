@@ -234,6 +234,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
       selected={selected}
       readOnly={readOnly}
       onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
+      onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
       onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
       onSelect={(selection) =>
         readOnly ? setReadOnlySelected(selection) : usePaletteStore.getState().setSelected(selection)
