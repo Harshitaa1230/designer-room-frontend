@@ -100,7 +100,7 @@ export function MiniTimeline({
           </div>
         </div>
       </div>
-      <p className="design-mini-timeline__hint">Select a swatch to inspect it.</p>
+      <p className="design-mini-timeline__hint">Select a swatch to preview it.</p>
     </section>
   )
 }

@@ -40,8 +40,7 @@ Floating rounded panels with hairline borders and soft depth, on the page backgr
 |---|---|
 | **Top bar** | Palette name (editable), save status, Undo, Redo, Light/Dark preview toggle, Share, Export |
 | **Left panel** | Base color (swatch + hex input), Harmony chips, "Regenerate unlocked" button, Presets list |
-| **Center panel** | Live preview card (navbar, hero, buttons, cards, success/error) using the current palette |
-| **Right panel (Inspector)** | Selected color (role / shade, hex), Edit base, Reset to auto, OKLCH sliders (L, C, H), Contrast checks, "Use [shade] for text buttons" fix button |
+| **Center panel** | Live preview card showing the swatch selected in Palette studio, with its token and HEX value |
 | **Bottom (Timeline)** | Ruler 50 to 950. Tracks: Primary, Secondary, Accent, Neutral, Semantic. Each track = clips (one per shade). Track header: role name, base hex, lock icon, "edited" dot. Playhead sits on the selected shade. |
 
 Semantic track = 4 wide clips (Success, Warning, Error, Info).
@@ -173,8 +172,7 @@ src/features/design-system/
   components/TopBar.jsx
   components/LeftPanel.jsx
   components/PreviewCard.jsx
-  components/Inspector.jsx
-  components/Timeline/ (Ruler, Track, Clip, Playhead)
+  components/MiniTimeline.jsx
   components/ExportModal.jsx
   components/SharePopover.jsx
   pages/Builder.jsx

@@ -17,7 +17,7 @@
 - CSS, Tailwind v4, DTCG, and Figma exporters with HEX/P3/OKLCH fallbacks.
 - 360-hue v2 golden strip and fast-check property suite.
 - Builder upgrade flow with a before/after token diff.
-- Inspector WCAG/APCA toggle.
+- WCAG/APCA contrast helpers are available to consumers through the public engine API.
 
 ### Changed
 

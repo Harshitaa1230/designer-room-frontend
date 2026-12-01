@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import { Menu, PanelLeft, PanelRight, Sparkles } from 'lucide-react'
+import { Menu, PanelLeft, Sparkles } from 'lucide-react'
 import { generatePalette, type ColorRole, type ColorSelection } from '@dr/color-engine'
 import {
   createDesignSystem,
@@ -28,7 +28,6 @@ import {
 import { TopBar } from '@/features/design-system/components/TopBar'
 import { LeftPanel } from '@/features/design-system/components/LeftPanel'
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
-import { Inspector } from '@/features/design-system/components/Inspector'
 import { ExportModal } from '@/features/design-system/components/ExportModal'
 import { SharePopover } from '@/features/design-system/components/SharePopover'
 import { LoginPrompt } from '@/features/design-system/components/LoginPrompt'
@@ -228,7 +227,6 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
   }, [])
 
   const leftRef = usePanelRef()
-  const inspectorRef = usePanelRef()
 
   const togglePanel = (ref: { current: { isCollapsed: () => boolean; collapse: () => void; expand: () => void } | null }) => {
     const panel = ref.current
@@ -248,19 +246,6 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
       onSelect={(selection) =>
         readOnly ? setReadOnlySelected(selection) : usePaletteStore.getState().setSelected(selection)
       }
-      onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
-    />
-  )
-
-  const inspector = (
-    <Inspector
-      config={config}
-      palette={palette}
-      selected={selected}
-      readOnly={readOnly}
-      onOverride={(key, color, mergeKey) => usePaletteStore.getState().setOverrideForKey(key, color, mergeKey ?? undefined)}
-      onReset={(key) => usePaletteStore.getState().resetOverrideForKey(key)}
-      onSetBase={(role, color) => usePaletteStore.getState().setBaseColor(role, color)}
       onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
     />
   )
@@ -304,10 +289,6 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
                 <PanelLeft className="size-3.5" aria-hidden="true" />
                 Controls
               </button>
-              <button type="button" onClick={() => togglePanel(inspectorRef)} className={SUBTLE_BUTTON_CLASS}>
-                <PanelRight className="size-3.5" aria-hidden="true" />
-                Inspector
-              </button>
             </div>
             {!readOnly && (
               <>
@@ -342,11 +323,8 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
             <section className={`${PANEL_CLASS} min-h-[22rem]`} aria-label="Palette controls">
               {controls}
             </section>
-            <section className={`${PANEL_CLASS} min-h-[30rem]`} aria-label="Live preview">
-              <PreviewCard palette={palette} config={config} mode={previewMode} />
-            </section>
-            <section className={`${PANEL_CLASS} min-h-[26rem]`} aria-label="Color inspector">
-              {inspector}
+            <section className={`${PANEL_CLASS} min-h-[34rem]`} aria-label="Live preview">
+              <PreviewCard palette={palette} selected={selected} mode={previewMode} />
             </section>
           </div>
         ) : (
@@ -357,16 +335,10 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
 
             <Separator className="design-separator w-1" />
 
-            <Panel defaultSize="55%" minSize="32%">
-              <div className={`${PANEL_CLASS} h-full rounded-none border-x-0`}>
-                <PreviewCard palette={palette} config={config} mode={previewMode} />
+            <Panel defaultSize="80%" minSize="60%">
+              <div className={`${PANEL_CLASS} h-full rounded-none border-l-0`}>
+                <PreviewCard palette={palette} selected={selected} mode={previewMode} />
               </div>
-            </Panel>
-
-            <Separator className="design-separator w-1" />
-
-            <Panel id="inspector" defaultSize="25%" minSize="17%" collapsible collapsedSize="0%" panelRef={inspectorRef}>
-              <div className={`${PANEL_CLASS} h-full rounded-l-none border-r-0`}>{inspector}</div>
             </Panel>
           </Group>
         )}

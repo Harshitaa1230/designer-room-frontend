@@ -330,8 +330,7 @@ There is no APCA support in v1 and no contrast-driven lightness solving.
 | `usePaletteStore.ts` | Config creation/normalization, setters, locks, undo/redo, persistence |
 | `Builder.tsx` | `generatePalette(config)` for editor and preview |
 | `Dashboard.tsx` | Mini swatch strips for saved systems |
-| `PreviewCard.tsx` | Renders all generated scales |
-| `Inspector.tsx` | Selected token, OKLCH sliders, contrast checks, suggestions |
+| `PreviewCard.tsx` | Renders the currently selected token and color |
 | `ColorPicker.tsx` | HSV and OKLCH conversion helpers |
 | `LeftPanel.tsx` / `MiniTimeline.tsx` | Role selection, lock buttons, manual colors |
 | `designSystems.ts` | Sends config only; no generated palette in API payloads |
@@ -366,7 +365,7 @@ There is no APCA support in v1 and no contrast-driven lightness solving.
 6. **Neutral chroma can be too low:** neutral is derived with a small multiplier but has no explicit chroma floor.
 7. **No first-class dark palette:** themeModes are stored but palette generation is light-only.
 8. **No engine version:** old and new projects cannot select different algorithms.
-9. **No APCA option:** Inspector is WCAG-only.
+9. **No APCA option:** v1 generation is WCAG-only; v2 exposes APCA helpers through the engine API.
 10. **No in-engine exports:** CSS/Tailwind/DTCG/Figma exports are handled by the backend, not the engine.
 
 ---

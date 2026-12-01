@@ -1,31 +1,23 @@
 import type { CSSProperties } from 'react'
 import {
-  normalizeColor,
+  colorForSelection,
   readableTextColor,
+  type ColorSelection,
   type GeneratedPalette,
-  type PaletteConfig,
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
 
 interface PreviewCardProps {
   palette: GeneratedPalette
-  config: PaletteConfig
+  selected: ColorSelection
   mode: PreviewMode
-}
-
-interface ColorBlock {
-  id: string
-  name: string
-  token: string
-  value: string
-  role: string
 }
 
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-export function PreviewCard({ palette, config, mode }: PreviewCardProps) {
+export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
   const isDark = mode === 'dark'
   const light = palette.neutral[50]
   const dark = palette.neutral[950]
@@ -38,36 +30,17 @@ export function PreviewCard({ palette, config, mode }: PreviewCardProps) {
   const primary = palette.primary[500]
   const paletteId = primary.replace('#', '').toUpperCase().slice(0, 6)
 
-  const selectedColors = new Map<string, ColorBlock>()
-  for (const role of ['primary', 'secondary', 'accent'] as const) {
-    const value = config.baseColors[role]
-    if (!value) continue
-    selectedColors.set(`${role}.base`, {
-      id: `${role}-base`,
-      name: titleCase(role),
-      token: `${role}.base`,
-      value: normalizeColor(value) ?? value,
-      role: role.toUpperCase(),
-    })
-  }
-
-  for (const [token, rawValue] of Object.entries(config.overrides)) {
-    const value = normalizeColor(rawValue)
-    if (!value) continue
-    const [role, detail] = token.split('.')
-    const isSemantic = role === 'semantic'
-    const colorRole = isSemantic ? detail : role
-    const shade = isSemantic ? undefined : detail !== 'base' ? detail : undefined
-    const displayToken = isSemantic ? `semantic.${detail}` : token
-    selectedColors.set(displayToken, {
-      id: displayToken,
-      name: `${titleCase(colorRole ?? 'Color')}${shade ? ` ${shade}` : ''}`,
-      token: displayToken,
-      value,
-      role: (colorRole ?? 'color').toUpperCase(),
-    })
-  }
-  const colorBlocks = [...selectedColors.values()]
+  const semanticName = selected.role.startsWith('semantic.')
+    ? selected.role.slice('semantic.'.length)
+    : null
+  const selectedToken = semanticName
+    ? `semantic.${semanticName}`
+    : `${selected.role}.${selected.shade ?? 'base'}`
+  const selectedLabel = semanticName
+    ? `Semantic · ${titleCase(semanticName)}`
+    : `${titleCase(selected.role)} ${selected.shade ?? 'base'}`
+  const selectedColor = colorForSelection(palette, selected)
+  const selectedText = selectedColor ? readableTextColor(selectedColor, '#ffffff', '#000000') : text
 
   const frameStyle = {
     backgroundColor: background,
@@ -81,32 +54,10 @@ export function PreviewCard({ palette, config, mode }: PreviewCardProps) {
     '--preview-accent': primary,
   } as CSSProperties
 
-  const renderBlock = (block: ColorBlock) => {
-    const contrast = readableTextColor(block.value, '#ffffff', '#000000')
-    const blockStyle = {
-      backgroundColor: block.value,
-      color: contrast,
-      boxShadow: `0 10px 28px -18px color-mix(in srgb, ${block.value} 60%, transparent)`,
-    } as CSSProperties
-
-    return (
-      <div
-        key={block.id}
-        className="design-preview-block"
-        style={blockStyle}
-        aria-label={`${block.token} ${block.value.toUpperCase()} ${block.role}`}
-      >
-        <div className="design-preview-block__id">
-          <span className="design-preview-block__name">{block.name}</span>
-          <span className="design-preview-block__token">{block.token}</span>
-        </div>
-        <div className="design-preview-block__meta">
-          <span className="design-preview-block__hex">{block.value.toUpperCase()}</span>
-          <span className="design-preview-block__role">{block.role}</span>
-        </div>
-      </div>
-    )
-  }
+  const selectedStyle = {
+    backgroundColor: selectedColor ?? surface,
+    color: selectedText,
+  } as CSSProperties
 
   return (
     <div className="design-preview-canvas" aria-label="Live color system preview">
@@ -122,17 +73,15 @@ export function PreviewCard({ palette, config, mode }: PreviewCardProps) {
             <div className="design-preview-header__meta">
               <span>{isDark ? 'Dark preview' : 'Light preview'}</span>
               <span aria-hidden="true">·</span>
-              <span>{colorBlocks.length} selected colors</span>
+              <span>{selectedToken}</span>
             </div>
           </header>
 
           <div className="design-preview-body">
             <section className="design-preview-overview" aria-label="Palette overview">
               <div className="design-preview-overview__intro">
-                <h2>Brand color system</h2>
-                <p>
-                  The colors selected for this system, with their saved values.
-                </p>
+                <h2>Selected color</h2>
+                <p>The swatch you pick in Palette studio appears here instantly.</p>
               </div>
               <dl className="design-preview-overview__meta">
                 <div>
@@ -140,24 +89,36 @@ export function PreviewCard({ palette, config, mode }: PreviewCardProps) {
                   <dd>CR-{paletteId}</dd>
                 </div>
                 <div>
-                  <dt>Selected colors</dt>
-                  <dd>{colorBlocks.length}</dd>
+                  <dt>Token</dt>
+                  <dd>{selectedToken}</dd>
                 </div>
                 <div>
-                  <dt>Primary ref</dt>
-                  <dd>{primary.toUpperCase()}</dd>
+                  <dt>Value</dt>
+                  <dd>{selectedColor?.toUpperCase() ?? '—'}</dd>
                 </div>
               </dl>
             </section>
 
-            <section className="design-preview-section" aria-label="Main color palette">
+            <section className="design-preview-section" aria-label="Selected swatch">
               <div className="design-preview-section__head">
-                <h3>Core palette</h3>
-                <span>{colorBlocks.length} colors</span>
+                <h3>Selected swatch</h3>
+                <span>{selectedLabel}</span>
               </div>
-              <div className="design-preview-blocks">
-                {colorBlocks.length > 0 ? colorBlocks.map(renderBlock) : <p>No colors selected yet.</p>}
-              </div>
+              {selectedColor ? (
+                <div
+                  className="design-preview-selected"
+                  style={selectedStyle}
+                  aria-label={`${selectedToken} ${selectedColor.toUpperCase()}`}
+                >
+                  <div className="design-preview-selected__id">
+                    <span className="design-preview-selected__label">{selectedLabel}</span>
+                    <span className="design-preview-selected__token">{selectedToken}</span>
+                  </div>
+                  <span className="design-preview-selected__hex design-mono">{selectedColor.toUpperCase()}</span>
+                </div>
+              ) : (
+                <p>No color selected yet.</p>
+              )}
             </section>
           </div>
 

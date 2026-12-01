@@ -1532,6 +1532,45 @@ html.light .animate-alive-text {
   text-transform: uppercase;
 }
 
+.design-preview-selected {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 132px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px -32px color-mix(in srgb, currentColor 55%, transparent);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.design-preview-selected__id {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.design-preview-selected__label {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.design-preview-selected__token,
+.design-preview-selected__hex {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+.design-preview-selected__hex {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .design-preview-gradient {
   height: 112px;
   border: 1px solid color-mix(in srgb, var(--preview-border) 75%, transparent);
