@@ -330,7 +330,7 @@ There is no APCA support in v1 and no contrast-driven lightness solving.
 | `usePaletteStore.ts` | Config creation/normalization, setters, locks, undo/redo, persistence |
 | `Builder.tsx` | `generatePalette(config)` for editor and preview |
 | `Dashboard.tsx` | Mini swatch strips for saved systems |
-| `PreviewCard.tsx` | Renders the currently selected token and color |
+| `PreviewCard.tsx` | Renders one rectangle per color type and highlights the selected shade |
 | `ColorPicker.tsx` | HSV and OKLCH conversion helpers |
 | `LeftPanel.tsx` / `MiniTimeline.tsx` | Role selection, lock buttons, manual colors |
 | `designSystems.ts` | Sends config only; no generated palette in API payloads |

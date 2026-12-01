@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react'
 import {
-  colorForSelection,
+  SCALE_ROLES,
+  SEMANTIC_NAMES,
   readableTextColor,
   type ColorSelection,
   type GeneratedPalette,
+  type Shade,
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
 
@@ -11,6 +13,14 @@ interface PreviewCardProps {
   palette: GeneratedPalette
   selected: ColorSelection
   mode: PreviewMode
+}
+
+interface PreviewSwatch {
+  id: string
+  label: string
+  token: string
+  value: string
+  active: boolean
 }
 
 function titleCase(value: string): string {
@@ -30,17 +40,30 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
   const primary = palette.primary[500]
   const paletteId = primary.replace('#', '').toUpperCase().slice(0, 6)
 
-  const semanticName = selected.role.startsWith('semantic.')
-    ? selected.role.slice('semantic.'.length)
-    : null
-  const selectedToken = semanticName
-    ? `semantic.${semanticName}`
-    : `${selected.role}.${selected.shade ?? 'base'}`
-  const selectedLabel = semanticName
-    ? `Semantic · ${titleCase(semanticName)}`
-    : `${titleCase(selected.role)} ${selected.shade ?? 'base'}`
-  const selectedColor = colorForSelection(palette, selected)
-  const selectedText = selectedColor ? readableTextColor(selectedColor, '#ffffff', '#000000') : text
+  const swatches: PreviewSwatch[] = [
+    ...SCALE_ROLES.map((role) => {
+      const shade = (selected.role === role ? selected.shade : undefined) ?? (500 as Shade)
+      return {
+        id: role,
+        label: titleCase(role),
+        token: `${role}.${shade}`,
+        value: palette[role][shade],
+        active: selected.role === role,
+      }
+    }),
+    ...SEMANTIC_NAMES.map((name) => {
+      const role = `semantic.${name}` as const
+      return {
+        id: role,
+        label: titleCase(name),
+        token: role,
+        value: palette.semantic[name],
+        active: selected.role === role,
+      }
+    }),
+  ]
+
+  const activeSwatch = swatches.find((swatch) => swatch.active) ?? swatches[0]
 
   const frameStyle = {
     backgroundColor: background,
@@ -52,11 +75,6 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
     '--preview-muted': muted,
     '--preview-border': border,
     '--preview-accent': primary,
-  } as CSSProperties
-
-  const selectedStyle = {
-    backgroundColor: selectedColor ?? surface,
-    color: selectedText,
   } as CSSProperties
 
   return (
@@ -73,15 +91,15 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
             <div className="design-preview-header__meta">
               <span>{isDark ? 'Dark preview' : 'Light preview'}</span>
               <span aria-hidden="true">·</span>
-              <span>{selectedToken}</span>
+              <span>{swatches.length} colors</span>
             </div>
           </header>
 
           <div className="design-preview-body">
             <section className="design-preview-overview" aria-label="Palette overview">
               <div className="design-preview-overview__intro">
-                <h2>Selected color</h2>
-                <p>The swatch you pick in Palette studio appears here instantly.</p>
+                <h2>Color system</h2>
+                <p>Every color type has its own rectangle. Selecting a shade updates and highlights its rectangle.</p>
               </div>
               <dl className="design-preview-overview__meta">
                 <div>
@@ -89,36 +107,45 @@ export function PreviewCard({ palette, selected, mode }: PreviewCardProps) {
                   <dd>CR-{paletteId}</dd>
                 </div>
                 <div>
-                  <dt>Token</dt>
-                  <dd>{selectedToken}</dd>
+                  <dt>Active</dt>
+                  <dd>{activeSwatch?.token ?? '—'}</dd>
                 </div>
                 <div>
                   <dt>Value</dt>
-                  <dd>{selectedColor?.toUpperCase() ?? '—'}</dd>
+                  <dd>{activeSwatch?.value.toUpperCase() ?? '—'}</dd>
                 </div>
               </dl>
             </section>
 
-            <section className="design-preview-section" aria-label="Selected swatch">
+            <section className="design-preview-section" aria-label="Color rectangles">
               <div className="design-preview-section__head">
-                <h3>Selected swatch</h3>
-                <span>{selectedLabel}</span>
+                <h3>Color rectangles</h3>
+                <span>{activeSwatch?.token}</span>
               </div>
-              {selectedColor ? (
-                <div
-                  className="design-preview-selected"
-                  style={selectedStyle}
-                  aria-label={`${selectedToken} ${selectedColor.toUpperCase()}`}
-                >
-                  <div className="design-preview-selected__id">
-                    <span className="design-preview-selected__label">{selectedLabel}</span>
-                    <span className="design-preview-selected__token">{selectedToken}</span>
-                  </div>
-                  <span className="design-preview-selected__hex design-mono">{selectedColor.toUpperCase()}</span>
-                </div>
-              ) : (
-                <p>No color selected yet.</p>
-              )}
+              <div className="design-preview-swatches">
+                {swatches.map((swatch) => {
+                  const swatchStyle = {
+                    backgroundColor: swatch.value,
+                    color: readableTextColor(swatch.value, '#ffffff', '#000000'),
+                  } as CSSProperties
+
+                  return (
+                    <div
+                      key={swatch.id}
+                      className={`design-preview-swatch ${swatch.active ? 'is-active' : ''}`}
+                      style={swatchStyle}
+                      aria-label={`${swatch.token} ${swatch.value.toUpperCase()}`}
+                      aria-current={swatch.active ? 'true' : undefined}
+                    >
+                      <div className="design-preview-swatch__id">
+                        <span className="design-preview-swatch__label">{swatch.label}</span>
+                        <span className="design-preview-swatch__token">{swatch.token}</span>
+                      </div>
+                      <span className="design-preview-swatch__hex design-mono">{swatch.value.toUpperCase()}</span>
+                    </div>
+                  )
+                })}
+              </div>
             </section>
           </div>
 

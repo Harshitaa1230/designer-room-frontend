@@ -17,31 +17,36 @@ const config: PaletteConfig = {
 const palette = generatePalette(config)
 
 describe('PreviewCard', () => {
-  it('renders the selected scale token and color', () => {
-    render(<PreviewCard palette={palette} selected={{ role: 'primary', shade: 600 }} mode="light" />)
+  it('renders one rectangle per color type', () => {
+    const { container } = render(
+      <PreviewCard palette={palette} selected={{ role: 'primary', shade: 600 }} mode="light" />,
+    )
 
+    expect(container.querySelectorAll('.design-preview-swatch')).toHaveLength(8)
     expect(screen.getByLabelText('Live color system preview')).toBeInTheDocument()
-    expect(screen.getAllByText('primary.600').length).toBeGreaterThan(0)
-    expect(
-      screen.getByLabelText(`primary.600 ${palette.primary[600].toUpperCase()}`),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText(`primary.600 ${palette.primary[600].toUpperCase()}`)).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(screen.getByLabelText(`secondary.500 ${palette.secondary[500].toUpperCase()}`)).toBeInTheDocument()
+    expect(screen.getByLabelText(`semantic.success ${palette.semantic.success.toUpperCase()}`)).toBeInTheDocument()
   })
 
-  it('follows a new selection without an inspector panel', () => {
+  it('updates and highlights only the selected color type', () => {
     const { rerender } = render(
       <PreviewCard palette={palette} selected={{ role: 'primary', shade: 600 }} mode="light" />,
     )
-    expect(
-      screen.getByLabelText(`primary.600 ${palette.primary[600].toUpperCase()}`),
-    ).toBeInTheDocument()
 
-    rerender(
-      <PreviewCard palette={palette} selected={{ role: 'semantic.success' }} mode="light" />,
+    rerender(<PreviewCard palette={palette} selected={{ role: 'accent', shade: 200 }} mode="light" />)
+
+    expect(screen.getByLabelText(`primary.500 ${palette.primary[500].toUpperCase()}`)).not.toHaveAttribute(
+      'aria-current',
+      'true',
     )
-
-    expect(screen.queryByText('Selected token')).not.toBeInTheDocument()
-    expect(
-      screen.getByLabelText(`semantic.success ${palette.semantic.success.toUpperCase()}`),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText(`accent.200 ${palette.accent[200].toUpperCase()}`)).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(screen.getByLabelText(`semantic.error ${palette.semantic.error.toUpperCase()}`)).toBeInTheDocument()
   })
 })

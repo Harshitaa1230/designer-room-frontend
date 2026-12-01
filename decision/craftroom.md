@@ -40,7 +40,7 @@ Floating rounded panels with hairline borders and soft depth, on the page backgr
 |---|---|
 | **Top bar** | Palette name (editable), save status, Undo, Redo, Light/Dark preview toggle, Share, Export |
 | **Left panel** | Base color (swatch + hex input), Harmony chips, "Regenerate unlocked" button, Presets list |
-| **Center panel** | Live preview card showing the swatch selected in Palette studio, with its token and HEX value |
+| **Center panel** | Live preview card with one rectangle per color type; selecting a shade updates and highlights that color's rectangle |
 | **Bottom (Timeline)** | Ruler 50 to 950. Tracks: Primary, Secondary, Accent, Neutral, Semantic. Each track = clips (one per shade). Track header: role name, base hex, lock icon, "edited" dot. Playhead sits on the selected shade. |
 
 Semantic track = 4 wide clips (Success, Warning, Error, Info).
