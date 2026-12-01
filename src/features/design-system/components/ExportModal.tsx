@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Check, Copy, Download, X } from 'lucide-react'
-import { exportPalette, generatePalette, readableTextColor, SCALE_ROLES, SEMANTIC_NAMES, type EngineExportFormat, type PaletteConfig } from '@dr/color-engine'
+import { Check, Columns3, Copy, Download, Rows3, X } from 'lucide-react'
+import { exportPalette, generatePalette, readableTextColor, SCALE_ROLES, SEMANTIC_NAMES, SHADES, type EngineExportFormat, type PaletteConfig } from '@dr/color-engine'
 import {
   EXPORT_FORMATS,
   EXPORT_LABELS,
@@ -27,6 +27,7 @@ interface ExportModalProps {
 
 const LOCAL_EXPORT_FORMATS: ExportFormat[] = ['css', 'tailwind-v4', 'dtcg', 'figma', 'png']
 const WATERMARK_TEXT = 'made with'
+type PngLayout = 'stacked' | 'columns'
 
 function themedLogoSvg(color: string): string {
   return navbarLogo.replaceAll('fill="white"', `fill="${color}"`)
@@ -46,6 +47,10 @@ function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]!)
 }
 
+function titleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 function colorRows(config: PaletteConfig, palette: ReturnType<typeof generatePalette>) {
   const roles = SCALE_ROLES.map((role) => {
     const base = role === 'neutral'
@@ -57,31 +62,87 @@ function colorRows(config: PaletteConfig, palette: ReturnType<typeof generatePal
   return [...roles, { label: 'Semantic', value: semantic[0], token: 'SUCCESS / WARNING / ERROR / INFO', semantic }]
 }
 
-async function createPalettePng(config: PaletteConfig, name: string, mode: PreviewMode): Promise<Blob> {
+async function createPalettePng(config: PaletteConfig, name: string, mode: PreviewMode, layout: PngLayout): Promise<Blob> {
   const palette = generatePalette(config, 0, mode)
   const rows = colorRows(config, palette)
   const width = 1200
-  const rowHeight = 144
-  const overlap = 24
-  const top = 64
-  const listHeight = rowHeight * rows.length - overlap * (rows.length - 1)
-  const height = top + listHeight + 170
-  const stops = rows.flatMap((row) => 'semantic' in row ? row.semantic : [row.value])
-  const bars = rows.map((row, index) => {
-    const y = top + index * (rowHeight - overlap)
-    const fill = 'semantic' in row
-      ? `url(#semantic-${index})`
-      : row.value
-    const labelColor = readableTextColor(row.value, '#ffffff', '#000000')
-    const gradient = 'semantic' in row
-      ? `<linearGradient id="semantic-${index}" x1="0" x2="1">${row.semantic.map((color, stop) => `<stop offset="${(stop / (row.semantic.length - 1)) * 100}%" stop-color="${escapeXml(color)}"/>`).join('')}</linearGradient>`
-      : ''
-    const detail = 'semantic' in row ? row.semantic.map((color) => color.toUpperCase()).join(' / ') : row.value.toUpperCase()
-    return `${gradient}<g><rect x="70" y="${y}" width="1060" height="${rowHeight}" rx="72" fill="${fill}" stroke="#ffffff" stroke-opacity=".24"/><text x="132" y="${y + 86}" fill="${labelColor}" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="650" letter-spacing="-2">${escapeXml(row.label)}</text><text x="1065" y="${y + 66}" text-anchor="end" fill="${labelColor}" font-family="monospace" font-size="18" font-weight="600">${escapeXml(detail)}</text><text x="1065" y="${y + 96}" text-anchor="end" fill="${labelColor}" fill-opacity=".72" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">${escapeXml(row.token.toUpperCase())}</text></g>`
-  }).join('')
-  const gradientStops = stops.map((color, index) => `<stop offset="${(index / Math.max(1, stops.length - 1)) * 100}%" stop-color="${escapeXml(color)}"/>`).join('')
   const watermarkLogo = inlineLogoContents(palette.neutral[700])
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="palette-gradient" x1="0" x2="1">${gradientStops}</linearGradient></defs><rect width="100%" height="100%" fill="${escapeXml(palette.neutral[50])}"/><text x="70" y="42" fill="${escapeXml(palette.neutral[800])}" font-family="Arial,sans-serif" font-size="18" font-weight="600">${escapeXml(name)}</text>${bars}<rect x="70" y="${top + listHeight + 26}" width="1060" height="58" rx="29" fill="url(#palette-gradient)"/><text x="600" y="${top + listHeight + 62}" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="8">G R A D I E N T</text><text x="493" y="${height - 37}" text-anchor="end" fill="${escapeXml(palette.neutral[700])}" font-family="Arial,sans-serif" font-size="17" letter-spacing="1">${WATERMARK_TEXT}</text><svg x="510" y="${height - 58}" width="190" height="34" viewBox="0 0 1985 347">${watermarkLogo}</svg></svg>`
+  let widthHeight: { width: number; height: number }
+  let composition: string
+
+  if (layout === 'stacked') {
+    const top = 76
+    const roleHeight = 132
+    const semanticHeight = 216
+    const gap = 12
+    const listHeight = roleHeight * SCALE_ROLES.length + semanticHeight + gap * rows.length - gap
+    const footerTop = top + listHeight + 24
+    widthHeight = { width, height: footerTop + 84 }
+    let y = top
+    const bars = rows.map((row) => {
+      if ('semantic' in row) {
+        const semanticColors = SEMANTIC_NAMES.map((semanticName) => ({
+          name: semanticName,
+          token: `semantic.${semanticName}.base`,
+          value: config.overrides[`semantic.${semanticName}.base`] ?? palette.semantic[semanticName],
+        }))
+        const tiles = semanticColors.map((item, index) => {
+          const x = 390 + index * 176
+          const ink = readableTextColor(item.value, '#ffffff', '#000000')
+          return `<rect x="${x}" y="${y + 24}" width="164" height="168" rx="12" fill="${escapeXml(item.value)}"/><text x="${x + 14}" y="${y + 58}" fill="${ink}" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="650">${titleCase(item.name)}</text><text x="${x + 14}" y="${y + 94}" fill="${ink}" font-family="monospace" font-size="16" font-weight="650">${escapeXml(item.value.toUpperCase())}</text><text x="${x + 14}" y="${y + 124}" fill="${ink}" fill-opacity=".8" font-family="Arial,sans-serif" font-size="9" letter-spacing=".2">${escapeXml(item.token.toUpperCase())}</text>`
+        }).join('')
+        const block = `<rect x="70" y="${y}" width="1060" height="${semanticHeight}" rx="28" fill="#f4f3f0" stroke="#d8d5d0"/><text x="132" y="${y + 102}" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="650" letter-spacing="-1">Semantic</text>${tiles}`
+        y += semanticHeight + gap
+        return block
+      }
+      const color = row.value
+      const ink = readableTextColor(color, '#ffffff', '#000000')
+      const block = `<rect x="70" y="${y}" width="1060" height="${roleHeight}" rx="28" fill="${escapeXml(color)}" stroke="#ffffff" stroke-opacity=".24"/><text x="132" y="${y + 80}" fill="${ink}" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="650" letter-spacing="-1.5">${escapeXml(row.label)}</text><text x="1065" y="${y + 63}" text-anchor="end" fill="${ink}" font-family="monospace" font-size="19" font-weight="650">${escapeXml(color.toUpperCase())}</text><text x="1065" y="${y + 94}" text-anchor="end" fill="${ink}" fill-opacity=".8" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.4">${escapeXml(row.token.toUpperCase())}</text>`
+      y += roleHeight + gap
+      return block
+    }).join('')
+    composition = `<rect width="${width}" height="${widthHeight.height}" fill="#f4f3f0"/><text x="70" y="30" fill="#77736d" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">COLOR SYSTEM</text><text x="70" y="56" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="650">${escapeXml(name)}</text>${bars}<text x="493" y="${footerTop + 48}" text-anchor="end" fill="#77736d" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="510" y="${footerTop + 30}" width="150" height="26" viewBox="0 0 1985 347">${watermarkLogo}</svg>`
+  } else {
+    const columnWidth = width / rows.length
+    const headerHeight = 84
+    const colorHeight = 520
+    const shadeHeight = 150
+    const contentHeight = colorHeight + shadeHeight
+    const footerTop = headerHeight + contentHeight
+    widthHeight = { width, height: footerTop + 78 }
+    const columnContent = rows.map((row, index) => {
+      const x = index * columnWidth
+      const centerX = x + columnWidth / 2
+      if ('semantic' in row) {
+        return SEMANTIC_NAMES.map((semanticName, semanticIndex) => {
+          const token = `semantic.${semanticName}.base`
+          const value = config.overrides[token] ?? palette.semantic[semanticName]
+          const textColor = readableTextColor(value, '#ffffff', '#000000')
+          const bandHeight = contentHeight / SEMANTIC_NAMES.length
+          const y = headerHeight + semanticIndex * bandHeight
+          return `<g><rect x="${x + 2}" y="${y}" width="${columnWidth - 4}" height="${bandHeight}" fill="${escapeXml(value)}"/><text x="${x + 18}" y="${y + 49}" fill="${textColor}" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650">${titleCase(semanticName)}</text><text x="${x + 18}" y="${y + 78}" fill="${textColor}" font-family="monospace" font-size="13" font-weight="600">${escapeXml(value.toUpperCase())}</text><text x="${x + 18}" y="${y + 101}" fill="${textColor}" fill-opacity=".78" font-family="Arial,sans-serif" font-size="10" letter-spacing=".5">${escapeXml(token.toUpperCase())}</text></g>`
+        }).join('')
+      }
+
+      const role = SCALE_ROLES[index]
+      const color = row.value
+      const labelColor = readableTextColor(color, '#ffffff', '#000000')
+      const fontSize = Math.min(58, 430 / row.label.length)
+      const shadeCellWidth = (columnWidth - 28) / SHADES.length
+      const tonalStrip = SHADES.map((shade, shadeIndex) => {
+        const shadeX = x + 14 + shadeIndex * shadeCellWidth
+        const shadeColor = palette[role][shade]
+        return `<rect x="${shadeX}" y="${headerHeight + colorHeight + 28}" width="${Math.max(1, shadeCellWidth - 2)}" height="48" fill="${escapeXml(shadeColor)}"/><text x="${shadeX + (shadeCellWidth - 2) / 2}" y="${headerHeight + colorHeight + 96}" text-anchor="middle" fill="${escapeXml(palette.neutral[700])}" font-family="Arial,sans-serif" font-size="9">${shade}</text>`
+      }).join('')
+      const labelY = headerHeight + colorHeight * 0.5
+      return `<g><rect x="${x + 1}" y="${headerHeight}" width="${columnWidth - 2}" height="${colorHeight}" fill="${escapeXml(color)}"/><text x="${centerX}" y="${labelY}" text-anchor="middle" transform="rotate(-90 ${centerX} ${labelY})" fill="${labelColor}" font-family="Inter,Arial,sans-serif" font-size="${fontSize}" font-weight="650" letter-spacing="-1">${escapeXml(row.label)}</text><text x="${x + 18}" y="${headerHeight + colorHeight - 55}" fill="${labelColor}" font-family="monospace" font-size="16" font-weight="650">${escapeXml(color.toUpperCase())}</text><text x="${x + 18}" y="${headerHeight + colorHeight - 31}" fill="${labelColor}" fill-opacity=".82" font-family="Arial,sans-serif" font-size="10" letter-spacing="1">${escapeXml(row.token.toUpperCase())}</text><rect x="${x + 1}" y="${headerHeight + colorHeight}" width="${columnWidth - 2}" height="${shadeHeight}" fill="${escapeXml(palette.neutral[100])}"/>${tonalStrip}</g>`
+    }).join('')
+    const logoColor = palette.neutral[900]
+    const footerColor = readableTextColor('#f4f3f0', '#ffffff', '#000000')
+    composition = `<rect width="${width}" height="${widthHeight.height}" fill="#f4f3f0"/><rect x="0" y="0" width="${width}" height="${headerHeight}" fill="#f4f3f0"/><svg x="42" y="27" width="148" height="26" viewBox="0 0 1985 347">${inlineLogoContents(logoColor)}</svg><text x="${width - 40}" y="34" text-anchor="end" fill="#777777" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">COLOR SYSTEM</text><text x="${width - 40}" y="60" text-anchor="end" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650">${escapeXml(name)}</text>${columnContent}<rect x="0" y="${footerTop}" width="${width}" height="78" fill="#f4f3f0"/><text x="${width / 2 - 62}" y="${footerTop + 45}" text-anchor="end" fill="${footerColor}" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="${width / 2 - 52}" y="${footerTop + 28}" width="120" height="21" viewBox="0 0 1985 347">${inlineLogoContents(footerColor)}</svg>`
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthHeight.width}" height="${widthHeight.height}" viewBox="0 0 ${widthHeight.width} ${widthHeight.height}">${composition}</svg>`
   const imageUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
   try {
     const image = new Image()
@@ -89,7 +150,7 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
     await image.decode()
     const canvas = document.createElement('canvas')
     canvas.width = width
-    canvas.height = height
+    canvas.height = widthHeight.height
     const context = canvas.getContext('2d')
     if (!context) throw new Error('PNG export is not available in this browser.')
     context.drawImage(image, 0, 0)
@@ -102,6 +163,7 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
 
 export function ExportModal({ open, systemId, allowRemoteExports, config, name, mode, initialFormat = 'css', onClose }: ExportModalProps) {
   const [format, setFormat] = useState<ExportFormat>(initialFormat)
+  const [pngLayout, setPngLayout] = useState<PngLayout>('stacked')
   const [copied, setCopied] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const canExportBinary = allowRemoteExports && Boolean(systemId)
@@ -116,9 +178,9 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   }, [open])
 
   const query = useQuery({
-    queryKey: ['design-system-export', systemId, activeFormat, config, name, mode],
+    queryKey: ['design-system-export', systemId, activeFormat, config, name, mode, pngLayout],
     queryFn: () => isPng
-      ? createPalettePng(config, name, mode).then((content) => ({ format: 'png' as const, filename: filenameFor(name, 'png'), content }))
+      ? createPalettePng(config, name, mode, pngLayout).then((content) => ({ format: 'png' as const, filename: filenameFor(name, 'png'), content }))
       : exportDesignSystem(systemId!, 'pdf'),
     enabled: open && (isPng || (isPdf && canExportBinary)),
     retry: false,
@@ -198,6 +260,31 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
         </div>
 
         <div className="min-h-0 flex-1 p-5">
+          {isPng && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-medium text-[var(--text-muted)]">PNG layout</span>
+              <div className="flex gap-2" role="group" aria-label="PNG layout">
+                <button
+                  type="button"
+                  onClick={() => setPngLayout('stacked')}
+                  aria-pressed={pngLayout === 'stacked'}
+                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'stacked' ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]' : ''}`}
+                >
+                  <Rows3 className="size-3.5" aria-hidden="true" />
+                  Stacked bars
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPngLayout('columns')}
+                  aria-pressed={pngLayout === 'columns'}
+                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'columns' ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]' : ''}`}
+                >
+                  <Columns3 className="size-3.5" aria-hidden="true" />
+                  Vertical columns
+                </button>
+              </div>
+            </div>
+          )}
           {isBinaryFormat && query.isPending ? (
             <div className="flex items-center gap-2 py-12 text-sm text-[var(--text-muted)]"><Spinner /> Preparing export…</div>
           ) : isBinaryFormat && query.isError ? (
@@ -206,7 +293,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
             </p>
           ) : isPng ? (
             <div className="flex h-80 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-6 text-center text-sm text-[var(--text-muted)]">
-              PNG preview includes your palette and the “{WATERMARK_TEXT}” watermark with the Designers Room logo.
+              {pngLayout === 'stacked' ? 'Stacked bars' : 'Vertical columns'} PNG includes your palette and the “{WATERMARK_TEXT}” watermark with the Designers Room logo.
             </div>
           ) : result && typeof result.content === 'string' ? (
             <pre className="h-80 overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 font-mono text-[11px] leading-relaxed text-[var(--text-body)]">
