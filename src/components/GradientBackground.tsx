@@ -58,10 +58,10 @@ export const GradientBackground = () => {
         ref: canvas,
         ...gradientConfig,
         speed: baseSpeed,
-        // Cap the drawing buffer at CSS size (devicePixelRatio clamp). The
-        // gradient is soft, so rendering at 2× DPR on retina screens only adds
-        // fill-rate cost without a visible sharpness gain.
-        renderScale: Math.min(window.devicePixelRatio || 1, 1),
+        // Render at the screen's pixel ratio (capped at 2×) so the shader stays
+        // crisp on HiDPI displays. Scroll smoothness comes from parking the
+        // render loop during scroll, not from downscaling the canvas.
+        renderScale: Math.min(window.devicePixelRatio || 1, 2),
       })
 
       // NOTE: the library already pauses its rAF loop via an internal

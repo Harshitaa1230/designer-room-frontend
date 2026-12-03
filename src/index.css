@@ -398,9 +398,11 @@ html.light .hero::before {
 }
 
 /* ── Animations ──────────────────────────────────────────────────────────── */
+/* Opacity only: a scale animation on a blurred layer forces the blur to be
+   re-rasterized every frame, which shows up as scroll jank. */
 @keyframes ambient-glow {
-  0%, 100% { opacity: 0.92; transform: scale(1);    }
-  50%       { opacity: 1;    transform: scale(1.03); }
+  0%, 100% { opacity: 0.92; }
+  50%      { opacity: 1;    }
 }
 .animate-ambient-glow {
   animation: ambient-glow 8s ease-in-out infinite;

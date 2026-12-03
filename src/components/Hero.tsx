@@ -25,12 +25,13 @@ export const Hero = () => {
         className="pointer-events-none absolute inset-x-0 top-0 h-[820px] select-none"
         aria-hidden="true"
       >
-        {/* Soft radial gradients only — no blur filters here. Large CSS blurs
-            are re-rasterized whenever the glow scales, which makes scrolling
-            stutter on top of the animated WebGL canvas. */}
-        <div className="absolute top-[-140px] left-1/2 h-[640px] w-[980px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--hero-glow-hot)_0%,var(--accent)_28%,var(--hero-glow-shadow)_52%,transparent_72%)] opacity-45" />
-        <div className="animate-ambient-glow absolute top-[30px] left-1/2 h-[420px] w-[700px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,var(--accent-strong)_8%,var(--accent)_30%,var(--hero-glow-deep)_55%,transparent_74%)] opacity-60 will-change-transform" />
-        <div className="absolute top-[220px] left-1/2 h-[300px] w-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--hero-glow-bright)_0%,var(--accent)_45%,transparent_72%)] opacity-35" />
+        {/* A light blur hides the sRGB banding rings these large radials show
+            against the dark canvas. The layers are static so the blur is
+            rasterized once and only composited while scrolling; the animated
+            layer breathes via opacity so it never forces a re-blur. */}
+        <div className="absolute top-[-140px] left-1/2 h-[640px] w-[980px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--hero-glow-hot)_0%,var(--accent)_28%,var(--hero-glow-shadow)_52%,transparent_72%)] opacity-45 blur-[80px]" />
+        <div className="animate-ambient-glow absolute top-[30px] left-1/2 h-[420px] w-[700px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,var(--accent-strong)_8%,var(--accent)_30%,var(--hero-glow-deep)_55%,transparent_74%)] opacity-60 blur-[60px] will-change-[opacity]" />
+        <div className="absolute top-[220px] left-1/2 h-[300px] w-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--hero-glow-bright)_0%,var(--accent)_45%,transparent_72%)] opacity-35 blur-[50px]" />
       </div>
 
       {/* Main Content */}
