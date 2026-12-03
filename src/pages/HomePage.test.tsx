@@ -21,17 +21,26 @@ describe('HomePage', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the hero CTAs', () => {
+  it('does not render the removed start practising CTA', () => {
     renderHome()
-    expect(screen.getByRole('link', { name: /start practising/i })).toHaveAttribute(
-      'href',
-      '/login',
-    )
+    expect(screen.queryByRole('link', { name: /start practising/i })).not.toBeInTheDocument()
   })
 
-  it('renders the video placeholder beside the copy', () => {
+  it('renders the video showcase below the copy', () => {
     renderHome()
     expect(screen.getByText(/video coming soon/i)).toBeInTheDocument()
     expect(screen.getByText(/studio walkthrough/i)).toBeInTheDocument()
+  })
+
+  it('renders the studio suggestion links', () => {
+    renderHome()
+    const studios = screen.getByRole('navigation', { name: /explore designers room studios/i })
+    expect(studios).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Craftroom' })).toHaveAttribute('href', '/craftroom')
+    expect(screen.getByRole('link', { name: 'Gradient Studio' })).toHaveAttribute('href', '/gradient')
+    expect(screen.getByRole('link', { name: 'Icons' })).toHaveAttribute(
+      'href',
+      '/craftroom?studio=icons',
+    )
   })
 })

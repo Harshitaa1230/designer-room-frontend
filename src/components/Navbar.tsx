@@ -3,27 +3,9 @@ import { Link, NavLink } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
 import arrow from '@/assets/icon/arrow.svg'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/store/auth'
-
-const MenuIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="3" y1="12" x2="21" y2="12" />
-    <line x1="3" y1="6" x2="21" y2="6" />
-    <line x1="3" y1="18" x2="21" y2="18" />
-  </svg>
-)
-
-const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-)
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const status = useAuthStore((s) => s.status)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -31,25 +13,6 @@ export const Navbar = () => {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => {
-    const onPopState = () => setMenuOpen(false)
-    window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
-  }, [])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [menuOpen])
 
   return (
     <header
@@ -60,7 +23,7 @@ export const Navbar = () => {
     >
       <nav
         className={cn(
-          'mx-auto flex items-center justify-between border backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,border-radius]',
+          'mx-auto flex items-center justify-between border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,border-radius]',
           'border-white/10',
           scrolled
             ? cn(
@@ -85,124 +48,17 @@ export const Navbar = () => {
           </span>
         </div>
 
-        {/* Right side: CTA + mobile menu trigger */}
-        <div className={cn('flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
-          <NavLink
-            to="/craftroom"
-            className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
-          >
-            Craftroom
-          </NavLink>
-          <NavLink
-            to="/gradient"
-            className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
-          >
-            Gradient Studio
-          </NavLink>
-          {status === 'authed' && (
-            <NavLink
-              to="/design-systems"
-              className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
-            >
-              Systems
-            </NavLink>
-          )}
-
-          {/* CTA */}
+        {/* CTA */}
+        <div className={cn('flex shrink-0 items-center', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
           <Link
-            to={status === 'authed' ? '/dashboard' : '/login'}
-            className="btn-3d btn-3d--nav hidden items-center gap-2 px-5 py-2.5 text-sm sm:inline-flex md:px-4 md:text-[13px] lg:px-5 lg:text-sm"
+            to="/craftroom"
+            className="btn-3d btn-3d--nav inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
           >
-            {status === 'authed' ? 'Dashboard' : 'Login'}
+            Try It Now
             <img src={arrow} alt="" aria-hidden="true" className="invert" />
           </Link>
-
-          {/* Mobile menu trigger */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 sm:size-10 md:hidden',
-              'border-white/15 bg-white/[0.06] text-[#fffaee] hover:bg-white/[0.12]',
-              'light:border-zinc-300 light:bg-white/70 light:text-zinc-600 light:hover:bg-zinc-200',
-            )}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
         </div>
       </nav>
-
-      {/* Mobile menu */}
-      <div
-        id="mobile-menu"
-        inert={!menuOpen}
-        aria-hidden={!menuOpen}
-        className={cn(
-          'overflow-hidden md:hidden transition-[max-height] duration-320 ease-[cubic-bezier(0.25,0.8,0.25,1)]',
-          menuOpen ? 'max-h-[80vh]' : 'max-h-0 pointer-events-none',
-        )}
-      >
-        <div
-          data-open={menuOpen}
-          className={cn(
-            'mobile-menu-panel mx-4 mt-2 mb-3 rounded-2xl border p-2 shadow-xl',
-            'border-white/10 bg-[#0b0b0b]/95 backdrop-blur-xl',
-            'light:border-black/10 light:bg-[#faf8f4]/95',
-          )}
-        >
-          <nav
-            aria-label="Mobile primary"
-            className={cn(
-              'mobile-menu-item flex flex-col gap-1 border-t border-white/10 p-2 light:border-black/10',
-              menuOpen ? '' : 'pointer-events-none',
-            )}
-          >
-            <NavLink
-              to="/craftroom"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
-            >
-              Craftroom
-            </NavLink>
-            <NavLink
-              to="/gradient"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
-            >
-              Gradient Studio
-            </NavLink>
-            {status === 'authed' && (
-              <NavLink
-                to="/design-systems"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
-              >
-                My design systems
-              </NavLink>
-            )}
-          </nav>
-
-          <div
-            className={cn(
-              'mobile-menu-item mt-2 border-t border-white/10 p-2 light:border-black/10',
-              menuOpen ? '' : 'pointer-events-none',
-            )}
-            style={{ animationDelay: menuOpen ? '165ms' : '0ms' }}
-          >
-            <Link
-              to={status === 'authed' ? '/dashboard' : '/login'}
-              onClick={() => setMenuOpen(false)}
-              className="btn-3d btn-3d--nav flex w-full items-center justify-center gap-2 px-5 py-3 text-sm"
-            >
-              {status === 'authed' ? 'Dashboard' : 'Login'}
-              <img src={arrow} alt="" aria-hidden="true" className="invert" />
-            </Link>
-          </div>
-        </div>
-      </div>
     </header>
   )
 }

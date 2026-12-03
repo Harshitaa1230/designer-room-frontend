@@ -15,9 +15,31 @@ export const GradientBackground = () => {
 
     let gradient: NeatGradient | null = null
     let disposed = false
+    let idleTimer: number | null = null
+    let paused = false
+    let baseSpeed = gradientConfig.speed ?? 4
 
+    // Pause the WebGL animation while the page is scrolling, then resume once
+    // scrolling settles. The shader runs every frame while animating; freezing
+    // it for the ~200ms of a scroll keeps the scroll at compositor speed and is
+    // visually invisible on an ambient background. Setting speed to 0 lets the
+    // library park its render loop instead of drawing identical frames.
     const handleScroll = () => {
-      if (gradient) gradient.yOffset = window.scrollY
+      if (!gradient) return
+      if (!paused) {
+        paused = true
+        gradient.speed = 0
+      }
+      if (idleTimer !== null) window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => {
+        idleTimer = null
+        if (!gradient || disposed) return
+        paused = false
+        // Do not seek yOffset to scrollY on resume: the canvas scrolls with the
+        // hero, and jumping the pattern by the scrolled distance would visibly
+        // snap when the animation restarts.
+        gradient.speed = baseSpeed
+      }, 180)
     }
 
     // Defer creation by a tick so StrictMode's throwaway first mount in dev is
@@ -30,13 +52,16 @@ export const GradientBackground = () => {
 
       // Render a single static frame when the user prefers reduced motion.
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      baseSpeed = reducedMotion ? 0 : (gradientConfig.speed ?? 4)
 
       gradient = new NeatGradient({
         ref: canvas,
         ...gradientConfig,
-        speed: reducedMotion ? 0 : gradientConfig.speed,
-        // Cap the drawing buffer at 2× CSS size (devicePixelRatio clamp).
-        renderScale: Math.min(window.devicePixelRatio || 1, 2),
+        speed: baseSpeed,
+        // Cap the drawing buffer at CSS size (devicePixelRatio clamp). The
+        // gradient is soft, so rendering at 2× DPR on retina screens only adds
+        // fill-rate cost without a visible sharpness gain.
+        renderScale: Math.min(window.devicePixelRatio || 1, 1),
       })
 
       // NOTE: the library already pauses its rAF loop via an internal
@@ -47,6 +72,7 @@ export const GradientBackground = () => {
     return () => {
       disposed = true
       window.clearTimeout(startTimer)
+      if (idleTimer !== null) window.clearTimeout(idleTimer)
       window.removeEventListener('scroll', handleScroll)
       gradient?.destroy()
     }
