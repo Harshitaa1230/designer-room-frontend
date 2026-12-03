@@ -30,3 +30,7 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Craftroom Icon Studio
+
+Open `/craftroom?studio=icons` and select an icon from the searchable local Lucide seed catalog. Tune size, stroke, color, opacity, rotation, and flips; upload SVG files for local sanitization; then copy or download SVG, React, Vue, Svelte, CSS mask, data URI, sprite, or Figma-ready SVG output. Icon style changes are saved in browser storage. The current built-in catalog is intentionally small; custom uploads and expanded icon indexes are not synced to an account.

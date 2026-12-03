@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { lazy } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AppLayout } from '@/App'
 import { RequireAuth } from '@/components/RequireAuth'
@@ -11,8 +11,8 @@ const LoginPage = lazy(() => import('@/pages/LoginPage').then((module) => ({ def
 const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage').then((module) => ({ default: module.AuthCallbackPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 
-const ColorBuilderPage = lazy(() =>
-  import('@/features/design-system/pages/Builder').then((module) => ({ default: module.Builder })),
+const CraftroomPage = lazy(() =>
+  import('@/features/design-system/pages/CraftroomPage').then((module) => ({ default: module.CraftroomPage })),
 )
 const DesignSystemsPage = lazy(() =>
   import('@/features/design-system/pages/Dashboard').then((module) => ({ default: module.DesignSystemsDashboard })),
@@ -20,7 +20,6 @@ const DesignSystemsPage = lazy(() =>
 const PublicDesignSystemPage = lazy(() =>
   import('@/features/design-system/pages/PublicView').then((module) => ({ default: module.PublicView })),
 )
-
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -47,7 +46,8 @@ export const router = createBrowserRouter([
   },
   // The editor owns its own chrome; the shared navbar and footer would steal
   // vertical space from the resizable panels.
-  { path: '/craftroom', element: <ColorBuilderPage /> },
+  { path: '/craftroom', element: <CraftroomPage /> },
+  { path: '/gradient', element: <Navigate to="/craftroom?studio=gradient" replace /> },
   { path: '/s/:slug', element: <PublicDesignSystemPage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/auth/callback', element: <AuthCallbackPage /> },

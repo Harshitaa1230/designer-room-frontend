@@ -1,0 +1,25 @@
+# Typography Studio decisions
+
+- The existing frontend uses npm, React, Zustand, Vitest, and Zod. Reuse those packages and match the existing Craftroom route structure.
+- Keep the typography calculations framework-free under `src/core/typography`.
+- Google Fonts are loaded lazily by adding a stylesheet only for families currently selected in the preview. System families remain network independent.
+- Variable font `fvar` axes are read from the OpenType table directly in the browser. Font uploads are not sent to a server.
+- The initial editor stores its configuration in the in-memory Zustand store. Persistent API storage, sharing, and a searchable full Google Fonts catalog require the remaining integration work.
+- Do not add packages while npm reports `EALLOWGIT` for the existing `@dr/color-engine` Git dependency. The current implementation avoids `fontkit`, `@tanstack/react-virtual`, and `lz-string`; dependency installation can be retried after the repository's Git dependency policy is resolved.
+- Typography exports are pure functions and do not require a browser. CSS and Tailwind are snippets; tokens use the W3C-style JSON structure.
+- The first Layout Studio version is local-first and uses the existing React/Zustand/Zod/Vitest stack. Its main configuration persists in browser local storage; flex and grid playground snippets currently remain in memory.
+- Layout core and exporters live in `src/core/layout`, use no DOM or React imports, and reuse the installed Zod dependency.
+- The default spacing system uses a 4px base and geometric ratio 1.5, with `sm/md/lg/xl` breakpoints at 640/768/1024/1280px and a centered 1200px content container.
+- The detailed layout brief's backend API, shared URLs, cloud library, drag-and-drop editors, iframe preview, full snippet management, and downloadable archive are not included in this frontend-first iteration.
+- Effect Studio reuses the installed Zod/Zustand/Vitest stack; effect colors use six-digit sRGB hex so all browser color inputs and export helpers share one supported format.
+- The effects editor starts with a 4px/8px/12px/20px radius set, a three-layer generated shadow pattern, six elevation levels, and a frosted glass preset. Settings persist locally and undo/redo retains up to 50 main-config snapshots.
+- Effect core and exporters live in `src/core/effects` with no DOM or framework imports. The Effect Studio route is `?studio=effects`.
+- The effects brief's backend API, cloud library/sharing, exhaustive drag-reorder editors, uploaded-image filter lab, screenshot comparison, and zip download remain future integration work.
+- Component Studio uses the existing palette, layout, effects, and typography Zustand stores as read-only token sources. If a semantic palette token is unavailable, the component preview currently uses a stable default semantic error red.
+- The initial component specification is a button-oriented shared contract, with 14 selectable component kinds and per-kind anatomy/content defaults. It persists locally with 50-step undo/redo.
+- Component preview and CSS/HTML/Tailwind/React/Storybook/token/Figma-spec output share the core style resolver. The React and Figma outputs are starting snippets/spec data, not standalone package or live Figma publishing integrations.
+- The component brief's backend API/library, Radix behavioral primitives, exhaustive per-kind builders, form validation exports, table virtualization, and Playwright/axe flow remain future work.
+- Icon Studio uses a curated 20-icon Lucide seed catalog already covered by the project's lucide-react ISC dependency; search is deterministic and needs no added search/virtualization package. Catalog expansion and its generated index are future work.
+- Icon SVGs are normalized path/shape ASTs. Custom SVG uploads stay local, are capped at 50 KB, sanitized to a strict safe tag/attribute allowlist, and do not use DOM parsing.
+- Icon defaults are 24px, 2px stroke, round caps/joins, currentColor, and the icon's declared Lucide ISC license. Styles persist locally with 50 undo/redo snapshots.
+- The icon editor exposes SVG, React, Vue, Svelte, CSS mask, data URI, sprite/use, and Figma-ready SVG output. PNG rasterization, multi-file/ZIP kits, collections, project-level defaults, backend sharing, and 5k-icon indexing remain future work.

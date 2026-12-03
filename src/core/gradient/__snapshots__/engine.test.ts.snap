@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`gradient core > emits browser fallback and OKLCH CSS for linear gradients 1`] = `
+"background-image: linear-gradient(90deg, rgb(0, 0, 255) 0%, rgb(255, 128, 0) 100%);
+background-image: linear-gradient(90deg in oklch, oklch(0.452 0.3132 264.1) 0%, oklch(0.7319 0.1858 53) 100%);"
+`;
+
+exports[`gradient core > emits browser fallback and OKLCH CSS for radial gradients 1`] = `
+"background-image: radial-gradient(circle at center, rgb(0, 0, 255) 0%, rgb(255, 128, 0) 100%);
+background-image: radial-gradient(circle at center in oklch, oklch(0.452 0.3132 264.1) 0%, oklch(0.7319 0.1858 53) 100%);"
+`;
+
+exports[`gradient core > emits browser fallback and OKLCH CSS for repeating-linear gradients 1`] = `
+"background-image: repeating-linear-gradient(90deg, rgb(0, 0, 255) 0%, rgb(255, 128, 0) 100%);
+background-image: repeating-linear-gradient(90deg in oklch, oklch(0.452 0.3132 264.1) 0%, oklch(0.7319 0.1858 53) 100%);"
+`;
+
+exports[`gradient core > emits browser fallback and OKLCH CSS for repeating-radial gradients 1`] = `
+"background-image: repeating-radial-gradient(circle at center, rgb(0, 0, 255) 0%, rgb(255, 128, 0) 100%);
+background-image: repeating-radial-gradient(circle at center in oklch, oklch(0.452 0.3132 264.1) 0%, oklch(0.7319 0.1858 53) 100%);"
+`;

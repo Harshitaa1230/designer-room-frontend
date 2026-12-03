@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import { Menu, PanelLeft, Sparkles } from 'lucide-react'
+import { Menu, PanelRight, Sparkles } from 'lucide-react'
 import { generatePalette, type ColorRole, type ColorSelection } from '@dr/color-engine'
 import {
   createDesignSystem,
@@ -39,6 +39,7 @@ import { PANEL_CLASS, SUBTLE_BUTTON_CLASS } from '@/features/design-system/compo
 
 interface BuilderProps {
   readOnly?: boolean
+  embedded?: boolean
   initialSystem?: DesignSystem | null
   onFork?: () => void
 }
@@ -63,7 +64,7 @@ function useIsCompactEditor() {
   return compact
 }
 
-export function Builder({ readOnly = false, initialSystem = null, onFork }: BuilderProps) {
+export function Builder({ readOnly = false, embedded = false, initialSystem = null, onFork }: BuilderProps) {
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const status = useAuthStore((state) => state.status)
@@ -218,7 +219,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const leftRef = usePanelRef()
+  const controlsRef = usePanelRef()
 
   const togglePanel = (ref: { current: { isCollapsed: () => boolean; collapse: () => void; expand: () => void } | null }) => {
     const panel = ref.current
@@ -244,7 +245,7 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
   )
 
   return (
-    <div className="design-editor relative flex h-dvh min-h-[640px] flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className={`design-editor relative flex ${embedded ? 'h-full min-h-0' : 'h-dvh min-h-[640px]'} flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]`}>
       <Seo
         title={readOnly ? `${name} · Designers Room` : 'Craftroom · Designers Room'}
         description="Build, preview, and export a complete color system."
@@ -278,8 +279,8 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
           </span>
           <div className="design-subbar__actions">
             <div className="hidden items-center gap-1 lg:flex" aria-label="Panel visibility">
-              <button type="button" onClick={() => togglePanel(leftRef)} className={SUBTLE_BUTTON_CLASS}>
-                <PanelLeft className="size-3.5" aria-hidden="true" />
+              <button type="button" onClick={() => togglePanel(controlsRef)} className={SUBTLE_BUTTON_CLASS}>
+                <PanelRight className="size-3.5" aria-hidden="true" />
                 Controls
               </button>
             </div>
@@ -322,16 +323,16 @@ export function Builder({ readOnly = false, initialSystem = null, onFork }: Buil
           </div>
         ) : (
           <Group orientation="horizontal" className="min-h-0 flex-1">
-            <Panel id="controls" defaultSize="20%" minSize="14%" collapsible collapsedSize="0%" panelRef={leftRef}>
-              <div className={`${PANEL_CLASS} h-full rounded-r-none border-l-0`}>{controls}</div>
+            <Panel defaultSize="80%" minSize="60%">
+              <div className={`${PANEL_CLASS} h-full rounded-none border-r-0`}>
+                <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
+              </div>
             </Panel>
 
             <Separator className="design-separator w-1" />
 
-            <Panel defaultSize="80%" minSize="60%">
-              <div className={`${PANEL_CLASS} h-full rounded-none border-l-0`}>
-                <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
-              </div>
+            <Panel id="controls" defaultSize="20%" minSize="14%" collapsible collapsedSize="0%" panelRef={controlsRef}>
+              <div className={`${PANEL_CLASS} h-full rounded-l-none border-r-0`}>{controls}</div>
             </Panel>
           </Group>
         )}

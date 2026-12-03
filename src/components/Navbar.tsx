@@ -93,6 +93,12 @@ export const Navbar = () => {
           >
             Craftroom
           </NavLink>
+          <NavLink
+            to="/gradient"
+            className="hidden text-sm font-medium text-[#fffaee]/75 transition-colors hover:text-[#fffaee] lg:inline-flex light:text-zinc-600 light:hover:text-zinc-900"
+          >
+            Gradient Studio
+          </NavLink>
           {status === 'authed' && (
             <NavLink
               to="/design-systems"
@@ -160,6 +166,13 @@ export const Navbar = () => {
               className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
             >
               Craftroom
+            </NavLink>
+            <NavLink
+              to="/gradient"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-sm font-medium text-[#fffaee]/80 transition-colors hover:bg-white/[0.08] hover:text-[#fffaee] light:text-zinc-600 light:hover:bg-black/5 light:hover:text-zinc-900"
+            >
+              Gradient Studio
             </NavLink>
             {status === 'authed' && (
               <NavLink
