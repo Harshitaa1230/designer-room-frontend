@@ -7,10 +7,9 @@ export function HomePage() {
   return (
     <div className="relative w-full">
       <Seo
-        title="Designers Room — Your design journey, all in one room"
+        title="Designers Room — Where Design Meets Engineering"
         jsonLd={{ '@context': 'https://schema.org', '@graph': [organizationJsonLd, websiteJsonLd] }}
       />
-      <h1 className="sr-only">Designers Room</h1>
 
       {/* Hero with gradient background */}
       <div className="relative isolate overflow-hidden">

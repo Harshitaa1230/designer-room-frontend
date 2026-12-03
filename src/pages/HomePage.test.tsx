@@ -11,13 +11,14 @@ const renderHome = () =>
   )
 
 describe('HomePage', () => {
-  it('renders the app title and main hero headings', () => {
+  it('renders the main hero heading', () => {
     renderHome()
     expect(
-      screen.getByRole('heading', { name: /designers room/i, hidden: true }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Where Design\s*Meets Engineering/i,
+      }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your design journey,/i)).toBeInTheDocument()
-    expect(screen.getByText(/all in one room\./i)).toBeInTheDocument()
   })
 
   it('renders the hero CTAs', () => {
@@ -26,5 +27,11 @@ describe('HomePage', () => {
       'href',
       '/login',
     )
+  })
+
+  it('renders the video placeholder beside the copy', () => {
+    renderHome()
+    expect(screen.getByText(/video coming soon/i)).toBeInTheDocument()
+    expect(screen.getByText(/studio walkthrough/i)).toBeInTheDocument()
   })
 })
