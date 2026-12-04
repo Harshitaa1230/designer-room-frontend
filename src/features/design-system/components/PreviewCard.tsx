@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
+import { Check, Copy, Maximize2 } from 'lucide-react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
@@ -16,6 +17,8 @@ interface PreviewCardProps {
   name: string
   selected: ColorSelection
   mode: PreviewMode
+  onSelect: (selection: ColorSelection) => void
+  onOpenGradient: () => void
 }
 
 interface PreviewSwatch {
@@ -30,13 +33,15 @@ interface PreviewGroup {
   id: string
   label: string
   swatches: PreviewSwatch[]
+  selectionFor: (swatch: PreviewSwatch) => ColorSelection
 }
 
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-export function PreviewCard({ config, palette, name, selected, mode }: PreviewCardProps) {
+export function PreviewCard({ config, palette, name, selected, mode, onSelect, onOpenGradient }: PreviewCardProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const isDark = mode === 'dark'
   const light = palette.neutral[50]
   const dark = palette.neutral[950]
@@ -46,11 +51,24 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
   const muted = isDark ? palette.neutral[400] : palette.neutral[600]
   const border = isDark ? palette.neutral[800] : palette.neutral[200]
   const primary = config.overrides['primary.base'] ?? config.baseColors.primary
+
+  const copyValue = async (event: MouseEvent<HTMLButtonElement>, id: string, value: string) => {
+    event.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(value.toUpperCase())
+      setCopiedId(id)
+      window.setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 1200)
+    } catch {
+      // Clipboard may be unavailable; ignore.
+    }
+  }
+
   const groups: PreviewGroup[] = SCALE_ROLES.map((role) => {
     const base = role === 'neutral'
       ? config.overrides['neutral.base'] ?? palette.neutral[500]
       : config.overrides[`${role}.base`] ?? config.baseColors[role] ?? palette[role][500]
     const shade = selected.role === role ? selected.shade : undefined
+    const selectedShade = shade === undefined ? 500 : shade as Shade
     return {
       id: role,
       label: titleCase(role),
@@ -61,6 +79,7 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
         value: shade === undefined ? base : palette[role][shade as Shade],
         active: selected.role === role,
       }],
+      selectionFor: () => ({ role, shade: selectedShade }),
     }
   })
   groups.push({
@@ -77,6 +96,7 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
         active: selected.role === roleName,
       }
     }),
+    selectionFor: (swatch) => ({ role: swatch.id as ColorSelection['role'] }),
   })
 
   const frameStyle = {
@@ -92,6 +112,8 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
     '--preview-accent': primary,
   } as CSSProperties
 
+  const gradientColors = groups.flatMap((group) => group.swatches.map((swatch) => swatch.value))
+
   return (
     <div className="design-preview-canvas" aria-label="Live color system preview">
       <div className="design-preview-stage">
@@ -100,36 +122,110 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
             <div className="design-preview-stack" aria-label={`${name} palette`}>
               {groups.map((group, index) => {
                 const current = group.swatches.find((swatch) => swatch.active) ?? group.swatches[0]
-                const semanticColors = group.id === 'semantic' ? group.swatches.map((swatch) => swatch.value) : []
-                const backgroundImage = semanticColors.length
-                  ? `linear-gradient(105deg, ${semanticColors.join(', ')})`
-                  : undefined
-                const swatchStyle = {
-                  backgroundColor: current.value,
-                  backgroundImage,
-                  color: readableTextColor(current.value, '#ffffff', '#000000'),
-                  zIndex: index + 1,
-                } as CSSProperties
+                const isSemantic = group.id === 'semantic'
                 const isActive = group.swatches.some((swatch) => swatch.active)
-                const valueLabel = group.id === 'semantic'
-                  ? group.swatches.map((swatch) => swatch.value.toUpperCase()).join(' · ')
-                  : current.value.toUpperCase()
-                const tokenLabel = group.id === 'semantic'
-                  ? 'SUCCESS / WARNING / ERROR / INFO'
-                  : current.token.toUpperCase()
+
+                if (isSemantic) {
+                  const valueLabel = group.swatches.map((swatch) => swatch.value.toUpperCase()).join(' · ')
+
+                  return (
+                    <div
+                      key={group.id}
+                      className="design-preview-swatch is-semantic"
+                      style={{ backgroundColor: surface, color: text, zIndex: isActive ? 20 : index + 1 }}
+                      aria-label={`${group.label}: ${valueLabel}`}
+                      aria-current={isActive ? 'true' : undefined}
+                    >
+                      <button
+                        type="button"
+                        className="design-preview-swatch__select"
+                        onClick={() => onSelect(group.selectionFor(current))}
+                        aria-label="Select semantic token"
+                      />
+                      <span className="design-preview-swatch__label">{group.label}</span>
+                      <div className="design-preview-swatch__semantic">
+                        {group.swatches.map((swatch) => {
+                          const swatchText = readableTextColor(swatch.value, '#ffffff', '#000000')
+                          const copied = copiedId === swatch.id
+
+                          return (
+                            <div
+                              key={swatch.id}
+                              className={`design-preview-swatch__semantic-segment ${swatch.active ? 'is-active' : ''}`}
+                              style={{ backgroundColor: swatch.value, color: swatchText }}
+                            >
+                              <button
+                                type="button"
+                                className="design-preview-swatch__semantic-select"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  onSelect(group.selectionFor(swatch))
+                                }}
+                                aria-label={`Select ${swatch.label.toLowerCase()} semantic color`}
+                              />
+                              <span className="design-preview-swatch__semantic-name">{swatch.label}</span>
+                              <span className="design-preview-swatch__semantic-value design-mono">
+                                <span>{swatch.value.toUpperCase()}</span>
+                                <button
+                                  type="button"
+                                  className={`design-preview-swatch__copy ${copied ? 'is-copied' : ''}`}
+                                  onClick={(event) => void copyValue(event, swatch.id, swatch.value)}
+                                  aria-label={copied
+                                    ? `Copied ${swatch.label.toLowerCase()} semantic hex`
+                                    : `Copy ${swatch.label.toLowerCase()} semantic hex`}
+                                  title={copied ? 'Copied' : 'Copy hex'}
+                                >
+                                  {copied
+                                    ? <Check className="size-3" aria-hidden="true" />
+                                    : <Copy className="size-3" aria-hidden="true" />}
+                                </button>
+                              </span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                }
+
+                const valueLabel = current.value.toUpperCase()
+                const copied = copiedId === group.id
 
                 return (
                   <div
                     key={group.id}
                     className={`design-preview-swatch ${isActive ? 'is-active' : ''}`}
-                    style={swatchStyle}
+                    style={{
+                      backgroundColor: current.value,
+                      color: readableTextColor(current.value, '#ffffff', '#000000'),
+                      zIndex: isActive ? 20 : index + 1,
+                    }}
                     aria-label={`${group.label}: ${valueLabel}`}
                     aria-current={isActive ? 'true' : undefined}
                   >
+                    <button
+                      type="button"
+                      className="design-preview-swatch__select"
+                      onClick={() => onSelect(group.selectionFor(current))}
+                      aria-label={`Select ${group.label.toLowerCase()} token`}
+                    />
                     <span className="design-preview-swatch__label">{group.label}</span>
                     <span className="design-preview-swatch__meta">
-                      <span className="design-preview-swatch__hex design-mono">{valueLabel}</span>
-                      <span className="design-preview-swatch__token">{tokenLabel}</span>
+                      <span className="design-preview-swatch__hex design-mono">
+                        <span>{valueLabel}</span>
+                        <button
+                          type="button"
+                          className={`design-preview-swatch__copy ${copied ? 'is-copied' : ''}`}
+                          onClick={(event) => void copyValue(event, group.id, current.value)}
+                          aria-label={copied ? `Copied ${group.label.toLowerCase()} hex` : `Copy ${group.label.toLowerCase()} hex`}
+                          title={copied ? 'Copied' : 'Copy hex'}
+                        >
+                          {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}
+                        </button>
+                      </span>
+                      <span className="design-preview-swatch__token">
+                        {current.token.toUpperCase()}
+                      </span>
                     </span>
                   </div>
                 )
@@ -138,10 +234,18 @@ export function PreviewCard({ config, palette, name, selected, mode }: PreviewCa
             <div
               className="design-preview-gradient"
               aria-label="Palette gradient preview"
-              style={{ backgroundImage: `linear-gradient(90deg, ${groups.flatMap((group) => group.swatches.map((swatch) => swatch.value)).join(', ')})` }}
+              style={{ backgroundImage: `linear-gradient(90deg, ${gradientColors.join(', ')})` }}
             >
               <span>G R A D I E N T</span>
-              <span className="design-preview-gradient__expand" aria-hidden="true">{'\u2199 \u2197'}</span>
+              <button
+                type="button"
+                className="design-preview-gradient__expand"
+                onClick={onOpenGradient}
+                aria-label="Open gradient editor"
+                title="Open gradient editor"
+              >
+                <Maximize2 className="size-3.5" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </article>

@@ -26,10 +26,10 @@ describe('HomePage', () => {
     expect(screen.queryByRole('link', { name: /start practising/i })).not.toBeInTheDocument()
   })
 
-  it('renders the video showcase below the copy', () => {
+  it('does not render the video placeholder', () => {
     renderHome()
-    expect(screen.getByText(/video coming soon/i)).toBeInTheDocument()
-    expect(screen.getByText(/studio walkthrough/i)).toBeInTheDocument()
+    expect(screen.queryByText(/video coming soon/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/studio walkthrough/i)).not.toBeInTheDocument()
   })
 
   it('renders the studio suggestion links', () => {

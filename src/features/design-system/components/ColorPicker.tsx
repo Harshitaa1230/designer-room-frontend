@@ -38,13 +38,14 @@ interface ColorPickerProps {
   readOnly: boolean
   onChange: (color: string) => void
   label?: string
+  size?: 'sm' | 'lg'
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export function ColorPicker({ color, readOnly, onChange, label = 'Automatic' }: ColorPickerProps) {
+export function ColorPicker({ color, readOnly, onChange, label = 'Automatic', size = 'lg' }: ColorPickerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popupRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -130,7 +131,7 @@ export function ColorPicker({ color, readOnly, onChange, label = 'Automatic' }: 
         aria-label={`Pick ${label.toLowerCase()} color`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="design-color-well"
+        className={`design-color-well ${size === 'sm' ? 'design-color-well--sm' : ''}`}
       >
         <span className="design-color-well__chip" style={{ backgroundColor: swatch }} aria-hidden="true" />
       </button>

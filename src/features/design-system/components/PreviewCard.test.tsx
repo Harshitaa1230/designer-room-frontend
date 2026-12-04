@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { generatePalette, type PaletteConfig } from '@dr/color-engine'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PreviewCard } from './PreviewCard'
 
 const config: PaletteConfig = {
@@ -19,7 +19,15 @@ const palette = generatePalette(config)
 describe('PreviewCard', () => {
   it('renders five color cards and groups the semantic colors together', () => {
     const { container } = render(
-      <PreviewCard config={config} palette={palette} name="Untitled palette" selected={{ role: 'primary', shade: 600 }} mode="light" />,
+      <PreviewCard
+        config={config}
+        palette={palette}
+        name="Untitled palette"
+        selected={{ role: 'primary', shade: 600 }}
+        mode="light"
+        onSelect={vi.fn()}
+        onOpenGradient={vi.fn()}
+      />,
     )
 
     expect(container.querySelectorAll('.design-preview-swatch')).toHaveLength(5)
@@ -43,10 +51,28 @@ describe('PreviewCard', () => {
 
   it('updates and highlights the inspected color', () => {
     const { rerender } = render(
-      <PreviewCard config={config} palette={palette} name="Untitled palette" selected={{ role: 'primary', shade: 600 }} mode="light" />,
+      <PreviewCard
+        config={config}
+        palette={palette}
+        name="Untitled palette"
+        selected={{ role: 'primary', shade: 600 }}
+        mode="light"
+        onSelect={vi.fn()}
+        onOpenGradient={vi.fn()}
+      />,
     )
 
-    rerender(<PreviewCard config={config} palette={palette} name="Untitled palette" selected={{ role: 'accent', shade: 200 }} mode="light" />)
+    rerender(
+      <PreviewCard
+        config={config}
+        palette={palette}
+        name="Untitled palette"
+        selected={{ role: 'accent', shade: 200 }}
+        mode="light"
+        onSelect={vi.fn()}
+        onOpenGradient={vi.fn()}
+      />,
+    )
 
     expect(screen.getByLabelText(`Primary: ${config.baseColors.primary.toUpperCase()}`)).not.toHaveAttribute(
       'aria-current',
@@ -57,5 +83,69 @@ describe('PreviewCard', () => {
       'true',
     )
     expect(screen.getByLabelText(/^Semantic:/)).not.toHaveAttribute('aria-current', 'true')
+  })
+
+  it('selects tokens and semantic colors and opens the gradient editor', () => {
+    const onSelect = vi.fn()
+    const onOpenGradient = vi.fn()
+    render(
+      <PreviewCard
+        config={config}
+        palette={palette}
+        name="Untitled palette"
+        selected={{ role: 'primary', shade: 600 }}
+        mode="light"
+        onSelect={onSelect}
+        onOpenGradient={onOpenGradient}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select secondary token' }))
+    expect(onSelect).toHaveBeenCalledWith({ role: 'secondary', shade: 500 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select warning semantic color' }))
+    expect(onSelect).toHaveBeenCalledWith({ role: 'semantic.warning' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open gradient editor' }))
+    expect(onOpenGradient).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows every semantic value and copies individual tokens', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    render(
+      <PreviewCard
+        config={config}
+        palette={palette}
+        name="Untitled palette"
+        selected={{ role: 'primary', shade: 600 }}
+        mode="light"
+        onSelect={vi.fn()}
+        onOpenGradient={vi.fn()}
+      />,
+    )
+
+    const semantic = screen.getByLabelText(/^Semantic:/)
+
+    expect(within(semantic).getByText('Success')).toBeInTheDocument()
+    expect(within(semantic).getByText('Warning')).toBeInTheDocument()
+    expect(within(semantic).getByText('Error')).toBeInTheDocument()
+    expect(within(semantic).getByText('Info')).toBeInTheDocument()
+    expect(within(semantic).getByText(palette.semantic.success.toUpperCase())).toBeInTheDocument()
+    expect(within(semantic).getByText(palette.semantic.warning.toUpperCase())).toBeInTheDocument()
+    expect(within(semantic).getByText(palette.semantic.error.toUpperCase())).toBeInTheDocument()
+    expect(within(semantic).getByText(palette.semantic.info.toUpperCase())).toBeInTheDocument()
+
+    fireEvent.click(within(semantic).getByRole('button', { name: 'Copy warning semantic hex' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(palette.semantic.warning.toUpperCase()))
+    expect(within(semantic).getByRole('button', { name: 'Copied warning semantic hex' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy primary hex' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(palette.primary[600].toUpperCase()))
+    expect(screen.getByRole('button', { name: 'Copied primary hex' })).toBeInTheDocument()
   })
 })

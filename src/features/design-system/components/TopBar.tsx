@@ -11,6 +11,7 @@ import {
 
 interface TopBarProps {
   readOnly: boolean
+  embedded?: boolean
   name: string
   saveStatus: SaveStatus
   canUndo: boolean
@@ -42,6 +43,7 @@ const STATUS_TONE: Record<SaveStatus, string> = {
 
 export function TopBar({
   readOnly,
+  embedded = false,
   name,
   saveStatus,
   canUndo,
@@ -59,11 +61,15 @@ export function TopBar({
   return (
     <header className="design-toolbar">
       <div className="design-toolbar__identity">
-        <Link to="/" className="design-brand" aria-label="Designers Room home">
-          <img src={logo} alt="Designers Room" className="h-5 w-auto shrink-0 dark:invert-0 light:invert sm:h-6" />
-          <span className="design-brand__beta">BETA</span>
-        </Link>
-        <span className="design-toolbar__divider" aria-hidden="true" />
+        {!embedded && (
+          <>
+            <Link to="/" className="design-brand" aria-label="Designers Room home">
+              <img src={logo} alt="Designers Room" className="h-5 w-auto shrink-0 dark:invert-0 light:invert sm:h-6" />
+              <span className="design-brand__beta">BETA</span>
+            </Link>
+            <span className="design-toolbar__divider" aria-hidden="true" />
+          </>
+        )}
 
         <div className="design-project">
           <label className="design-project__field">

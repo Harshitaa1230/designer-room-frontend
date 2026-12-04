@@ -1,11 +1,5 @@
 import { Link } from 'react-router-dom'
 
-const PlayGlyph = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l10.4-6.86a1.05 1.05 0 0 0 0-1.8L9.56 4.24A1.05 1.05 0 0 0 8 5.14Z" />
-  </svg>
-)
-
 const STUDIOS = [
   { label: 'Craftroom', to: '/craftroom', primary: true },
   { label: 'Gradient Studio', to: '/gradient' },
@@ -44,42 +38,6 @@ export const Hero = () => {
         <p className="mt-5 max-w-[640px] text-sm leading-[1.64] font-[450] tracking-normal text-white/90 light:text-[var(--text-soft)] light:[text-shadow:none] [text-shadow:0_1px_14px_rgba(0,0,0,.4)] [text-wrap:pretty] sm:mt-6 sm:text-base sm:leading-relaxed md:text-lg">
           Everything that took us years to figure out, organized in one place — without the fluff.
         </p>
-
-        {/* Showcase — swap the inner frame for a <video> or embed when ready */}
-        <figure className="relative mt-12 w-full max-w-5xl sm:mt-16">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-x-8 -top-10 -bottom-16 bg-[radial-gradient(ellipse_at_center,var(--accent-soft),transparent_70%)]"
-          />
-
-          {/* Opaque surface instead of backdrop-blur: reading back the animated
-              canvas behind a 1024px-wide blur is the main scroll-jank cost. */}
-          <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_40px_120px_-48px_rgba(0,0,0,0.85)] sm:aspect-video sm:rounded-3xl">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[radial-gradient(circle_at_50%_16%,var(--accent-soft),transparent_58%)]"
-            />
-
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-2.5 py-1 text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase sm:top-5 sm:left-5">
-              <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-              Studio walkthrough
-            </span>
-
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 sm:gap-5">
-              <span className="flex size-16 items-center justify-center rounded-full border border-[var(--border-card-hover)] bg-[var(--bg-inset)] text-[var(--accent-text)] shadow-[0_16px_40px_-14px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:scale-105 sm:size-24">
-                <PlayGlyph className="ml-0.5 size-6 sm:ml-1 sm:size-9" />
-              </span>
-              <span className="text-[11px] font-medium tracking-[0.22em] text-[var(--text-muted)] uppercase">
-                Video coming soon
-              </span>
-            </div>
-
-            <span className="absolute inset-x-4 bottom-4 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--text-faint)] uppercase sm:inset-x-6 sm:bottom-5">
-              <span>Designers Room</span>
-              <span>Preview</span>
-            </span>
-          </div>
-        </figure>
 
         {/* Studio suggestions */}
         <p className="mt-10 text-[10px] font-semibold tracking-[0.24em] text-[var(--text-faint)] uppercase sm:mt-12">

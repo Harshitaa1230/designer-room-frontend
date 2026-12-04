@@ -26,6 +26,7 @@ describe('LeftPanel harmony control', () => {
         onBaseColorChange={vi.fn()}
         onHarmonyChange={onHarmonyChange}
         onRoleColorChange={vi.fn()}
+        onOverrideChange={vi.fn()}
         onSelect={vi.fn()}
         onToggleLock={vi.fn()}
       />,
@@ -33,12 +34,13 @@ describe('LeftPanel harmony control', () => {
 
     const select = screen.getByLabelText('Harmony style')
     expect(select).toHaveValue('analogous')
-    expect(screen.getByText(/nearby hues/)).toBeInTheDocument()
+    expect(screen.getByText(/Nearby hues around the primary color/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /How harmony works/i }))
     expect(screen.getByText(/If you chose Secondary or Accent manually/)).toBeInTheDocument()
 
     fireEvent.change(select, { target: { value: 'triadic' } })
 
     expect(onHarmonyChange).toHaveBeenCalledWith('triadic')
-
   })
 })

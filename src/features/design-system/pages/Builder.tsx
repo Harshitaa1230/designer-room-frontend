@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { CRAFTROOM_EXPORT_EVENT } from '@/components/Navbar'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { Menu, PanelRight, Sparkles } from 'lucide-react'
@@ -67,6 +68,7 @@ function useIsCompactEditor() {
 export function Builder({ readOnly = false, embedded = false, initialSystem = null, onFork }: BuilderProps) {
   const [searchParams] = useSearchParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const status = useAuthStore((state) => state.status)
   const compact = useIsCompactEditor()
 
@@ -207,6 +209,15 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   }, [readOnly, saveCurrent, status])
 
   useEffect(() => {
+    if (readOnly) return
+    const onOpenExport = () => {
+      void openExport()
+    }
+    window.addEventListener(CRAFTROOM_EXPORT_EVENT, onOpenExport)
+    return () => window.removeEventListener(CRAFTROOM_EXPORT_EVENT, onOpenExport)
+  }, [openExport, readOnly])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
       const target = event.target as HTMLElement | null
@@ -220,6 +231,19 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   }, [])
 
   const controlsRef = usePanelRef()
+
+  const selectColor = (selection: ColorSelection) =>
+    readOnly ? setReadOnlySelected(selection) : usePaletteStore.getState().setSelected(selection)
+
+  const openGradientStudio = () => {
+    if (!embedded) {
+      navigate('/craftroom?studio=gradient')
+      return
+    }
+    const next = new URLSearchParams(searchParams)
+    next.set('studio', 'gradient')
+    navigate({ pathname: '/craftroom', search: next.toString() })
+  }
 
   const togglePanel = (ref: { current: { isCollapsed: () => boolean; collapse: () => void; expand: () => void } | null }) => {
     const panel = ref.current
@@ -237,9 +261,8 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
       onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
       onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
-      onSelect={(selection) =>
-        readOnly ? setReadOnlySelected(selection) : usePaletteStore.getState().setSelected(selection)
-      }
+      onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
+      onSelect={selectColor}
       onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
     />
   )
@@ -253,58 +276,63 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <TopBar
-          readOnly={readOnly}
-          name={name}
-          saveStatus={saveStatus}
-          canUndo={historyLength > 0}
-          canRedo={futureLength > 0}
-          previewMode={previewMode}
-          onNameChange={(value) => usePaletteStore.getState().setName(value)}
-          onUndo={() => usePaletteStore.getState().undo()}
-          onRedo={() => usePaletteStore.getState().redo()}
-          onPreviewModeChange={(mode) =>
-            readOnly ? setReadOnlyPreviewMode(mode) : usePaletteStore.getState().setPreviewMode(mode)
-          }
-          onSave={() => void saveCurrent()}
-          onFork={() => onFork?.()}
-          onOpenShare={() => void openShare()}
-          onOpenExport={() => void openExport()}
-        />
+        {!embedded && (
+          <TopBar
+            readOnly={readOnly}
+            embedded={embedded}
+            name={name}
+            saveStatus={saveStatus}
+            canUndo={historyLength > 0}
+            canRedo={futureLength > 0}
+            previewMode={previewMode}
+            onNameChange={(value) => usePaletteStore.getState().setName(value)}
+            onUndo={() => usePaletteStore.getState().undo()}
+            onRedo={() => usePaletteStore.getState().redo()}
+            onPreviewModeChange={(mode) =>
+              readOnly ? setReadOnlyPreviewMode(mode) : usePaletteStore.getState().setPreviewMode(mode)
+            }
+            onSave={() => void saveCurrent()}
+            onFork={() => onFork?.()}
+            onOpenShare={() => void openShare()}
+            onOpenExport={() => void openExport()}
+          />
+        )}
 
-        <div className="design-subbar">
-          <span className="design-subbar__label">
-            <span className="design-subbar__dot" aria-hidden="true" />
-            Craftroom
-          </span>
-          <div className="design-subbar__actions">
-            <div className="hidden items-center gap-1 lg:flex" aria-label="Panel visibility">
-              <button type="button" onClick={() => togglePanel(controlsRef)} className={SUBTLE_BUTTON_CLASS}>
-                <PanelRight className="size-3.5" aria-hidden="true" />
-                Controls
-              </button>
-            </div>
-            {!readOnly && (
-              <>
-                {config.engineVersion !== 2 && (
-                  <button
-                    type="button"
-                    onClick={() => setUpgradeOpen(true)}
-                    className={SUBTLE_BUTTON_CLASS}
-                    title="Preview the v2 color engine before upgrading"
-                  >
-                    <Sparkles className="size-3.5" aria-hidden="true" />
-                    Upgrade to v2
-                  </button>
-                )}
-                <button type="button" onClick={() => usePaletteStore.getState().resetToNew()} className={SUBTLE_BUTTON_CLASS}>
-                  <Menu className="size-3.5" aria-hidden="true" />
-                  New palette
+        {!embedded && (
+          <div className="design-subbar">
+            <span className="design-subbar__label">
+              <span className="design-subbar__dot" aria-hidden="true" />
+              Craftroom
+            </span>
+            <div className="design-subbar__actions">
+              <div className="hidden items-center gap-1 lg:flex" aria-label="Panel visibility">
+                <button type="button" onClick={() => togglePanel(controlsRef)} className={SUBTLE_BUTTON_CLASS}>
+                  <PanelRight className="size-3.5" aria-hidden="true" />
+                  Controls
                 </button>
-              </>
-            )}
+              </div>
+              {!readOnly && (
+                <>
+                  {config.engineVersion !== 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setUpgradeOpen(true)}
+                      className={SUBTLE_BUTTON_CLASS}
+                      title="Preview the v2 color engine before upgrading"
+                    >
+                      <Sparkles className="size-3.5" aria-hidden="true" />
+                      Upgrade to v2
+                    </button>
+                  )}
+                  <button type="button" onClick={() => usePaletteStore.getState().resetToNew()} className={SUBTLE_BUTTON_CLASS}>
+                    <Menu className="size-3.5" aria-hidden="true" />
+                    New palette
+                  </button>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {(errorMessage || openedQuery.isError) && (
           <div role="alert" className="design-alert">
@@ -318,14 +346,30 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
               {controls}
             </section>
             <section className={`${PANEL_CLASS} min-h-[34rem]`} aria-label="Live preview">
-              <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
+              <PreviewCard
+                config={config}
+                palette={palette}
+                name={name}
+                selected={selected}
+                mode={previewMode}
+                onSelect={selectColor}
+                onOpenGradient={openGradientStudio}
+              />
             </section>
           </div>
         ) : (
           <Group orientation="horizontal" className="min-h-0 flex-1">
             <Panel defaultSize="80%" minSize="60%">
               <div className={`${PANEL_CLASS} h-full rounded-none border-r-0`}>
-                <PreviewCard config={config} palette={palette} name={name} selected={selected} mode={previewMode} />
+                <PreviewCard
+                  config={config}
+                  palette={palette}
+                  name={name}
+                  selected={selected}
+                  mode={previewMode}
+                  onSelect={selectColor}
+                  onOpenGradient={openGradientStudio}
+                />
               </div>
             </Panel>
 

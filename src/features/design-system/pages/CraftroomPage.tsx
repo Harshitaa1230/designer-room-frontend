@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Navbar } from '@/components/Navbar'
 import { CraftroomSideNav, type CraftroomStudio } from '@/features/design-system/components/CraftroomSideNav'
 
 const Builder = lazy(() => import('@/features/design-system/pages/Builder').then((module) => ({ default: module.Builder })))
@@ -36,24 +37,27 @@ export function CraftroomPage() {
   }, [setSearchParams])
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#080808] text-white lg:flex-row">
-      <CraftroomSideNav activeStudio={activeStudio} onSelect={selectStudio} />
-      <div className="min-h-0 min-w-0 flex-1">
-        <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/45">Opening studio…</div>}>
-          {activeStudio === 'gradient'
-            ? <GradientStudioPage embedded />
-            : activeStudio === 'typography'
-              ? <TypographyStudioPage embedded />
-              : activeStudio === 'layout'
-                ? <LayoutStudioPage embedded />
-                : activeStudio === 'effects'
-                  ? <EffectStudioPage embedded />
-                  : activeStudio === 'components'
-                    ? <ComponentStudioPage embedded />
-                    : activeStudio === 'icons'
-                      ? <IconStudioPage embedded />
-                      : <Builder embedded />}
-        </Suspense>
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#080808] text-white">
+      <Navbar />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-[60px] sm:pt-[76px] md:pt-[68px] lg:flex-row">
+        <CraftroomSideNav activeStudio={activeStudio} onSelect={selectStudio} />
+        <div className="min-h-0 min-w-0 flex-1">
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/45">Opening studio…</div>}>
+            {activeStudio === 'gradient'
+              ? <GradientStudioPage embedded />
+              : activeStudio === 'typography'
+                ? <TypographyStudioPage embedded />
+                : activeStudio === 'layout'
+                  ? <LayoutStudioPage embedded />
+                  : activeStudio === 'effects'
+                    ? <EffectStudioPage embedded />
+                    : activeStudio === 'components'
+                      ? <ComponentStudioPage embedded />
+                      : activeStudio === 'icons'
+                        ? <IconStudioPage embedded />
+                        : <Builder embedded />}
+          </Suspense>
+        </div>
       </div>
     </div>
   )
