@@ -9,6 +9,7 @@ import {
   exportDesignSystem,
   type ExportFormat,
 } from '@/features/design-system/api/designSystems'
+import type { DesignSystem } from '@/features/design-system/api/designSystems'
 import { Spinner } from '@/components/LoadingState'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
@@ -22,6 +23,7 @@ interface ExportModalProps {
   name: string
   mode: PreviewMode
   initialFormat?: ExportFormat
+  onEnsureSaved: () => Promise<DesignSystem | null>
   onClose: () => void
 }
 
@@ -161,7 +163,7 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
   }
 }
 
-export function ExportModal({ open, systemId, allowRemoteExports, config, name, mode, initialFormat = 'css', onClose }: ExportModalProps) {
+export function ExportModal({ open, systemId, allowRemoteExports, config, name, mode, initialFormat = 'css', onEnsureSaved, onClose }: ExportModalProps) {
   const [format, setFormat] = useState<ExportFormat>(initialFormat)
   const [pngLayout, setPngLayout] = useState<PngLayout>('stacked')
   const [copied, setCopied] = useState(false)
@@ -179,9 +181,16 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
 
   const query = useQuery({
     queryKey: ['design-system-export', systemId, activeFormat, config, name, mode, pngLayout],
-    queryFn: () => isPng
-      ? createPalettePng(config, name, mode, pngLayout).then((content) => ({ format: 'png' as const, filename: filenameFor(name, 'png'), content }))
-      : exportDesignSystem(systemId!, 'pdf'),
+    queryFn: async () => {
+      if (isPng) {
+        const content = await createPalettePng(config, name, mode, pngLayout)
+        return { format: 'png' as const, filename: filenameFor(name, 'png'), content }
+      }
+
+      const savedSystem = await onEnsureSaved()
+      if (!savedSystem) throw new Error('Save the latest palette changes before exporting a PDF.')
+      return exportDesignSystem(savedSystem.id, 'pdf')
+    },
     enabled: open && (isPng || (isPdf && canExportBinary)),
     retry: false,
   })

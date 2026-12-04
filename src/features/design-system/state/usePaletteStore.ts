@@ -22,6 +22,12 @@ import type { DesignSystem } from '@/features/design-system/api/designSystems'
 export type SaveStatus = 'Unsaved' | 'Saving' | 'Saved' | 'Error'
 export type PreviewMode = 'dark' | 'light'
 
+export interface PaletteSaveSnapshot {
+  documentVersion: number
+  revision: number
+  systemId: string | null
+}
+
 interface PersistedPalette {
   name: string
   config: PaletteConfig
@@ -35,6 +41,8 @@ interface PaletteState extends PersistedPalette {
   previewMode: PreviewMode
   saveStatus: SaveStatus
   dirty: boolean
+  revision: number
+  documentVersion: number
   savedName: string
   errorMessage: string | null
   history: PaletteConfig[]
@@ -60,7 +68,7 @@ interface PaletteState extends PersistedPalette {
   loadSystem: (system: DesignSystem) => void
   setSaveStatus: (status: SaveStatus) => void
   setErrorMessage: (message: string | null) => void
-  markSaved: (system?: DesignSystem) => void
+  markSaved: (system: DesignSystem | undefined, snapshot: PaletteSaveSnapshot) => void
   upgradeToV2: () => void
   resetToNew: () => void
 }
@@ -206,6 +214,8 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   previewMode: 'dark',
   saveStatus: initial?.systemId ? 'Saved' : 'Unsaved',
   dirty: !initial?.systemId,
+  revision: 0,
+  documentVersion: 0,
   savedName: initial?.name ?? 'Untitled palette',
   errorMessage: null,
   history: [],
@@ -214,7 +224,12 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   lastMergeKey: null,
   lastCommitAt: 0,
 
-  setName: (name) => set({ name, dirty: true, saveStatus: 'Unsaved' }),
+  setName: (name) => set((state) => name === state.name ? state : {
+    name,
+    revision: state.revision + 1,
+    dirty: true,
+    saveStatus: 'Unsaved',
+  }),
 
   setSelected: (selected) => set({ selected }),
 
@@ -235,6 +250,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       lastMergeKey: mergeKey ?? null,
       lastCommitAt: now,
       dirty: true,
+      revision: state.revision + 1,
       saveStatus: 'Unsaved',
       errorMessage: null,
     })
@@ -294,6 +310,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       history: state.history.slice(0, -1),
       future: [state.config, ...state.future],
       dirty: true,
+      revision: state.revision + 1,
       saveStatus: 'Unsaved',
       lastMergeKey: null,
     })
@@ -308,13 +325,14 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       history: [...state.history, state.config],
       future: remaining,
       dirty: true,
+      revision: state.revision + 1,
       saveStatus: 'Unsaved',
       lastMergeKey: null,
     })
   },
 
   loadSystem: (system) =>
-    set({
+    set((state) => ({
       name: system.name,
       config: normalizePaletteConfig(system.config) ?? createDefaultConfig(),
       systemId: system.id,
@@ -324,23 +342,31 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       history: [],
       future: [],
       dirty: false,
+      revision: 0,
+      documentVersion: state.documentVersion + 1,
       savedName: system.name,
       saveStatus: 'Saved',
       errorMessage: null,
-    }),
+    })),
 
   setSaveStatus: (saveStatus) => set({ saveStatus }),
 
   setErrorMessage: (errorMessage) => set({ errorMessage }),
 
-  markSaved: (system) =>
+  markSaved: (system, snapshot) =>
     set((state) => {
+      if (state.documentVersion !== snapshot.documentVersion) return state
+      if (snapshot.systemId && state.systemId !== snapshot.systemId) return state
+      if (system && state.systemId && state.systemId !== system.id) return state
+
+      const snapshotIsCurrent = state.revision === snapshot.revision
       const savedName = system?.name ?? state.savedName
-      const dirty = state.name !== savedName
+      const name = system && snapshotIsCurrent ? system.name : state.name
+      const dirty = !snapshotIsCurrent || name !== savedName
       return {
         systemId: system?.id ?? state.systemId,
         slug: system?.slug ?? state.slug,
-        name: system?.name ?? state.name,
+        name,
         visibility: system?.visibility ?? state.visibility,
         savedName,
         dirty,
@@ -360,7 +386,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   },
 
   resetToNew: () =>
-    set({
+    set((state) => ({
       name: 'Untitled palette',
       config: createDefaultConfig(),
       systemId: null,
@@ -370,13 +396,15 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       history: [],
       future: [],
       dirty: true,
+      revision: 0,
+      documentVersion: state.documentVersion + 1,
       savedName: 'Untitled palette',
       saveStatus: 'Unsaved',
       errorMessage: null,
       regenerationSeed: 0,
       lastMergeKey: null,
       lastCommitAt: 0,
-    }),
+    })),
 }))
 
 if (typeof window !== 'undefined') {

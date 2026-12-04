@@ -24,6 +24,7 @@ import {
   createDefaultConfig,
   normalizePaletteConfig,
   usePaletteStore,
+  type PaletteSaveSnapshot,
   type PreviewMode,
 } from '@/features/design-system/state/usePaletteStore'
 import { TopBar } from '@/features/design-system/components/TopBar'
@@ -103,6 +104,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const saveStatus = readOnly ? 'Saved' : storedSaveStatus
   const savedNameRef = useRef(name)
   const pendingHandledRef = useRef(false)
+  const saveTaskRef = useRef<Promise<DesignSystem | null> | null>(null)
 
   const palette = useMemo(
     () => generatePalette(config, 0, previewMode === 'dark' ? 'dark' : 'light'),
@@ -131,40 +133,75 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
     setLogin({ action, message })
   }, [])
 
-  const saveCurrent = useCallback(async (): Promise<DesignSystem | null> => {
-    const state = usePaletteStore.getState()
-    if (status !== 'authed') {
-      requireAuth({ kind: 'save' }, 'Sign in to save this palette to your design systems.')
-      return null
-    }
+  const saveCurrent = useCallback((): Promise<DesignSystem | null> => {
+    if (saveTaskRef.current) return saveTaskRef.current
 
-    state.setSaveStatus('Saving')
-    state.setErrorMessage(null)
-    try {
-      const safeName = state.name.trim() || 'Untitled palette'
-      let system: DesignSystem
-      if (!state.systemId) {
-        system = await createDesignSystem({
-          name: safeName,
-          config: state.config,
-          visibility: state.visibility,
-        })
-      } else {
-        if (savedNameRef.current !== safeName) {
-          await renameDesignSystem(state.systemId, safeName)
-        }
-        system = state.dirty
-          ? await updateDesignSystemConfig(state.systemId, state.config)
-          : await getDesignSystem(state.systemId)
+    const task = (async (): Promise<DesignSystem | null> => {
+      if (status !== 'authed') {
+        requireAuth({ kind: 'save' }, 'Sign in to save this palette to your design systems.')
+        return null
       }
-      savedNameRef.current = system.name
-      state.markSaved(system)
-      return system
-    } catch (error) {
-      state.setSaveStatus('Error')
-      state.setErrorMessage(designSystemError(error, 'Could not save your palette.'))
+
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const state = usePaletteStore.getState()
+        const snapshot: PaletteSaveSnapshot = {
+          documentVersion: state.documentVersion,
+          revision: state.revision,
+          systemId: state.systemId,
+        }
+        const safeName = state.name.trim() || 'Untitled palette'
+        state.setSaveStatus('Saving')
+        state.setErrorMessage(null)
+
+        try {
+          let system: DesignSystem
+          if (!state.systemId) {
+            system = await createDesignSystem({
+              name: safeName,
+              config: state.config,
+              visibility: state.visibility,
+            })
+          } else {
+            if (savedNameRef.current !== safeName) {
+              await renameDesignSystem(state.systemId, safeName)
+            }
+            system = state.dirty
+              ? await updateDesignSystemConfig(state.systemId, state.config)
+              : await getDesignSystem(state.systemId)
+          }
+
+          state.markSaved(system, snapshot)
+          const latest = usePaletteStore.getState()
+          if (latest.documentVersion !== snapshot.documentVersion) return null
+          savedNameRef.current = system.name
+          if (
+            latest.revision === snapshot.revision &&
+            latest.name === system.name &&
+            latest.systemId === system.id
+          ) return system
+        } catch (error) {
+          const latest = usePaletteStore.getState()
+          if (latest.documentVersion === snapshot.documentVersion) {
+            latest.setSaveStatus('Error')
+            latest.setErrorMessage(designSystemError(error, 'Could not save your palette.'))
+          }
+          return null
+        }
+      }
+
+      const latest = usePaletteStore.getState()
+      latest.setSaveStatus('Error')
+      latest.setErrorMessage('The palette changed while saving. Try saving again.')
       return null
-    }
+    })()
+
+    saveTaskRef.current = task
+    void task.then(() => {
+      if (saveTaskRef.current === task) saveTaskRef.current = null
+    }, () => {
+      if (saveTaskRef.current === task) saveTaskRef.current = null
+    })
+    return task
   }, [requireAuth, status])
 
   const openShare = useCallback(async () => {
@@ -267,6 +304,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
       onSelect={selectColor}
       onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
+      onRegenerate={() => usePaletteStore.getState().regenerate()}
     />
   )
 
@@ -409,6 +447,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
             name={name}
             mode={previewMode}
             initialFormat={exportFormat}
+            onEnsureSaved={saveCurrent}
             onClose={() => setExportOpen(false)}
           />
         </>

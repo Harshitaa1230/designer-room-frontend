@@ -38,6 +38,8 @@ export const EXPORT_LABELS: Record<ExportFormat, string> = {
   pdf: 'PDF',
 }
 
+const configUpdateQueues = new Map<string, Promise<void>>()
+
 function engineVersionFromExtensions(config: PaletteConfig): 1 | 2 | null {
   const candidate = config.extensions?.colorEngineVersion
   return candidate === 1 || candidate === 2 ? candidate : null
@@ -102,10 +104,19 @@ export async function createDesignSystem(input: {
 }
 
 export async function updateDesignSystemConfig(id: string, config: PaletteConfig): Promise<DesignSystem> {
-  const { data } = await apiClient.patch<DesignSystem>(`/design-systems/${id}`, {
-    config: toBackendConfig(config),
+  const previous = configUpdateQueues.get(id) ?? Promise.resolve()
+  const request = previous.catch(() => undefined).then(async () => {
+    const { data } = await apiClient.patch<DesignSystem>(`/design-systems/${id}`, {
+      config: toBackendConfig(config),
+    })
+    return mapSystem(data)
   })
-  return mapSystem(data)
+  const queueEntry = request.then(() => undefined, () => undefined)
+  configUpdateQueues.set(id, queueEntry)
+  void queueEntry.then(() => {
+    if (configUpdateQueues.get(id) === queueEntry) configUpdateQueues.delete(id)
+  })
+  return request
 }
 
 export async function renameDesignSystem(id: string, name: string): Promise<DesignSystem> {

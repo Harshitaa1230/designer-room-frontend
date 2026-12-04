@@ -2295,6 +2295,49 @@ html.light .animate-alive-text {
   box-shadow: inset 0 1px rgba(255,255,255,0.035), 0 6px 18px rgba(0,0,0,0.14);
 }
 .design-section--timeline .design-section__header { margin-bottom: 8px; }
+.design-mini-timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: -2px 0 7px;
+}
+.design-mini-timeline__active-track {
+  margin-right: auto;
+  color: #929292;
+  font-size: 10px;
+  font-weight: 500;
+}
+.design-mini-timeline__action {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.035);
+  color: #b8b8b8;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.design-mini-timeline__action:hover {
+  border-color: rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.07);
+  color: #f2f2f2;
+}
+.design-mini-timeline__action[aria-pressed='true'] {
+  border-color: rgba(255,106,0,0.42);
+  background: rgba(255,106,0,0.10);
+  color: #ffad78;
+}
+.design-mini-timeline__action:focus-visible {
+  outline: 1px solid #ff8a3d;
+  outline-offset: 2px;
+}
 .design-mini-timeline { gap: 3px; }
 .design-mini-timeline__row {
   grid-template-columns: 22px 55px minmax(0,1fr);
@@ -2835,7 +2878,35 @@ html.light .animate-alive-text {
     pointer-events: none;
   }
 }
+@container color-timeline (width < 360px) {
+  .design-mini-timeline__row {
+    grid-template-columns: minmax(0,1fr);
+    gap: 3px;
+    padding-block: 2px;
+  }
+  .design-mini-timeline__label {
+    font-size: 10px;
+  }
+  .design-mini-timeline__swatches,
+  .design-mini-timeline__swatches--semantic {
+    grid-template-columns: repeat(4, minmax(24px,1fr));
+    gap: 4px;
+  }
+  .design-mini-timeline__swatch,
+  .design-mini-timeline__swatch--semantic {
+    height: 28px;
+  }
+}
 .design-controls .design-manual-row__name { color: #f2f2f2; font-size: 12px; font-weight: 500; }
 .design-controls .design-manual-row__token,
 .design-controls .design-manual-row__hex { color: #b8b8b8; font-size: 11px; font-weight: 500; }
+.design-controls .design-manual-row__contrast {
+  max-width: 100%;
+  color: #b8b8b8;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.design-controls .design-manual-row__contrast.is-failing { color: #ffad78; }
 .design-controls :disabled { color: #686868; }

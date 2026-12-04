@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
@@ -10,12 +11,14 @@ interface MiniTimelineProps {
   palette: GeneratedPalette
   selected: ColorSelection
   onSelect: (selection: ColorSelection) => void
+  actions?: ReactNode
 }
 
 export function MiniTimeline({
   palette,
   selected,
   onSelect,
+  actions,
 }: MiniTimelineProps) {
   return (
     <section className="design-section design-section--timeline">
@@ -23,6 +26,7 @@ export function MiniTimeline({
         <h3>Color timeline</h3>
         <span className="design-section__meta">50–950</span>
       </div>
+      {actions}
       <div className="design-mini-timeline">
         <div className="design-mini-timeline__ruler" aria-hidden="true">
           <span />

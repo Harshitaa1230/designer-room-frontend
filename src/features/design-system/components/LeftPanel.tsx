@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Copy } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { Check, ChevronDown, Copy, RefreshCw } from 'lucide-react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
+  contrastCheck,
+  isRoleLocked,
   normalizeColor,
+  suggestFix,
   type ColorRole,
   type ColorSelection,
   type GeneratedPalette,
@@ -29,6 +33,7 @@ interface LeftPanelProps {
   onOverrideChange: (key: string, color: string) => void
   onSelect: (selection: ColorSelection) => void
   onToggleLock: (role: ColorRole | TrackRole) => void
+  onRegenerate?: () => void
 }
 
 interface ManualRole {
@@ -70,6 +75,8 @@ export function LeftPanel({
   onRoleColorChange,
   onOverrideChange,
   onSelect,
+  onToggleLock,
+  onRegenerate,
 }: LeftPanelProps) {
   const [localActiveTab, setLocalActiveTab] = useState<EditorTab>('automatic')
   const activeTab = controlledActiveTab ?? localActiveTab
@@ -78,8 +85,10 @@ export function LeftPanel({
   const [copied, setCopied] = useState(false)
   const [harmonyOpen, setHarmonyOpen] = useState(false)
   const [harmonyActiveIndex, setHarmonyActiveIndex] = useState(0)
+  const [harmonyPosition, setHarmonyPosition] = useState<{ top: number; left: number; width: number } | null>(null)
   const harmonyControlRef = useRef<HTMLDivElement>(null)
   const harmonyTriggerRef = useRef<HTMLButtonElement>(null)
+  const harmonyMenuRef = useRef<HTMLDivElement>(null)
   const baseColor = config.baseColors.primary
 
   const activeHarmonyIndex = Math.max(0, HARMONY_OPTIONS.findIndex((option) => option.value === config.harmonyMode))
@@ -87,10 +96,46 @@ export function LeftPanel({
   useEffect(() => {
     if (!harmonyOpen) return
     const onPointerDown = (event: PointerEvent) => {
-      if (!harmonyControlRef.current?.contains(event.target as Node)) setHarmonyOpen(false)
+      const target = event.target as Node
+      if (harmonyControlRef.current?.contains(target) || harmonyMenuRef.current?.contains(target)) return
+      setHarmonyOpen(false)
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [harmonyOpen])
+
+  useLayoutEffect(() => {
+    if (!harmonyOpen) return
+    const updatePosition = () => {
+      const trigger = harmonyTriggerRef.current?.getBoundingClientRect()
+      if (!trigger) return
+      const menuHeight = harmonyMenuRef.current?.offsetHeight ?? 240
+      const margin = 8
+      const gap = 6
+      const below = trigger.bottom + gap
+      const top = below + menuHeight <= window.innerHeight - margin
+        ? below
+        : Math.max(margin, trigger.top - menuHeight - gap)
+      const width = Math.min(trigger.width, window.innerWidth - margin * 2)
+      const left = Math.min(Math.max(margin, trigger.left), window.innerWidth - width - margin)
+      setHarmonyPosition((current) =>
+        current?.top === top && current.left === left && current.width === width
+          ? current
+          : { top, left, width },
+      )
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updatePosition)
+    if (harmonyTriggerRef.current) resizeObserver?.observe(harmonyTriggerRef.current)
+    if (harmonyMenuRef.current) resizeObserver?.observe(harmonyMenuRef.current)
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
+      resizeObserver?.disconnect()
+    }
   }, [harmonyOpen])
 
   useEffect(() => {
@@ -182,6 +227,9 @@ export function LeftPanel({
       ? palette[selected.role as (typeof SCALE_ROLES)[number]][selected.shade]
       : manualColorFor(selected.role as ColorRole)
   const selectedKey = `${selected.role}.${selected.shade ?? 'base'}`
+  const selectedTrack: TrackRole = selected.role.startsWith('semantic.') ? 'semantic' : selected.role as TrackRole
+  const selectedTrackLabel = titleCase(selectedTrack)
+  const selectedTrackLocked = isRoleLocked(config, selectedTrack)
   const displayedHex = hexDraft?.source === selectedKey ? hexDraft.value : selectedColor
   const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
 
@@ -216,8 +264,8 @@ export function LeftPanel({
         </div>
       </div>
 
-      {activeTab === 'automatic' ? (
-        <div id="automatic-panel" role="tabpanel" aria-labelledby="automatic-tab" tabIndex={0} className="design-controls__panel">
+      <div id="automatic-panel" role="tabpanel" aria-labelledby="automatic-tab" tabIndex={0} hidden={activeTab !== 'automatic'} className="design-controls__panel">
+        {activeTab === 'automatic' && <>
           <section className="design-section">
             <div className="design-section__header">
               <h2>Primary color</h2>
@@ -285,6 +333,7 @@ export function LeftPanel({
                   disabled={readOnly}
                   onClick={() => {
                     setHarmonyActiveIndex(activeHarmonyIndex)
+                    setHarmonyPosition(null)
                     setHarmonyOpen((open) => !open)
                   }}
                   onKeyDown={handleHarmonyKeyDown}
@@ -293,13 +342,23 @@ export function LeftPanel({
                   <span>{HARMONY_OPTIONS[activeHarmonyIndex]?.label ?? HARMONY_OPTIONS[0].label}</span>
                   <ChevronDown className={`size-3.5 design-harmony-trigger__icon ${harmonyOpen ? 'is-open' : ''}`} aria-hidden="true" />
                 </button>
+              </div>
+              {createPortal(
                 <div
+                  ref={harmonyMenuRef}
                   id="harmony-options"
                   role="listbox"
                   aria-label="Harmony options"
                   aria-hidden={!harmonyOpen}
                   data-open={harmonyOpen}
                   className="design-harmony-menu"
+                  style={{
+                    position: 'fixed',
+                    top: harmonyPosition?.top ?? 0,
+                    left: harmonyPosition?.left ?? 0,
+                    width: harmonyPosition?.width ?? 260,
+                    visibility: harmonyOpen && harmonyPosition ? undefined : 'hidden',
+                  }}
                 >
                   {HARMONY_OPTIONS.map((option, index) => (
                     <div
@@ -319,8 +378,9 @@ export function LeftPanel({
                       {config.harmonyMode === option.value && <Check className="size-3.5 design-harmony-option__check" aria-hidden="true" />}
                     </div>
                   ))}
-                </div>
-              </div>
+                </div>,
+                document.body,
+              )}
             </div>
           </section>
 
@@ -328,10 +388,28 @@ export function LeftPanel({
             palette={palette}
             selected={selected}
             onSelect={onSelect}
+            actions={!readOnly && onRegenerate ? (
+              <div className="design-mini-timeline__actions">
+                <span className="design-mini-timeline__active-track">{selectedTrackLabel} track</span>
+                <button
+                  type="button"
+                  onClick={() => onToggleLock(selectedTrack)}
+                  aria-pressed={selectedTrackLocked}
+                  className="design-mini-timeline__action"
+                >
+                  {selectedTrackLocked ? 'Unlock' : 'Lock'} {selectedTrackLabel}
+                </button>
+                <button type="button" onClick={onRegenerate} className="design-mini-timeline__action">
+                  <RefreshCw className="size-3" aria-hidden="true" />
+                  Regenerate unlocked
+                </button>
+              </div>
+            ) : undefined}
           />
-        </div>
-      ) : (
-        <div id="manual-panel" role="tabpanel" aria-labelledby="manual-tab" tabIndex={0} className="design-controls__panel">
+        </>}
+      </div>
+      <div id="manual-panel" role="tabpanel" aria-labelledby="manual-tab" tabIndex={0} hidden={activeTab !== 'manual'} className="design-controls__panel">
+        {activeTab === 'manual' && <>
           <section className="design-section">
             <div className="design-section__header">
               <h2>Base colors</h2>
@@ -340,18 +418,40 @@ export function LeftPanel({
             <div className="design-manual-list">
               {MANUAL_ROLES.map((item) => {
                 const color = manualColorFor(item.role)
+                const contrast = item.role.startsWith('semantic.')
+                  ? contrastCheck('Current preview canvas', color, palette.meta.background)
+                  : null
+                const contrastSuggestion = contrast && !contrast.passesAA
+                  ? suggestFix({ role: item.role }, palette, palette.meta.background, color)
+                  : null
                 return (
                   <div key={item.role} className="design-manual-row">
                     <ColorPicker
                       color={color}
                       readOnly={readOnly}
-                      onChange={(next) => onRoleColorChange(item.role, next)}
+                      onChange={(next) => {
+                        onSelect({ role: item.role })
+                        onRoleColorChange(item.role, next)
+                      }}
                       label={`${item.label} base`}
                       size="sm"
                     />
                     <div className="design-manual-row__body">
                       <span className="design-manual-row__name">{item.label}</span>
                       <span className="design-manual-row__token">{item.token}</span>
+                      {contrast && (
+                        <span
+                          className={`design-manual-row__contrast ${contrast.passesAA ? 'is-passing' : 'is-failing'}`}
+                          aria-label={`Text contrast on current preview canvas is ${contrast.ratio.toFixed(2)} to 1, ${contrast.passesAA ? 'passes' : 'does not pass'} WCAG AA${contrastSuggestion ? `. Suggested text color ${contrastSuggestion.color}` : ''}.`}
+                          title={contrastSuggestion
+                            ? `Text contrast on the current preview canvas is ${contrast.ratio.toFixed(2)}:1. Try ${contrastSuggestion.color} text (${contrastSuggestion.ratio.toFixed(2)}:1).`
+                            : `Text contrast on the current preview canvas is ${contrast.ratio.toFixed(2)}:1.`}
+                        >
+                          {contrast.passesAA
+                            ? `AA ${contrast.ratio.toFixed(1)}:1`
+                            : `Below AA ${contrast.ratio.toFixed(1)}:1 · text ${contrastSuggestion?.color ?? ''}`}
+                        </span>
+                      )}
                     </div>
                     <span className="design-manual-row__hex design-mono">{color.toUpperCase()}</span>
                   </div>
@@ -359,8 +459,8 @@ export function LeftPanel({
               })}
             </div>
           </section>
-        </div>
-      )}
+        </>}
+      </div>
     </div>
   )
 }
