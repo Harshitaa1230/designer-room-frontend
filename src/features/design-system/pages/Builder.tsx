@@ -27,7 +27,7 @@ import {
   type PreviewMode,
 } from '@/features/design-system/state/usePaletteStore'
 import { TopBar } from '@/features/design-system/components/TopBar'
-import { LeftPanel } from '@/features/design-system/components/LeftPanel'
+import { LeftPanel, type EditorTab } from '@/features/design-system/components/LeftPanel'
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
 import { ExportModal } from '@/features/design-system/components/ExportModal'
 import { SharePopover } from '@/features/design-system/components/SharePopover'
@@ -88,6 +88,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const [shareOpen, setShareOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exportFormat, setExportFormat] = useState<ExportFormat>('css')
+  const [colorEditorMode, setColorEditorMode] = useState<EditorTab>('automatic')
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [login, setLogin] = useState<LoginState | null>(null)
   const [readOnlyName] = useState(() => initialSystem?.name ?? 'Untitled palette')
@@ -257,6 +258,8 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       config={config}
       palette={palette}
       selected={selected}
+      activeTab={colorEditorMode}
+      onActiveTabChange={setColorEditorMode}
       readOnly={readOnly}
       onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
       onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
@@ -352,6 +355,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
                 name={name}
                 selected={selected}
                 mode={previewMode}
+                editorMode={colorEditorMode}
                 onSelect={selectColor}
                 onOpenGradient={openGradientStudio}
               />
@@ -367,6 +371,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
                   name={name}
                   selected={selected}
                   mode={previewMode}
+                  editorMode={colorEditorMode}
                   onSelect={selectColor}
                   onOpenGradient={openGradientStudio}
                 />

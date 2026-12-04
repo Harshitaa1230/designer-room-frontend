@@ -299,7 +299,12 @@ function ColorPickerPopover({ color, label, onChange, onClose, popupRef, positio
           <span className="design-field__label">{label}</span>
           <span className="design-mono design-color-popover__hex">{formatColorValue(color, 'hex')}</span>
         </span>
-        <button type="button" onClick={onClose} aria-label="Close color picker" className={ICON_BUTTON_CLASS}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close color picker"
+          className={`${ICON_BUTTON_CLASS} design-color-popover__close`}
+        >
           <X className="size-3.5" aria-hidden="true" />
         </button>
       </div>

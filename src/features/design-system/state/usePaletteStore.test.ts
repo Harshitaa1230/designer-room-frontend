@@ -70,18 +70,31 @@ describe('usePaletteStore', () => {
     expect(after.accent[600]).not.toBe(before.accent[600])
   })
 
-  it('defaults new palettes to v2 and keeps legacy palettes on v1', () => {
+  it('defaults new and unversioned palettes to v2 while retaining explicit v1', () => {
     expect(usePaletteStore.getState().config.engineVersion).toBe(2)
 
-    const legacy = createDefaultConfig()
-    delete legacy.engineVersion
-    const normalized = normalizePaletteConfig(legacy)
-    expect(normalized?.engineVersion).toBe(1)
+    const unversioned = createDefaultConfig()
+    delete unversioned.engineVersion
+    const normalized = normalizePaletteConfig(unversioned)
+    expect(normalized?.engineVersion).toBe(2)
 
+    usePaletteStore.getState().loadSystem({
+      id: 'unversioned',
+      name: 'Unversioned',
+      config: unversioned as never,
+      visibility: 'private',
+      slug: 'unversioned',
+      forkedFromId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+    expect(usePaletteStore.getState().config.engineVersion).toBe(2)
+
+    const explicitV1 = { ...unversioned, engineVersion: 1 as const }
     usePaletteStore.getState().loadSystem({
       id: 'legacy',
       name: 'Legacy',
-      config: legacy as never,
+      config: explicitV1 as never,
       visibility: 'private',
       slug: 'legacy',
       forkedFromId: null,

@@ -127,12 +127,15 @@ describe('Color Engine v2 properties', () => {
     )
   })
 
-  it('selects v2 for new configs and v1 for legacy configs', () => {
+  it('defaults unversioned configs to v2 and preserves explicit v1 configs', () => {
     expect(resolveEngineVersion(configFor('#ff6a00'))).toBe(2)
     const legacy = configFor('#ff6a00')
     delete legacy.engineVersion
-    expect(resolveEngineVersion(legacy)).toBe(1)
-    expect(generatePalette(legacy).engineVersion).toBe(1)
+    expect(resolveEngineVersion(legacy)).toBe(2)
+    expect(generatePalette(legacy).engineVersion).toBe(2)
+    const explicitV1 = { ...legacy, engineVersion: 1 as const }
+    expect(resolveEngineVersion(explicitV1)).toBe(1)
+    expect(generatePalette(explicitV1).engineVersion).toBe(1)
   })
 
   it('handles documented edge inputs', () => {

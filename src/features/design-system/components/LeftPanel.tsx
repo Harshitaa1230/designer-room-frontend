@@ -1,5 +1,5 @@
-import { useMemo, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Copy, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Check, ChevronDown, Copy } from 'lucide-react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
@@ -14,12 +14,14 @@ import {
 import { ColorPicker } from '@/features/design-system/components/ColorPicker'
 import { MiniTimeline } from '@/features/design-system/components/MiniTimeline'
 
-type EditorTab = 'automatic' | 'manual'
+export type EditorTab = 'automatic' | 'manual'
 
 interface LeftPanelProps {
   config: PaletteConfig
   palette: GeneratedPalette
   selected: ColorSelection
+  activeTab?: EditorTab
+  onActiveTabChange?: (tab: EditorTab) => void
   readOnly: boolean
   onBaseColorChange: (color: string) => void
   onHarmonyChange: (mode: HarmonyMode) => void
@@ -49,57 +51,92 @@ const MANUAL_ROLES: ManualRole[] = [
 ]
 
 const HARMONY_OPTIONS: { value: HarmonyMode; label: string; description: string }[] = [
-  {
-    value: 'analogous',
-    label: 'Analogous',
-    description: 'Nearby hues around the primary color for a calm, related palette.',
-  },
-  {
-    value: 'complementary',
-    label: 'Complementary',
-    description: 'Uses the opposite hue for contrast while keeping the accent close to primary.',
-  },
-  {
-    value: 'triadic',
-    label: 'Triadic',
-    description: 'Three evenly spaced hues for balanced, clearly distinct colors.',
-  },
-  {
-    value: 'split-complementary',
-    label: 'Split complementary',
-    description: 'Contrast from hues on either side of the opposite color, softer than pure complementary.',
-  },
-  {
-    value: 'monochrome',
-    label: 'Monochromatic',
-    description: 'One hue family with varied lightness and intensity for a restrained system.',
-  },
+  { value: 'analogous', label: 'Analogous', description: 'Uses hues close to the primary color.' },
+  { value: 'complementary', label: 'Complementary', description: 'Pairs the primary with its opposite hue.' },
+  { value: 'triadic', label: 'Triadic', description: 'Adds two hues spaced around the color wheel.' },
+  { value: 'split-complementary', label: 'Split complementary', description: 'Uses two hues near the primary’s opposite.' },
+  { value: 'monochrome', label: 'Monochromatic', description: 'Keeps one hue and varies its lightness.' },
 ]
 
 export function LeftPanel({
   config,
   palette,
   selected,
+  activeTab: controlledActiveTab,
+  onActiveTabChange,
   readOnly,
   onBaseColorChange,
   onHarmonyChange,
   onRoleColorChange,
   onOverrideChange,
   onSelect,
-  onToggleLock,
 }: LeftPanelProps) {
-  const [activeTab, setActiveTab] = useState<EditorTab>('automatic')
+  const [localActiveTab, setLocalActiveTab] = useState<EditorTab>('automatic')
+  const activeTab = controlledActiveTab ?? localActiveTab
+  const setActiveTab = onActiveTabChange ?? setLocalActiveTab
   const [hexDraft, setHexDraft] = useState<{ source: string; value: string } | null>(null)
   const [copied, setCopied] = useState(false)
-  const [harmonyDetailsOpen, setHarmonyDetailsOpen] = useState(false)
+  const [harmonyOpen, setHarmonyOpen] = useState(false)
+  const [harmonyActiveIndex, setHarmonyActiveIndex] = useState(0)
+  const harmonyControlRef = useRef<HTMLDivElement>(null)
+  const harmonyTriggerRef = useRef<HTMLButtonElement>(null)
   const baseColor = config.baseColors.primary
-  const displayedHex = hexDraft?.source === baseColor ? hexDraft.value : baseColor
-  const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
 
-  const activeHarmony = useMemo(
-    () => HARMONY_OPTIONS.find((option) => option.value === config.harmonyMode) ?? HARMONY_OPTIONS[0],
-    [config.harmonyMode],
-  )
+  const activeHarmonyIndex = Math.max(0, HARMONY_OPTIONS.findIndex((option) => option.value === config.harmonyMode))
+
+  useEffect(() => {
+    if (!harmonyOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!harmonyControlRef.current?.contains(event.target as Node)) setHarmonyOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [harmonyOpen])
+
+  useEffect(() => {
+    if (harmonyOpen) setHarmonyActiveIndex(activeHarmonyIndex)
+  }, [activeHarmonyIndex, harmonyOpen])
+
+  const chooseHarmony = (index: number) => {
+    const option = HARMONY_OPTIONS[index]
+    if (!option) return
+    onHarmonyChange(option.value)
+    setHarmonyOpen(false)
+    harmonyTriggerRef.current?.focus()
+  }
+
+  const handleHarmonyKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Tab' && harmonyOpen) {
+      setHarmonyOpen(false)
+      return
+    }
+    if (event.key === 'Escape' && harmonyOpen) {
+      event.preventDefault()
+      setHarmonyOpen(false)
+      return
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!harmonyOpen) {
+        setHarmonyActiveIndex(activeHarmonyIndex)
+        setHarmonyOpen(true)
+      } else {
+        const offset = event.key === 'ArrowDown' ? 1 : -1
+        setHarmonyActiveIndex((current) => (current + offset + HARMONY_OPTIONS.length) % HARMONY_OPTIONS.length)
+      }
+      return
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+      if (!harmonyOpen) return
+      event.preventDefault()
+      setHarmonyActiveIndex(event.key === 'Home' ? 0 : HARMONY_OPTIONS.length - 1)
+      return
+    }
+    if (harmonyOpen && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault()
+      chooseHarmony(harmonyActiveIndex)
+    }
+  }
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -119,7 +156,7 @@ export function LeftPanel({
 
   const copyHex = async () => {
     try {
-      await navigator.clipboard.writeText(baseColor.toUpperCase())
+      await navigator.clipboard.writeText(selectedColor.toUpperCase())
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1200)
     } catch {
@@ -139,6 +176,15 @@ export function LeftPanel({
     return palette.neutral[500]
   }
 
+  const selectedColor = selected.role.startsWith('semantic.')
+    ? palette.semantic[selected.role.slice('semantic.'.length) as keyof typeof palette.semantic]
+    : selected.shade !== undefined
+      ? palette[selected.role as (typeof SCALE_ROLES)[number]][selected.shade]
+      : manualColorFor(selected.role as ColorRole)
+  const selectedKey = `${selected.role}.${selected.shade ?? 'base'}`
+  const displayedHex = hexDraft?.source === selectedKey ? hexDraft.value : selectedColor
+  const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
+
   return (
     <div className="design-panel-body design-controls">
       <div className="design-controls__mode">
@@ -153,7 +199,6 @@ export function LeftPanel({
             onClick={() => setActiveTab('automatic')}
             className="design-mode-tab"
           >
-            <Sparkles className="size-3.5" aria-hidden="true" />
             <span>Automatic</span>
           </button>
           <button
@@ -166,7 +211,6 @@ export function LeftPanel({
             onClick={() => setActiveTab('manual')}
             className="design-mode-tab"
           >
-            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
             <span>Manual</span>
           </button>
         </div>
@@ -181,20 +225,28 @@ export function LeftPanel({
             <div className="design-base-color">
               <ColorPicker color={baseColor} readOnly={readOnly} onChange={onBaseColorChange} label="Primary" />
               <div className="design-field design-field--grow">
-                <label className="design-field__label" htmlFor="automatic-hex">Hex</label>
                 <div className={`design-hex-field ${hexInvalid ? 'is-invalid' : ''}`}>
+                  <span className="design-hex-field__format" aria-hidden="true">HEX</span>
                   <input
                     id="automatic-hex"
                     value={displayedHex}
                     onChange={(event) => {
                       const next = event.target.value
-                      setHexDraft({ source: baseColor, value: next })
+                      setHexDraft({ source: selectedKey, value: next })
                       const normalized = normalizeColor(next)
-                      if (normalized) onBaseColorChange(normalized)
+                      if (normalized) {
+                        if (selected.role.startsWith('semantic.')) {
+                          onOverrideChange(`${selected.role}.base`, normalized)
+                        } else if (selected.shade !== undefined) {
+                          onOverrideChange(`${selected.role}.${selected.shade}`, normalized)
+                        } else {
+                          onRoleColorChange(selected.role as ColorRole, normalized)
+                        }
+                      }
                     }}
                     onBlur={() => setHexDraft(null)}
                     disabled={readOnly}
-                    aria-label="Automatic hex"
+                    aria-label="Selected color HEX value"
                     aria-invalid={hexInvalid}
                     spellCheck={false}
                     className="design-hex-field__input design-mono"
@@ -218,50 +270,64 @@ export function LeftPanel({
             <div className="design-section__header">
               <h2>Harmony</h2>
             </div>
-            <label className="design-field" htmlFor="harmony-mode">
-              <span className="design-field__label">Harmony style</span>
-              <div className="design-select-wrap">
-                <select
+            <div className="design-field">
+              <div className="design-harmony-control" ref={harmonyControlRef}>
+                <button
+                  ref={harmonyTriggerRef}
                   id="harmony-mode"
-                  className="design-input design-select"
-                  value={config.harmonyMode}
+                  type="button"
+                  role="combobox"
+                  aria-label="Harmony style"
+                  aria-haspopup="listbox"
+                  aria-expanded={harmonyOpen}
+                  aria-controls="harmony-options"
+                  aria-activedescendant={harmonyOpen ? `harmony-option-${HARMONY_OPTIONS[harmonyActiveIndex]?.value}` : undefined}
                   disabled={readOnly}
-                  onChange={(event) => onHarmonyChange(event.target.value as HarmonyMode)}
+                  onClick={() => {
+                    setHarmonyActiveIndex(activeHarmonyIndex)
+                    setHarmonyOpen((open) => !open)
+                  }}
+                  onKeyDown={handleHarmonyKeyDown}
+                  className="design-harmony-trigger"
                 >
-                  {HARMONY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
+                  <span>{HARMONY_OPTIONS[activeHarmonyIndex]?.label ?? HARMONY_OPTIONS[0].label}</span>
+                  <ChevronDown className={`size-3.5 design-harmony-trigger__icon ${harmonyOpen ? 'is-open' : ''}`} aria-hidden="true" />
+                </button>
+                <div
+                  id="harmony-options"
+                  role="listbox"
+                  aria-label="Harmony options"
+                  aria-hidden={!harmonyOpen}
+                  data-open={harmonyOpen}
+                  className="design-harmony-menu"
+                >
+                  {HARMONY_OPTIONS.map((option, index) => (
+                    <div
+                      key={option.value}
+                      id={`harmony-option-${option.value}`}
+                      role="option"
+                      aria-selected={config.harmonyMode === option.value}
+                      data-active={harmonyActiveIndex === index}
+                      className="design-harmony-option"
+                      onMouseEnter={() => setHarmonyActiveIndex(index)}
+                      onClick={() => chooseHarmony(index)}
+                    >
+                      <span className="design-harmony-option__copy">
+                        <span className="design-harmony-option__label">{option.label}</span>
+                        <span className="design-harmony-option__description">{option.description}</span>
+                      </span>
+                      {config.harmonyMode === option.value && <Check className="size-3.5 design-harmony-option__check" aria-hidden="true" />}
+                    </div>
                   ))}
-                </select>
-                <ChevronDown className="design-select-wrap__icon" aria-hidden="true" />
+                </div>
               </div>
-            </label>
-            <p className="design-harmony__summary">{activeHarmony.description}</p>
-            <button
-              type="button"
-              className="design-disclosure"
-              aria-expanded={harmonyDetailsOpen}
-              aria-controls="harmony-details"
-              onClick={() => setHarmonyDetailsOpen((value) => !value)}
-            >
-              <span>{harmonyDetailsOpen ? 'Hide details' : 'How harmony works'}</span>
-              <ChevronDown className={`size-3.5 transition-transform duration-150 ${harmonyDetailsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
-            {harmonyDetailsOpen && (
-              <div id="harmony-details" className="design-disclosure__content">
-                <p>If you chose Secondary or Accent manually, changing harmony keeps those colors as chosen.</p>
-              </div>
-            )}
+            </div>
           </section>
 
           <MiniTimeline
-            config={config}
             palette={palette}
             selected={selected}
-            readOnly={readOnly}
             onSelect={onSelect}
-            onToggleLock={onToggleLock}
-            onShadeChange={(key, color) => onOverrideChange(key, color)}
-            onSemanticChange={(name, color) => onOverrideChange(`semantic.${name}.base`, color)}
           />
         </div>
       ) : (

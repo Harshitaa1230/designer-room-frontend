@@ -372,9 +372,10 @@ There is no APCA support in v1 and no contrast-driven lightness solving.
 
 ## 13. Compatibility contract for v2
 
-To preserve existing projects:
+Engine selection defaults to v2 while retaining explicit v1 compatibility:
 
-- Existing configs without `engineVersion` must continue to generate **v1** output.
+- Configs without `engineVersion` default to **v2** output.
+- Configs explicitly marked `engineVersion: 1` continue to generate **v1** output.
 - New configs created by the app must set `engineVersion: 2`.
 - `generatePalette(config)` must dispatch by `config.engineVersion`.
 - `generatePaletteV1(config)` must always run the frozen v1 algorithm.

@@ -10,6 +10,7 @@ import {
   type Shade,
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
+import type { EditorTab } from '@/features/design-system/components/LeftPanel'
 
 interface PreviewCardProps {
   config: PaletteConfig
@@ -17,6 +18,7 @@ interface PreviewCardProps {
   name: string
   selected: ColorSelection
   mode: PreviewMode
+  editorMode?: EditorTab
   onSelect: (selection: ColorSelection) => void
   onOpenGradient: () => void
 }
@@ -33,15 +35,15 @@ interface PreviewGroup {
   id: string
   label: string
   swatches: PreviewSwatch[]
-  selectionFor: (swatch: PreviewSwatch) => ColorSelection
 }
 
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-export function PreviewCard({ config, palette, name, selected, mode, onSelect, onOpenGradient }: PreviewCardProps) {
+export function PreviewCard({ config, palette, name, selected, mode, editorMode = 'automatic', onOpenGradient }: PreviewCardProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [bumpedId, setBumpedId] = useState<string | null>(null)
   const isDark = mode === 'dark'
   const light = palette.neutral[50]
   const dark = palette.neutral[950]
@@ -67,8 +69,7 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
     const base = role === 'neutral'
       ? config.overrides['neutral.base'] ?? palette.neutral[500]
       : config.overrides[`${role}.base`] ?? config.baseColors[role] ?? palette[role][500]
-    const shade = selected.role === role ? selected.shade : undefined
-    const selectedShade = shade === undefined ? 500 : shade as Shade
+    const shade = editorMode === 'automatic' && selected.role === role ? selected.shade : undefined
     return {
       id: role,
       label: titleCase(role),
@@ -79,7 +80,6 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
         value: shade === undefined ? base : palette[role][shade as Shade],
         active: selected.role === role,
       }],
-      selectionFor: () => ({ role, shade: selectedShade }),
     }
   })
   groups.push({
@@ -96,7 +96,6 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
         active: selected.role === roleName,
       }
     }),
-    selectionFor: (swatch) => ({ role: swatch.id as ColorSelection['role'] }),
   })
 
   const frameStyle = {
@@ -115,7 +114,14 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
   const gradientColors = groups.flatMap((group) => group.swatches.map((swatch) => swatch.value))
 
   return (
-    <div className="design-preview-canvas" aria-label="Live color system preview">
+    <div
+      className="design-preview-canvas"
+      aria-label="Live color system preview"
+      onClick={(event) => {
+        const target = event.target as HTMLElement
+        if (!target.closest('.design-preview-swatch, .design-preview-gradient')) setBumpedId(null)
+      }}
+    >
       <div className="design-preview-stage">
         <article className="design-preview-frame" style={frameStyle}>
           <div className="design-preview-body">
@@ -131,16 +137,16 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
                   return (
                     <div
                       key={group.id}
-                      className="design-preview-swatch is-semantic"
-                      style={{ backgroundColor: surface, color: text, zIndex: isActive ? 20 : index + 1 }}
+                      className={`design-preview-swatch is-semantic ${bumpedId === group.id ? 'is-bumped' : ''}`}
+                      style={{ backgroundColor: surface, color: text, zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1 }}
                       aria-label={`${group.label}: ${valueLabel}`}
                       aria-current={isActive ? 'true' : undefined}
                     >
                       <button
                         type="button"
                         className="design-preview-swatch__select"
-                        onClick={() => onSelect(group.selectionFor(current))}
-                        aria-label="Select semantic token"
+                        onClick={() => setBumpedId(group.id)}
+                        aria-label="Raise semantic color pill"
                       />
                       <span className="design-preview-swatch__label">{group.label}</span>
                       <div className="design-preview-swatch__semantic">
@@ -159,9 +165,9 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
                                 className="design-preview-swatch__semantic-select"
                                 onClick={(event) => {
                                   event.stopPropagation()
-                                  onSelect(group.selectionFor(swatch))
+                                  setBumpedId(group.id)
                                 }}
-                                aria-label={`Select ${swatch.label.toLowerCase()} semantic color`}
+                                aria-label={`Raise semantic color pill from ${swatch.label.toLowerCase()} segment`}
                               />
                               <span className="design-preview-swatch__semantic-name">{swatch.label}</span>
                               <span className="design-preview-swatch__semantic-value design-mono">
@@ -194,11 +200,11 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
                 return (
                   <div
                     key={group.id}
-                    className={`design-preview-swatch ${isActive ? 'is-active' : ''}`}
+                    className={`design-preview-swatch ${isActive ? 'is-active' : ''} ${bumpedId === group.id ? 'is-bumped' : ''}`}
                     style={{
                       backgroundColor: current.value,
                       color: readableTextColor(current.value, '#ffffff', '#000000'),
-                      zIndex: isActive ? 20 : index + 1,
+                      zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1,
                     }}
                     aria-label={`${group.label}: ${valueLabel}`}
                     aria-current={isActive ? 'true' : undefined}
@@ -206,8 +212,8 @@ export function PreviewCard({ config, palette, name, selected, mode, onSelect, o
                     <button
                       type="button"
                       className="design-preview-swatch__select"
-                      onClick={() => onSelect(group.selectionFor(current))}
-                      aria-label={`Select ${group.label.toLowerCase()} token`}
+                      onClick={() => setBumpedId(group.id)}
+                      aria-label={`Raise ${group.label.toLowerCase()} pill`}
                     />
                     <span className="design-preview-swatch__label">{group.label}</span>
                     <span className="design-preview-swatch__meta">

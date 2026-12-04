@@ -105,7 +105,9 @@ export function createDefaultConfig(): PaletteConfig {
 
 function resolveEngineVersion(candidate: Partial<PaletteConfig>): EngineVersion {
   if (candidate.engineVersion === 1 || candidate.engineVersion === 2) return candidate.engineVersion
-  return candidate.extensions?.colorEngineVersion === 2 ? 2 : 1
+  const extensionVersion = candidate.extensions?.colorEngineVersion
+  if (extensionVersion === 1 || extensionVersion === 2) return extensionVersion
+  return 2
 }
 
 export function normalizePaletteConfig(value: unknown): PaletteConfig | null {

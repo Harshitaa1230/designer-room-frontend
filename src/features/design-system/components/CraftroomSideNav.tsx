@@ -130,7 +130,7 @@ export function CraftroomSideNav({
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           onClick={() => setCollapsed((current) => !current)}
-          className="group relative inline-flex size-8 items-center justify-center rounded-[8px] border border-white/[0.06] bg-transparent text-white/38 transition-[background-color,border-color,color] duration-150 ease-out hover:border-white/10 hover:bg-white/[0.04] hover:text-white/82 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
+          className="group relative inline-flex size-8 items-center justify-center rounded-[8px] border border-white/[0.06] bg-transparent text-white transition-[background-color,border-color,color] duration-150 ease-out hover:border-white/10 hover:bg-white/[0.04] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
         >
           {collapsed ? <ChevronsRight className="size-4" aria-hidden="true" /> : <ChevronsLeft className="size-4" aria-hidden="true" />}
           <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/[0.08] bg-[#141414] px-2 py-1 text-[10px] font-medium tracking-[0.01em] text-white/72 opacity-0 shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:block">

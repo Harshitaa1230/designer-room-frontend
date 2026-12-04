@@ -4,12 +4,6 @@ import { Navbar } from '@/components/Navbar'
 import { CraftroomSideNav, type CraftroomStudio } from '@/features/design-system/components/CraftroomSideNav'
 
 const Builder = lazy(() => import('@/features/design-system/pages/Builder').then((module) => ({ default: module.Builder })))
-const GradientStudioPage = lazy(() => import('@/features/gradient/pages/GradientStudioPage').then((module) => ({ default: module.GradientStudioPage })))
-const TypographyStudioPage = lazy(() => import('@/features/typography/pages/TypographyStudioPage').then((module) => ({ default: module.TypographyStudioPage })))
-const LayoutStudioPage = lazy(() => import('@/features/layout/pages/LayoutStudioPage').then((module) => ({ default: module.LayoutStudioPage })))
-const EffectStudioPage = lazy(() => import('@/features/effects/pages/EffectStudioPage').then((module) => ({ default: module.EffectStudioPage })))
-const ComponentStudioPage = lazy(() => import('@/features/components/pages/ComponentStudioPage').then((module) => ({ default: module.ComponentStudioPage })))
-const IconStudioPage = lazy(() => import('@/features/icons/pages/IconStudioPage').then((module) => ({ default: module.IconStudioPage })))
 
 export function CraftroomPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -41,22 +35,16 @@ export function CraftroomPage() {
       <Navbar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-[60px] sm:pt-[76px] md:pt-[68px] lg:flex-row">
         <CraftroomSideNav activeStudio={activeStudio} onSelect={selectStudio} />
-        <div className="min-h-0 min-w-0 flex-1">
-          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/45">Opening studio…</div>}>
-            {activeStudio === 'gradient'
-              ? <GradientStudioPage embedded />
-              : activeStudio === 'typography'
-                ? <TypographyStudioPage embedded />
-                : activeStudio === 'layout'
-                  ? <LayoutStudioPage embedded />
-                  : activeStudio === 'effects'
-                    ? <EffectStudioPage embedded />
-                    : activeStudio === 'components'
-                      ? <ComponentStudioPage embedded />
-                      : activeStudio === 'icons'
-                        ? <IconStudioPage embedded />
-                        : <Builder embedded />}
-          </Suspense>
+        <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
+          {activeStudio === 'color' ? (
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/65">Opening studio…</div>}>
+              <Builder embedded />
+            </Suspense>
+          ) : (
+            <div className="flex h-full min-h-0 w-full items-center justify-center bg-[#101010] px-6 text-center" role="status">
+              <p className="text-sm font-medium tracking-[0.01em] text-[#F2F2F2]">Developer is on caffeine</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

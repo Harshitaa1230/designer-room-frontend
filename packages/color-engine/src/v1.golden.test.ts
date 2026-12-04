@@ -25,9 +25,10 @@ describe('v1 golden snapshots', () => {
     }
   })
 
-  it('dispatches configs without an engine version to v1', () => {
+  it('dispatches explicitly versioned v1 configs to v1', () => {
     const config: PaletteConfig = {
       schemaVersion: 1,
+      engineVersion: 1,
       baseColors: { primary: '#ff6a00', secondary: null, accent: null },
       harmonyMode: 'analogous',
       overrides: {},
