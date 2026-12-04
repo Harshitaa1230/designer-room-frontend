@@ -7,6 +7,7 @@ interface SeoProps {
   description?: string
   noindex?: boolean
   type?: 'website' | 'article'
+  ogImage?: string
   jsonLd?: Record<string, unknown>
 }
 
@@ -20,7 +21,11 @@ function setMeta(name: string, content: string, attribute: 'name' | 'property' =
   element.content = content
 }
 
-export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false, type = 'website', jsonLd }: SeoProps) {
+function removeMeta(name: string, attribute: 'name' | 'property' = 'name') {
+  document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`)?.remove()
+}
+
+export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false, type = 'website', ogImage, jsonLd }: SeoProps) {
   useEffect(() => {
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`
     document.title = title
@@ -30,9 +35,17 @@ export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false,
     setMeta('og:description', description, 'property')
     setMeta('og:type', type, 'property')
     setMeta('og:url', canonicalUrl, 'property')
-    setMeta('twitter:card', 'summary')
+    setMeta('twitter:card', ogImage ? 'summary_large_image' : 'summary')
     setMeta('twitter:title', title)
     setMeta('twitter:description', description)
+    if (ogImage) {
+      const absoluteOgImage = new URL(ogImage, window.location.origin).toString()
+      setMeta('og:image', absoluteOgImage, 'property')
+      setMeta('twitter:image', absoluteOgImage)
+    } else {
+      removeMeta('og:image', 'property')
+      removeMeta('twitter:image')
+    }
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {
@@ -56,7 +69,7 @@ export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false,
     }
 
     return () => script?.remove()
-  }, [description, jsonLd, noindex, title, type])
+  }, [description, jsonLd, noindex, ogImage, title, type])
 
   return null
 }

@@ -8,6 +8,7 @@ export function HomePage() {
     <div className="relative w-full">
       <Seo
         title="Designers Room — Where Design Meets Engineering"
+        ogImage="/og/homepage.webp"
         jsonLd={{ '@context': 'https://schema.org', '@graph': [organizationJsonLd, websiteJsonLd] }}
       />
 

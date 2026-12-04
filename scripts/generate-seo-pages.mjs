@@ -19,6 +19,7 @@ const routes = [
     path: '/craftroom',
     title: 'Color System Builder · Designers Room',
     description: 'Build, preview, and export a complete color system.',
+    ogImage: '/og/craftroom.webp',
     heading: 'Craftroom',
     body: 'Open the app to build your color system.',
     robots: 'noindex, nofollow',
@@ -41,6 +42,7 @@ const template = await readFile('dist/index.html', 'utf8')
 
 for (const route of routes) {
   const canonical = `${siteUrl}${route.path}`
+  const ogImage = route.ogImage ? `${siteUrl}${route.ogImage}` : null
   const fallbackLinks = route.links.map((link) => `<a href="${link.href}">${escapeHtml(link.label)}</a>`).join(' · ')
   const fallback = `<main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.body)}</p><nav>${fallbackLinks}</nav></main>`
   const jsonLd = JSON.stringify({
@@ -55,8 +57,11 @@ for (const route of routes) {
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${escapeHtml(route.description)}" />`)
     .replace(/<meta property="og:title"[^>]*\/>/, `<meta property="og:title" content="${escapeHtml(route.title)}" />`)
     .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${escapeHtml(route.description)}" />`)
+    .replace(/<meta property="og:image"[^>]*\/>/, `<meta property="og:image" content="${escapeHtml(ogImage ?? `${siteUrl}/og/homepage.webp`)}" />`)
+    .replace(/<meta name="twitter:card"[^>]*\/>/, `<meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}" />`)
     .replace(/<meta name="twitter:title"[^>]*\/>/, `<meta name="twitter:title" content="${escapeHtml(route.title)}" />`)
     .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`)
+    .replace(/<meta name="twitter:image"[^>]*\/>/, `<meta name="twitter:image" content="${escapeHtml(ogImage ?? `${siteUrl}/og/homepage.webp`)}" />`)
     .replace('</head>', `    <meta name="robots" content="${route.robots ?? 'index, follow'}" />\n  </head>`)
     .replace(/<link rel="canonical"[^>]*\/>/, `<link rel="canonical" href="${canonical}" />`)
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${jsonLd}</script>`)

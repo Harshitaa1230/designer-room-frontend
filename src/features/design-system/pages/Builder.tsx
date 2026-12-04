@@ -275,6 +275,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       <Seo
         title={readOnly ? `${name} · Designers Room` : 'Craftroom · Designers Room'}
         description="Build, preview, and export a complete color system."
+        ogImage={readOnly ? undefined : '/og/craftroom.webp'}
         noindex={!readOnly}
       />
 
