@@ -59,14 +59,14 @@ export function DashboardPage() {
       if (all) await logoutAll()
       else await logout()
     } catch (err) {
-      // A failed call must not trap the user in a broken session locally.
       setSessionError(messageOf(err, 'Sign-out could not reach the server.'))
+      return
     } finally {
       setSessionBusy(null)
-      setConfirmAll(false)
-      resetAuth()
-      navigate('/login')
     }
+    setConfirmAll(false)
+    resetAuth()
+    navigate('/login')
   }
 
   const displayName = meQuery.data?.name ?? user?.name ?? ''

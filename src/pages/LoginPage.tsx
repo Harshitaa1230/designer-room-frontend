@@ -29,6 +29,8 @@ const GoogleIcon = () => (
 
 const ERROR_COPY: Record<string, string> = {
   'session-expired': 'Your session expired. Sign in again to continue.',
+  'oauth-cancelled': 'Sign-in was cancelled. You can try again whenever you’re ready.',
+  'oauth-failed': 'Google sign-in could not be completed. Please try again.',
 }
 
 function AuthCard({ children }: { children: ReactNode }) {
