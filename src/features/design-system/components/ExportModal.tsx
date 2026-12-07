@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Check, Columns3, Copy, Download, Rows3, X } from 'lucide-react'
-import { exportPalette, generatePalette, readableTextColor, SCALE_ROLES, SEMANTIC_NAMES, SHADES, type EngineExportFormat, type PaletteConfig } from '@dr/color-engine'
+import { exportPalette, generatePalette, paletteTokens, readableTextColor, SCALE_ROLES, SEMANTIC_NAMES, SHADES, type EngineExportFormat, type PaletteConfig } from '@dr/color-engine'
 import {
   EXPORT_FORMATS,
   EXPORT_LABELS,
@@ -167,7 +167,10 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   const [format, setFormat] = useState<ExportFormat>(initialFormat)
   const [pngLayout, setPngLayout] = useState<PngLayout>('stacked')
   const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
   const canExportBinary = allowRemoteExports && Boolean(systemId)
   const availableFormats: ExportFormat[] = canExportBinary ? EXPORT_FORMATS : LOCAL_EXPORT_FORMATS
   const activeFormat = availableFormats.includes(format as never) ? format : 'css'
@@ -176,7 +179,10 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   const isBinaryFormat = isPng || isPdf
 
   useEffect(() => {
-    if (open) closeRef.current?.focus()
+    if (!open) return
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeRef.current?.focus()
+    return () => previousFocusRef.current?.focus()
   }, [open])
 
   const query = useQuery({
@@ -197,27 +203,58 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
 
   const localResult = useMemo(() => {
     if (isBinaryFormat) return null
-    const palette = generatePalette(config)
-    const content = exportPalette(palette, activeFormat as EngineExportFormat)
-    const figmaDocument = activeFormat === 'figma'
-      ? { ...JSON.parse(content), watermark: { text: WATERMARK_TEXT, logoSvg: themedLogoSvg(palette.neutral[700]) } }
-      : null
-    return {
-      format: activeFormat,
-      filename: filenameFor(name, activeFormat),
-      content: figmaDocument ? JSON.stringify(figmaDocument, null, 2) : content,
+    try {
+      const palette = generatePalette(config, 0, mode)
+      const content = exportPalette(palette, activeFormat as EngineExportFormat)
+      const figmaDocument = activeFormat === 'figma'
+        ? {
+            version: 1,
+            variables: Object.fromEntries((['light', 'dark'] as const)
+              .filter((theme) => config.themeModes[theme])
+              .map((theme) => [theme, Object.fromEntries(paletteTokens(generatePalette(config, 0, theme))
+                .filter((token) => /^--(?:primary|secondary|accent|neutral)-(?:50|100|200|300|400|500|600|700|800|900|950)$/.test(token.name) || /^--semantic-(?:success|warning|error|info)$/.test(token.name))
+                .map((token) => [
+                token.name.replace(/^--/, '').replace(/-/g, '.'),
+                { type: 'COLOR', value: token.value },
+              ]))])),
+            watermark: { text: WATERMARK_TEXT, logoSvg: themedLogoSvg(palette.neutral[700]) },
+          }
+        : null
+      const output = figmaDocument ? JSON.stringify(figmaDocument, null, 2) : content
+      if (!output.trim()) throw new Error('The selected format produced an empty export.')
+      if (activeFormat === 'dtcg' || activeFormat === 'figma') {
+        const document: unknown = JSON.parse(output)
+        if (!document || typeof document !== 'object' || Array.isArray(document)) {
+          throw new Error('The selected format did not produce a valid JSON object.')
+        }
+      }
+      return { format: activeFormat, filename: filenameFor(name, activeFormat), content: output, error: null }
+    } catch (error) {
+      return {
+        format: activeFormat,
+        filename: filenameFor(name, activeFormat),
+        content: '',
+        error: error instanceof Error ? error.message : 'Could not prepare this export.',
+      }
     }
   }, [activeFormat, config, isBinaryFormat, name])
 
   if (!open) return null
 
   const result = isBinaryFormat ? query.data : localResult
+  const localExportError = localResult?.error
 
   const copy = async () => {
     if (!result || typeof result.content !== 'string') return
-    await navigator.clipboard.writeText(result.content)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1600)
+    try {
+      await navigator.clipboard.writeText(result.content)
+      setCopyError(null)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setCopied(false)
+      setCopyError('Clipboard access is unavailable. Download the export instead.')
+    }
   }
 
   const download = () => {
@@ -237,6 +274,28 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-title"
+        ref={dialogRef}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            onClose()
+            return
+          }
+          if (event.key !== 'Tab') return
+          const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          )
+          if (!focusable?.length) return
+          const first = focusable[0]
+          const last = focusable[focusable.length - 1]
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }}
         onClick={(event) => event.stopPropagation()}
         className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-2xl"
       >
@@ -300,6 +359,10 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
             <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]">
               {designSystemError(query.error, 'Could not export this palette.')}
             </p>
+          ) : localExportError ? (
+            <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]">
+              {localExportError}
+            </p>
           ) : isPng ? (
             <div className="flex h-80 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-6 text-center text-sm text-[var(--text-muted)]">
               {pngLayout === 'stacked' ? 'Stacked bars' : 'Vertical columns'} PNG includes your palette and the “{WATERMARK_TEXT}” watermark with the Designers Room logo.
@@ -313,15 +376,16 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
               {result.filename} is ready to download.
             </p>
           ) : null}
+          {copyError && <p role="alert" className="mt-3 text-sm text-[var(--accent-text)]">{copyError}</p>}
         </div>
 
         <div className="flex justify-end gap-2 border-t border-[var(--border-card)] px-5 py-4">
           <button type="button" onClick={onClose} className={SUBTLE_BUTTON_CLASS}>Close</button>
-          <button type="button" onClick={() => void copy()} disabled={!result || typeof result.content !== 'string'} className={SUBTLE_BUTTON_CLASS}>
+          <button type="button" onClick={() => void copy()} disabled={!result || typeof result.content !== 'string' || Boolean(localExportError)} className={SUBTLE_BUTTON_CLASS}>
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
-          <button type="button" onClick={download} disabled={!result} className="btn-3d inline-flex items-center gap-2 px-4 py-2 text-xs">
+          <button type="button" onClick={download} disabled={!result || Boolean(localExportError)} className="btn-3d inline-flex items-center gap-2 px-4 py-2 text-xs">
             <Download className="size-3.5" />
             Download
           </button>

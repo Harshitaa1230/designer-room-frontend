@@ -6,9 +6,9 @@ import { AppLayout } from '@/App'
 import { RequireAuth } from '@/components/RequireAuth'
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
-const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage').then((module) => ({ default: module.AuthCallbackPage })))
+const McpAuthorizePage = lazy(() => import('@/features/design-system/pages/McpAuthorizePage').then((module) => ({ default: module.McpAuthorizePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 
 const CraftroomPage = lazy(() =>
@@ -26,14 +26,9 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      {
-        path: 'dashboard',
-        element: (
-          <RequireAuth>
-            <DashboardPage />
-          </RequireAuth>
-        ),
-      },
+      // The personalized home is the saved-palette dashboard. Keep the old
+      // /dashboard URL working for bookmarks and previously shared links.
+      { path: 'dashboard', element: <Navigate to="/design-systems" replace /> },
       {
         path: 'design-systems',
         element: (
@@ -51,5 +46,6 @@ export const router = createBrowserRouter([
   { path: '/s/:slug', element: <PublicDesignSystemPage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/auth/callback', element: <AuthCallbackPage /> },
+  { path: '/mcp/authorize', element: <McpAuthorizePage /> },
   { path: '*', element: <NotFoundPage /> },
 ])

@@ -11,6 +11,7 @@ import {
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
 import type { EditorTab } from '@/features/design-system/components/LeftPanel'
+import { InterfacePreview } from '@/features/design-system/components/InterfacePreview'
 
 interface PreviewCardProps {
   config: PaletteConfig
@@ -237,6 +238,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                 )
               })}
             </div>
+            <InterfacePreview palette={palette} />
             <div
               className="design-preview-gradient"
               aria-label="Palette gradient preview"

@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { Navbar } from '@/components/Navbar'
+import { useAuthStore } from '@/store/auth'
 
 const renderNavbar = () =>
   render(
@@ -11,6 +12,10 @@ const renderNavbar = () =>
   )
 
 describe('Navbar', () => {
+  beforeEach(() => {
+    useAuthStore.getState().reset()
+  })
+
   it('shows the brand and a single Try It Now CTA into the craftroom', () => {
     renderNavbar()
 
@@ -21,11 +26,34 @@ describe('Navbar', () => {
     )
   })
 
-  it('no longer renders the old nav options or login CTA', () => {
+  it('offers guests a Login link', () => {
+    renderNavbar()
+
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
+  })
+
+  it('shows signed-in users a link to their palettes instead of Login', () => {
+    useAuthStore.getState().setAuthed('token', {
+      id: 'user-1',
+      email: 'user@example.com',
+      name: 'User',
+      role: 'USER',
+      createdAt: new Date().toISOString(),
+    })
+
+    renderNavbar()
+
+    expect(screen.getByRole('link', { name: 'My palettes' })).toHaveAttribute(
+      'href',
+      '/design-systems',
+    )
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
+  })
+
+  it('no longer renders the old nav options', () => {
     renderNavbar()
 
     expect(screen.queryByRole('link', { name: 'Craftroom' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Gradient Studio' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
   })
 })

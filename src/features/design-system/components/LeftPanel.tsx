@@ -16,6 +16,7 @@ import {
   type TrackRole,
 } from '@dr/color-engine'
 import { ColorPicker } from '@/features/design-system/components/ColorPicker'
+import { McpConnectPanel } from '@/features/design-system/components/McpConnectPanel'
 import { MiniTimeline } from '@/features/design-system/components/MiniTimeline'
 
 export type EditorTab = 'automatic' | 'manual'
@@ -34,6 +35,7 @@ interface LeftPanelProps {
   onSelect: (selection: ColorSelection) => void
   onToggleLock: (role: ColorRole | TrackRole) => void
   onRegenerate?: () => void
+  showMcpConnect?: boolean
 }
 
 interface ManualRole {
@@ -77,6 +79,7 @@ export function LeftPanel({
   onSelect,
   onToggleLock,
   onRegenerate,
+  showMcpConnect = false,
 }: LeftPanelProps) {
   const [localActiveTab, setLocalActiveTab] = useState<EditorTab>('automatic')
   const activeTab = controlledActiveTab ?? localActiveTab
@@ -461,6 +464,16 @@ export function LeftPanel({
           </section>
         </>}
       </div>
+
+      {showMcpConnect && (
+        <section className="design-section design-mcp-section" aria-labelledby="mcp-connect-heading">
+          <div className="design-section__header">
+            <h2 id="mcp-connect-heading">Connect MCP</h2>
+            <span className="design-section__meta">AI</span>
+          </div>
+          <McpConnectPanel compact showHeading={false} />
+        </section>
+      )}
     </div>
   )
 }

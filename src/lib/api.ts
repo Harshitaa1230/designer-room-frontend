@@ -17,7 +17,7 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
  * 401 → refresh → retry cycle. Refresh must not call itself, and the Google
  * entry point performs a full browser redirect.
  */
-const NON_REFRESHABLE_PATHS = ['/auth/refresh', '/auth/google']
+const NON_REFRESHABLE_PATHS = ['/auth/refresh', '/auth/google', '/auth/figma']
 
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken
@@ -145,6 +145,10 @@ apiClient.interceptors.response.use(
 
 export function startGoogleLogin(): void {
   window.location.assign(`${API_BASE_URL}/auth/google`)
+}
+
+export function startFigmaLogin(): void {
+  window.location.assign(`${API_BASE_URL}/auth/figma`)
 }
 
 export async function logout(): Promise<void> {

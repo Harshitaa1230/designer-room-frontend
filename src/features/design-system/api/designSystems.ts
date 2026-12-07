@@ -8,8 +8,37 @@ export interface DesignSystem {
   visibility: Visibility
   slug: string
   forkedFromId: string | null
+  viewCount?: number
+  author?: { id: string; name: string }
   createdAt: string
   updatedAt: string
+}
+
+export interface DesignSystemEngagement {
+  liked: boolean
+  likeCount: number
+  following: boolean
+  followerCount: number
+  viewCount: number
+}
+
+export type ReviewStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'CHANGES_REQUESTED'
+
+export interface DesignSystemVersion {
+  id: string
+  systemId: string
+  versionNo: number
+  name: string
+  reviewStatus: ReviewStatus
+  config: PaletteConfig
+  createdAt: string
+}
+
+export interface DesignSystemReviewComment {
+  id: string
+  body: string
+  createdAt: string
+  author: { id: string; name: string }
 }
 
 export interface DesignSystemPreset {
@@ -129,6 +158,31 @@ export async function updateDesignSystemVisibility(id: string, visibility: Visib
   return data
 }
 
+export async function listDesignSystemVersions(id: string): Promise<DesignSystemVersion[]> {
+  const { data } = await apiClient.get<DesignSystemVersion[]>(`/design-systems/${id}/versions`)
+  return data.map((version) => ({ ...version, config: fromBackendConfig(version.config) }))
+}
+
+export async function createDesignSystemVersion(id: string, name: string): Promise<DesignSystemVersion> {
+  const { data } = await apiClient.post<DesignSystemVersion>(`/design-systems/${id}/versions`, { name })
+  return { ...data, config: fromBackendConfig(data.config) }
+}
+
+export async function updateDesignSystemVersionReview(id: string, versionNo: number, status: ReviewStatus): Promise<DesignSystemVersion> {
+  const { data } = await apiClient.patch<DesignSystemVersion>(`/design-systems/${id}/versions/${versionNo}/review`, { status })
+  return { ...data, config: fromBackendConfig(data.config) }
+}
+
+export async function listDesignSystemReviewComments(id: string, versionNo: number): Promise<DesignSystemReviewComment[]> {
+  const { data } = await apiClient.get<DesignSystemReviewComment[]>(`/design-systems/${id}/versions/${versionNo}/comments`)
+  return data
+}
+
+export async function createDesignSystemReviewComment(id: string, versionNo: number, body: string): Promise<DesignSystemReviewComment> {
+  const { data } = await apiClient.post<DesignSystemReviewComment>(`/design-systems/${id}/versions/${versionNo}/comments`, { body })
+  return data
+}
+
 export async function deleteDesignSystem(id: string): Promise<void> {
   await apiClient.delete(`/design-systems/${id}`)
 }
@@ -136,6 +190,43 @@ export async function deleteDesignSystem(id: string): Promise<void> {
 export async function forkDesignSystem(id: string): Promise<DesignSystem> {
   const { data } = await apiClient.post<DesignSystem>(`/design-systems/${id}/fork`)
   return mapSystem(data)
+}
+
+export async function recordDesignSystemView(id: string): Promise<{ viewCount: number }> {
+  const { data } = await apiClient.post<{ viewCount: number }>(`/design-systems/${id}/view`)
+  return data
+}
+
+export async function getDesignSystemEngagement(id: string): Promise<DesignSystemEngagement> {
+  const { data } = await apiClient.get<DesignSystemEngagement>(`/design-systems/${id}/engagement`)
+  return data
+}
+
+export async function toggleDesignSystemLike(
+  id: string,
+): Promise<{ liked: boolean; likeCount: number }> {
+  const { data } = await apiClient.post<{ liked: boolean; likeCount: number }>(
+    `/design-systems/${id}/like`,
+  )
+  return data
+}
+
+export async function getFollowStatus(
+  userId: string,
+): Promise<{ following: boolean; followerCount: number }> {
+  const { data } = await apiClient.get<{ following: boolean; followerCount: number }>(
+    `/users/${userId}/follow-status`,
+  )
+  return data
+}
+
+export async function toggleFollow(
+  userId: string,
+): Promise<{ following: boolean; followerCount: number }> {
+  const { data } = await apiClient.post<{ following: boolean; followerCount: number }>(
+    `/users/${userId}/follow`,
+  )
+  return data
 }
 
 export async function exportDesignSystem(id: string, format: ExportFormat): Promise<ExportResult> {

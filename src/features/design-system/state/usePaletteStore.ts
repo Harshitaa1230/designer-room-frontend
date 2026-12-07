@@ -34,6 +34,8 @@ interface PersistedPalette {
   systemId: string | null
   slug: string | null
   visibility: Visibility
+  dirty: boolean
+  savedName: string
 }
 
 interface PaletteState extends PersistedPalette {
@@ -162,6 +164,97 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
   }
 }
 
+export function parseImportedPaletteConfig(json: string): PaletteConfig {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    throw new Error('This file is not valid JSON.')
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('The JSON file must contain a palette configuration object.')
+  }
+  const document = parsed as Record<string, unknown>
+  const figmaVariables = document.variables
+  if (figmaVariables && typeof figmaVariables === 'object' && !Array.isArray(figmaVariables)) {
+    const modes = figmaVariables as Record<string, unknown>
+    const themeOverrides: Record<string, Record<string, string>> = {}
+    for (const mode of ['light', 'dark'] as const) {
+      const values = modes[mode]
+      if (!values || typeof values !== 'object' || Array.isArray(values)) continue
+      const normalized: Record<string, string> = {}
+      for (const [rawName, rawToken] of Object.entries(values)) {
+        const token = rawToken && typeof rawToken === 'object' && !Array.isArray(rawToken)
+          ? (rawToken as Record<string, unknown>).value
+          : rawToken
+        let name = rawName.replaceAll('/', '.').replace(/^--/, '')
+        name = name.replace(/^(primary|secondary|accent|neutral)-(base|50|100|200|300|400|500|600|700|800|900|950)$/, '$1.$2')
+        name = name.replace(/^semantic-(success|warning|error|info)$/, 'semantic.$1')
+        const match = /^(primary|secondary|accent|neutral)\.(base|50|100|200|300|400|500|600|700|800|900|950)$/.exec(name)
+        const semantic = /^(?:semantic\.)?(success|warning|error|info)(?:\.(base|50|100|200|300|400|500|600|700|800|900|950))?$/.exec(name)
+        if (/^(surface|background|text|border|text-on-)/.test(name)) continue
+        if ((!match && !semantic) || typeof token !== 'string' || !normalizeColor(token)) {
+          throw new Error(`Figma variable ${rawName} has an unsupported name or invalid color value.`)
+        }
+        if (semantic && semantic[2] && !['base', '500'].includes(semantic[2])) continue
+        normalized[semantic ? `${semantic[1]}.base` : `${match![1]}.${match![2]}`] = normalizeColor(token)!
+      }
+      if (Object.keys(normalized).length) themeOverrides[mode] = normalized
+    }
+    const primary = themeOverrides.light?.['primary.500'] ?? themeOverrides.dark?.['primary.500']
+    if (!primary) throw new Error('Figma variables must include primary.500 in a light or dark theme.')
+    const fallback = createDefaultConfig()
+    return normalizePaletteConfig({
+      ...fallback,
+      baseColors: { primary, secondary: null, accent: null },
+      themeModes: { light: Boolean(themeOverrides.light), dark: Boolean(themeOverrides.dark) || Boolean(themeOverrides.light) },
+      overrides: {},
+      extensions: { ...(fallback.extensions ?? {}), themeOverrides },
+    })!
+  }
+  const value = document.config && typeof document.config === 'object' ? document.config : parsed
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('The file does not contain a palette configuration.')
+  }
+
+  const candidate = value as Partial<PaletteConfig>
+  if (candidate.schemaVersion !== 1 || !candidate.baseColors || typeof candidate.baseColors !== 'object') {
+    throw new Error('Unsupported palette format. Import a Designers Room configuration or Figma variables JSON file.')
+  }
+  if (!normalizeColor(candidate.baseColors.primary)) {
+    throw new Error('The palette must include a valid primary base color.')
+  }
+  for (const role of ['secondary', 'accent'] as const) {
+    const color = candidate.baseColors[role]
+    if (color !== undefined && color !== null && !normalizeColor(color)) {
+      throw new Error(`The ${role} base color is invalid.`)
+    }
+  }
+  if (!HARMONY_MODES.includes(candidate.harmonyMode as HarmonyMode)) {
+    throw new Error('The palette has an unsupported harmony setting.')
+  }
+  if (candidate.overrides !== undefined) {
+    if (!candidate.overrides || typeof candidate.overrides !== 'object' || Array.isArray(candidate.overrides)) {
+      throw new Error('Palette overrides must be an object of token names and HEX colors.')
+    }
+    for (const [key, color] of Object.entries(candidate.overrides)) {
+      if (!OVERRIDE_KEYS.has(key)) throw new Error(`Unknown palette token: ${key}.`)
+      if (!normalizeColor(color)) throw new Error(`Token ${key} has an invalid color value.`)
+    }
+  }
+  if (candidate.locks !== undefined && (!Array.isArray(candidate.locks) || candidate.locks.some((key) => typeof key !== 'string' || !LOCK_KEYS.has(key)))) {
+    throw new Error('The palette contains an unknown color lock.')
+  }
+  if (candidate.neutralTint !== undefined && !['warm', 'neutral', 'cool'].includes(candidate.neutralTint)) {
+    throw new Error('The palette has an unsupported neutral tint setting.')
+  }
+
+  const config = normalizePaletteConfig(value)
+  if (!config) throw new Error('This file does not contain a supported palette configuration.')
+  return config
+}
+
 function readPersisted(): PersistedPalette | null {
   if (typeof window === 'undefined') return null
   try {
@@ -178,6 +271,10 @@ function readPersisted(): PersistedPalette | null {
       visibility: VISIBILITIES.includes(parsed.visibility as Visibility)
         ? (parsed.visibility as Visibility)
         : 'private',
+      dirty: typeof parsed.dirty === 'boolean' ? parsed.dirty : !parsed.systemId,
+      savedName: typeof parsed.savedName === 'string'
+        ? parsed.savedName
+        : (typeof parsed.name === 'string' ? parsed.name : 'Untitled palette'),
     }
   } catch {
     return null
@@ -195,6 +292,8 @@ function persist(state: PersistedPalette): void {
         systemId: state.systemId,
         slug: state.slug,
         visibility: state.visibility,
+        dirty: state.dirty,
+        savedName: state.savedName,
       }),
     )
   } catch {
@@ -212,11 +311,11 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   visibility: initial?.visibility ?? 'private',
   selected: { role: 'primary', shade: 600 },
   previewMode: 'dark',
-  saveStatus: initial?.systemId ? 'Saved' : 'Unsaved',
-  dirty: !initial?.systemId,
+  saveStatus: initial ? (initial.dirty ? 'Unsaved' : 'Saved') : 'Unsaved',
+  dirty: initial?.dirty ?? true,
   revision: 0,
   documentVersion: 0,
-  savedName: initial?.name ?? 'Untitled palette',
+  savedName: initial?.savedName ?? initial?.name ?? 'Untitled palette',
   errorMessage: null,
   history: [],
   future: [],
@@ -332,22 +431,27 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   },
 
   loadSystem: (system) =>
-    set((state) => ({
-      name: system.name,
-      config: normalizePaletteConfig(system.config) ?? createDefaultConfig(),
-      systemId: system.id,
-      slug: system.slug,
-      visibility: system.visibility,
-      selected: { role: 'primary', shade: 600 },
-      history: [],
-      future: [],
-      dirty: false,
-      revision: 0,
-      documentVersion: state.documentVersion + 1,
-      savedName: system.name,
-      saveStatus: 'Saved',
-      errorMessage: null,
-    })),
+    set((state) => {
+      // The API response hydrates the document, but a recovered local draft for
+      // that same document is newer user work and must remain intact.
+      if (state.systemId === system.id && state.dirty) return state
+      return {
+        name: system.name,
+        config: normalizePaletteConfig(system.config) ?? createDefaultConfig(),
+        systemId: system.id,
+        slug: system.slug,
+        visibility: system.visibility,
+        selected: { role: 'primary', shade: 600 },
+        history: [],
+        future: [],
+        dirty: false,
+        revision: 0,
+        documentVersion: state.documentVersion + 1,
+        savedName: system.name,
+        saveStatus: 'Saved',
+        errorMessage: null,
+      }
+    }),
 
   setSaveStatus: (saveStatus) => set({ saveStatus }),
 
@@ -414,7 +518,9 @@ if (typeof window !== 'undefined') {
       state.name !== previous.name ||
       state.systemId !== previous.systemId ||
       state.slug !== previous.slug ||
-      state.visibility !== previous.visibility
+      state.visibility !== previous.visibility ||
+      state.dirty !== previous.dirty ||
+      state.savedName !== previous.savedName
     ) {
       persist(state)
     }

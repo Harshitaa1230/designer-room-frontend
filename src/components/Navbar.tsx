@@ -3,11 +3,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
 import arrow from '@/assets/icon/arrow.svg'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/store/auth'
 
 export const CRAFTROOM_EXPORT_EVENT = 'craftroom:open-export'
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
+  const authStatus = useAuthStore((state) => state.status)
   const location = useLocation()
   const isCraftroom = location.pathname.startsWith('/craftroom')
   const studio = new URLSearchParams(location.search).get('studio')
@@ -55,7 +57,22 @@ export const Navbar = () => {
         </div>
 
         {/* CTA */}
-        <div className={cn('flex shrink-0 items-center', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
+        <div className={cn('flex shrink-0 items-center gap-2', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
+          {authStatus === 'guest' ? (
+            <Link
+              to="/login"
+              className="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-[13px] font-medium text-[#fffaee]/85 transition-colors hover:bg-white/10 hover:text-[#fffaee] light:border-zinc-300 light:text-zinc-700 light:hover:bg-black/5 light:hover:text-zinc-900 sm:text-sm"
+            >
+              Log in
+            </Link>
+          ) : authStatus === 'authed' ? (
+            <Link
+              to="/design-systems"
+              className="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-[13px] font-medium text-[#fffaee]/85 transition-colors hover:bg-white/10 hover:text-[#fffaee] light:border-zinc-300 light:text-zinc-700 light:hover:bg-black/5 light:hover:text-zinc-900 sm:text-sm"
+            >
+              My palettes
+            </Link>
+          ) : null}
           {showExport ? (
             <button
               type="button"

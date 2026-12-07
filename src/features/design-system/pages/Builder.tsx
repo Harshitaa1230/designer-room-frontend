@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CRAFTROOM_EXPORT_EVENT } from '@/components/Navbar'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import { Menu, PanelRight, Sparkles } from 'lucide-react'
+import { Cable, Menu, PanelRight, Sparkles, Upload } from 'lucide-react'
 import { generatePalette, type ColorRole, type ColorSelection } from '@dr/color-engine'
 import {
   createDesignSystem,
@@ -23,6 +23,7 @@ import {
 import {
   createDefaultConfig,
   normalizePaletteConfig,
+  parseImportedPaletteConfig,
   usePaletteStore,
   type PaletteSaveSnapshot,
   type PreviewMode,
@@ -31,6 +32,10 @@ import { TopBar } from '@/features/design-system/components/TopBar'
 import { LeftPanel, type EditorTab } from '@/features/design-system/components/LeftPanel'
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
 import { ExportModal } from '@/features/design-system/components/ExportModal'
+import { PaletteStarter } from '@/features/design-system/components/PaletteStarter'
+import { AIPromptModal } from '@/features/design-system/components/AIPromptModal'
+import { ReviewModal } from '@/features/design-system/components/ReviewModal'
+import { IntegrationsModal } from '@/features/design-system/components/IntegrationsModal'
 import { SharePopover } from '@/features/design-system/components/SharePopover'
 import { LoginPrompt } from '@/features/design-system/components/LoginPrompt'
 import { UpgradeDialog } from '@/features/design-system/components/UpgradeDialog'
@@ -91,6 +96,10 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const [exportFormat, setExportFormat] = useState<ExportFormat>('css')
   const [colorEditorMode, setColorEditorMode] = useState<EditorTab>('automatic')
   const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [starterOpen, setStarterOpen] = useState(false)
+  const [aiPromptOpen, setAiPromptOpen] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const [integrationsOpen, setIntegrationsOpen] = useState(false)
   const [login, setLogin] = useState<LoginState | null>(null)
   const [readOnlyName] = useState(() => initialSystem?.name ?? 'Untitled palette')
   const [readOnlyConfig] = useState(() => normalizePaletteConfig(initialSystem?.config) ?? createDefaultConfig())
@@ -105,6 +114,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const savedNameRef = useRef(name)
   const pendingHandledRef = useRef(false)
   const saveTaskRef = useRef<Promise<DesignSystem | null> | null>(null)
+  const importFileRef = useRef<HTMLInputElement>(null)
 
   const palette = useMemo(
     () => generatePalette(config, 0, previewMode === 'dark' ? 'dark' : 'light'),
@@ -132,6 +142,26 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const requireAuth = useCallback((action: PendingBuilderAction, message: string) => {
     setLogin({ action, message })
   }, [])
+
+  const importPaletteFile = async (file: File) => {
+    const state = usePaletteStore.getState()
+    if (file.size > 1_000_000) {
+      state.setErrorMessage('Palette JSON files must be smaller than 1 MB.')
+      return
+    }
+    try {
+      const config = parseImportedPaletteConfig(await file.text())
+      usePaletteStore.getState().commitConfig(config)
+    } catch (error) {
+      usePaletteStore.getState().setErrorMessage(
+        error instanceof Error ? error.message : 'Could not import this palette file.',
+      )
+    }
+  }
+
+  const closeStarter = useCallback(() => setStarterOpen(false), [])
+  const closeAiPrompt = useCallback(() => setAiPromptOpen(false), [])
+  const closeReview = useCallback(() => setReviewOpen(false), [])
 
   const saveCurrent = useCallback((): Promise<DesignSystem | null> => {
     if (saveTaskRef.current) return saveTaskRef.current
@@ -216,12 +246,24 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
     setShareOpen(true)
   }, [requireAuth, saveCurrent, status])
 
+  const openReview = useCallback(async () => {
+    const system = await saveCurrent()
+    if (system) setReviewOpen(true)
+  }, [saveCurrent])
+
   const openExport = useCallback(
     (format: ExportFormat = 'css') => {
+      if (status !== 'authed') {
+        requireAuth(
+          { kind: 'export', format },
+          'Sign in to export this palette as code or files.',
+        )
+        return
+      }
       setExportFormat(format)
       setExportOpen(true)
     },
-    [],
+    [requireAuth, status],
   )
 
   useEffect(() => {
@@ -305,6 +347,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       onSelect={selectColor}
       onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
       onRegenerate={() => usePaletteStore.getState().regenerate()}
+      showMcpConnect={!readOnly}
     />
   )
 
@@ -355,6 +398,37 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
               </div>
               {!readOnly && (
                 <>
+                  <button type="button" onClick={() => setStarterOpen(true)} className={SUBTLE_BUTTON_CLASS}>
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    Start from…
+                  </button>
+                  <button type="button" onClick={() => setAiPromptOpen(true)} className={SUBTLE_BUTTON_CLASS}>
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    Copy AI prompt
+                  </button>
+                  <button type="button" onClick={() => void openReview()} className={SUBTLE_BUTTON_CLASS}>
+                    Versions & review
+                  </button>
+                  <input
+                    ref={importFileRef}
+                    type="file"
+                    accept=".json,application/json"
+                    className="sr-only"
+                    aria-label="Choose a Designers Room palette or Figma interchange JSON file"
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0]
+                      event.currentTarget.value = ''
+                      if (file) void importPaletteFile(file)
+                    }}
+                  />
+                  <button type="button" onClick={() => importFileRef.current?.click()} title="Import a Designers Room config or its Figma interchange JSON" className={SUBTLE_BUTTON_CLASS}>
+                    <Upload className="size-3.5" aria-hidden="true" />
+                    Import palette JSON
+                  </button>
+                  <button type="button" onClick={() => setIntegrationsOpen(true)} className={SUBTLE_BUTTON_CLASS}>
+                    <Cable className="size-3.5" aria-hidden="true" />
+                    Integrations
+                  </button>
                   {config.engineVersion !== 2 && (
                     <button
                       type="button"
@@ -428,6 +502,21 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
 
       {!readOnly && (
         <>
+          <AIPromptModal open={aiPromptOpen} config={config} mode={previewMode} onClose={closeAiPrompt} />
+          <ReviewModal
+            open={reviewOpen}
+            systemId={systemId}
+            canManage={!readOnly}
+            canComment={status === 'authed'}
+            onEnsureSaved={saveCurrent}
+            onClose={closeReview}
+          />
+          <PaletteStarter
+            open={starterOpen}
+            currentConfig={config}
+            onApply={(nextConfig) => usePaletteStore.getState().commitConfig(nextConfig)}
+            onClose={closeStarter}
+          />
           <div className="relative z-40">
             <SharePopover
               open={shareOpen}
@@ -460,6 +549,15 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
         onConfirm={() => {
           usePaletteStore.getState().upgradeToV2()
           setUpgradeOpen(false)
+        }}
+      />
+
+      <IntegrationsModal
+        open={integrationsOpen}
+        onClose={() => setIntegrationsOpen(false)}
+        onOpenFigmaExport={() => {
+          setIntegrationsOpen(false)
+          void openExport('figma')
         }}
       />
 

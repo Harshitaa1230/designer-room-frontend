@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
-import { startGoogleLogin } from '@/lib/api'
+import { startFigmaLogin, startGoogleLogin } from '@/lib/api'
 import { rememberAuthRedirect, safeAuthRedirect } from '@/lib/authRedirect'
 import { useAuthStore } from '@/store/auth'
 import { FullScreenLoader, Spinner } from '@/components/LoadingState'
@@ -27,10 +27,20 @@ const GoogleIcon = () => (
   </svg>
 )
 
+const FigmaIcon = () => (
+  <svg width="12" height="16" viewBox="0 0 38 57" aria-hidden="true">
+    <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
+    <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
+    <path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" />
+    <path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" />
+    <path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" />
+  </svg>
+)
+
 const ERROR_COPY: Record<string, string> = {
   'session-expired': 'Your session expired. Sign in again to continue.',
   'oauth-cancelled': 'Sign-in was cancelled. You can try again whenever you’re ready.',
-  'oauth-failed': 'Google sign-in could not be completed. Please try again.',
+  'oauth-failed': 'Sign-in could not be completed. Please try again.',
 }
 
 function AuthCard({ children }: { children: ReactNode }) {
@@ -48,9 +58,16 @@ function AuthCard({ children }: { children: ReactNode }) {
 export function LoginPage() {
   const status = useAuthStore((s) => s.status)
   const [searchParams] = useSearchParams()
-  const [redirecting, setRedirecting] = useState(false)
+  const [redirecting, setRedirecting] = useState<'google' | 'figma' | null>(null)
   const error = searchParams.get('error')
   const redirect = safeAuthRedirect(searchParams.get('redirect'))
+
+  const begin = (provider: 'google' | 'figma') => {
+    rememberAuthRedirect(redirect)
+    setRedirecting(provider)
+    if (provider === 'google') startGoogleLogin()
+    else startFigmaLogin()
+  }
 
   if (status === 'authed') return <Navigate to={redirect} replace />
   if (status === 'restoring') return <FullScreenLoader label="Checking your session…" />
@@ -71,8 +88,7 @@ export function LoginPage() {
           <img src={logo} alt="" aria-hidden="true" className="mb-5 h-12 w-auto light:invert" />
           <h1 className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">Sign in</h1>
           <p className="mt-2 max-w-[34ch] text-sm text-[var(--text-body)]">
-            One account, the whole room. Authentication is handled entirely by Google — we never
-            see your password.
+            One account, the whole room. Sign in with Google or Figma — we never see your password.
           </p>
         </div>
 
@@ -85,28 +101,45 @@ export function LoginPage() {
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            rememberAuthRedirect(redirect)
-            setRedirecting(true)
-            startGoogleLogin()
-          }}
-          disabled={redirecting}
-          className="btn-3d inline-flex w-full items-center justify-center gap-3 px-6 py-3.5 text-sm disabled:cursor-wait disabled:opacity-70"
-        >
-          {redirecting ? (
-            <>
-              <Spinner />
-              Redirecting to Google…
-            </>
-          ) : (
-            <>
-              <GoogleIcon />
-              Continue with Google
-            </>
-          )}
-        </button>
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => begin('google')}
+            disabled={redirecting !== null}
+            className="btn-3d inline-flex w-full items-center justify-center gap-3 px-6 py-3.5 text-sm disabled:cursor-wait disabled:opacity-70"
+          >
+            {redirecting === 'google' ? (
+              <>
+                <Spinner />
+                Redirecting to Google…
+              </>
+            ) : (
+              <>
+                <GoogleIcon />
+                Continue with Google
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => begin('figma')}
+            disabled={redirecting !== null}
+            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-6 py-3.5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-wait disabled:opacity-70"
+          >
+            {redirecting === 'figma' ? (
+              <>
+                <Spinner />
+                Redirecting to Figma…
+              </>
+            ) : (
+              <>
+                <FigmaIcon />
+                Continue with Figma
+              </>
+            )}
+          </button>
+        </div>
 
         <p className="mt-6 text-center text-[11px] leading-relaxed text-[var(--text-muted)]">
           New here? Signing in creates your account automatically.
