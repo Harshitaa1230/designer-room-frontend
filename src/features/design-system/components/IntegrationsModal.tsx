@@ -1,11 +1,13 @@
 import { X } from 'lucide-react'
 import { McpConnectPanel } from '@/features/design-system/components/McpConnectPanel'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
+import type { DesignSystem } from '@/features/design-system/api/designSystems'
 
 interface IntegrationsModalProps {
   open: boolean
   onClose: () => void
   onOpenFigmaExport: () => void
+  handoff: { ensureSaved: () => Promise<DesignSystem | null> }
 }
 
 export function IntegrationsModal(props: IntegrationsModalProps) {
@@ -14,7 +16,7 @@ export function IntegrationsModal(props: IntegrationsModalProps) {
   return <IntegrationsModalContent key={props.open ? 'open' : 'closed'} {...props} />
 }
 
-function IntegrationsModalContent({ open, onClose, onOpenFigmaExport }: IntegrationsModalProps) {
+function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }: IntegrationsModalProps) {
   if (!open) return null
 
   return (
@@ -85,7 +87,7 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport }: Integrat
             </button>
           </section>
 
-          <McpConnectPanel />
+          <McpConnectPanel handoff={handoff} />
         </div>
 
         <footer className="flex justify-end border-t border-[var(--border-card)] px-5 py-4">

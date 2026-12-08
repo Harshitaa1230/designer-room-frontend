@@ -1,6 +1,6 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Copy, KeyRound, LogIn, Trash2 } from 'lucide-react'
+import { Check, Code2, Copy, KeyRound, LogIn, Paintbrush2, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import {
@@ -9,6 +9,12 @@ import {
   useMcpTokens,
 } from '@/features/design-system/state/useMcpTokens'
 import type { McpScope } from '@/features/design-system/api/mcp'
+import type { DesignSystem } from '@/features/design-system/api/designSystems'
+import { buildDesignHandoff, buildDeveloperHandoff } from '@/features/design-system/utils/mcpHandoff'
+
+interface McpHandoffContext {
+  ensureSaved: () => Promise<DesignSystem | null>
+}
 
 interface McpConnectPanelProps {
   className?: string
@@ -16,6 +22,7 @@ interface McpConnectPanelProps {
   showHeading?: boolean
   labelledBy?: string
   title?: string
+  handoff?: McpHandoffContext
 }
 
 const LIFETIMES = [30, 90, 365]
@@ -26,6 +33,7 @@ export function McpConnectPanel({
   showHeading = true,
   labelledBy,
   title = 'MCP for IDEs and agents',
+  handoff,
 }: McpConnectPanelProps) {
   const autoHeadingId = useId()
   const headingId = labelledBy ?? autoHeadingId
@@ -56,6 +64,22 @@ export function McpConnectPanel({
     remote,
     stdio,
   } = useMcpTokens()
+  const [handoffBusy, setHandoffBusy] = useState<'developer' | 'design' | null>(null)
+
+  const copyHandoff = async (kind: 'developer' | 'design') => {
+    if (!handoff || authStatus !== 'authed' || handoffBusy) return
+    setHandoffBusy(kind)
+    try {
+      const palette = await handoff.ensureSaved()
+      if (!palette) return
+      const prompt = kind === 'developer'
+        ? buildDeveloperHandoff(endpoint, palette)
+        : buildDesignHandoff(endpoint, palette)
+      await copy(`handoff-${kind}`, prompt)
+    } finally {
+      setHandoffBusy(null)
+    }
+  }
 
   return (
     <section
@@ -101,6 +125,55 @@ export function McpConnectPanel({
         here and approve the requested palette permissions. Personal access tokens remain available
         below for clients that do not support OAuth.
       </p>
+
+      {handoff ? (
+        <div className="mcp-panel__card">
+          <h4 className="mcp-panel__config-title">One-click palette handoff</h4>
+          <p className="mcp-panel__hint">
+            Copies the MCP URL and a tailored prompt for this saved palette. Developer handoff
+            also needs the AI agent to have access to the project workspace.
+          </p>
+          <div className="mcp-panel__handoffs">
+            <button
+              type="button"
+              onClick={() => void copyHandoff('developer')}
+              disabled={authStatus !== 'authed' || handoffBusy !== null}
+              className="mcp-panel__handoff-button"
+            >
+              {copiedKey === 'handoff-developer' ? (
+                <Check className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Code2 className="size-3.5" aria-hidden="true" />
+              )}
+              {handoffBusy === 'developer'
+                ? 'Preparing…'
+                : copiedKey === 'handoff-developer'
+                  ? 'Developer handoff copied'
+                  : 'Developer handoff'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void copyHandoff('design')}
+              disabled={authStatus !== 'authed' || handoffBusy !== null}
+              className="mcp-panel__handoff-button"
+            >
+              {copiedKey === 'handoff-design' ? (
+                <Check className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Paintbrush2 className="size-3.5" aria-hidden="true" />
+              )}
+              {handoffBusy === 'design'
+                ? 'Preparing…'
+                : copiedKey === 'handoff-design'
+                  ? 'Design handoff copied'
+                  : 'Design handoff'}
+            </button>
+          </div>
+          {authStatus !== 'authed' ? (
+            <p className="mcp-panel__hint">Sign in to save this palette and create a handoff.</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {authStatus === 'restoring' ? (
         <p className="mcp-panel__hint">Checking your session…</p>

@@ -555,6 +555,11 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       <IntegrationsModal
         open={integrationsOpen}
         onClose={() => setIntegrationsOpen(false)}
+        handoff={{
+          ensureSaved: readOnly
+            ? async () => initialSystem
+            : saveCurrent,
+        }}
         onOpenFigmaExport={() => {
           setIntegrationsOpen(false)
           void openExport('figma')
