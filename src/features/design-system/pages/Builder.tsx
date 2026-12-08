@@ -348,6 +348,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
       onRegenerate={() => usePaletteStore.getState().regenerate()}
       showMcpConnect={!readOnly}
+      handoff={{ ensureSaved: saveCurrent }}
     />
   )
 
