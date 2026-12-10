@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Copy, RefreshCw } from 'lucide-react'
+import { Check, ChevronDown, Copy } from 'lucide-react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
   contrastCheck,
-  isRoleLocked,
   normalizeColor,
   suggestFix,
   type ColorRole,
@@ -13,7 +12,6 @@ import {
   type GeneratedPalette,
   type HarmonyMode,
   type PaletteConfig,
-  type TrackRole,
 } from '@dr/color-engine'
 import { ColorPicker } from '@/features/design-system/components/ColorPicker'
 import { McpConnectPanel } from '@/features/design-system/components/McpConnectPanel'
@@ -34,8 +32,6 @@ interface LeftPanelProps {
   onRoleColorChange: (role: ColorRole, color: string) => void
   onOverrideChange: (key: string, color: string) => void
   onSelect: (selection: ColorSelection) => void
-  onToggleLock: (role: ColorRole | TrackRole) => void
-  onRegenerate?: () => void
   showMcpConnect?: boolean
   handoff?: { ensureSaved: () => Promise<DesignSystem | null> }
 }
@@ -79,8 +75,6 @@ export function LeftPanel({
   onRoleColorChange,
   onOverrideChange,
   onSelect,
-  onToggleLock,
-  onRegenerate,
   showMcpConnect = false,
   handoff,
 }: LeftPanelProps) {
@@ -92,6 +86,8 @@ export function LeftPanel({
   const [harmonyOpen, setHarmonyOpen] = useState(false)
   const [harmonyActiveIndex, setHarmonyActiveIndex] = useState(0)
   const [harmonyPosition, setHarmonyPosition] = useState<{ top: number; left: number; width: number } | null>(null)
+  const [mcpOpen, setMcpOpen] = useState(true)
+  const mcpPanelId = useId()
   const harmonyControlRef = useRef<HTMLDivElement>(null)
   const harmonyTriggerRef = useRef<HTMLButtonElement>(null)
   const harmonyMenuRef = useRef<HTMLDivElement>(null)
@@ -143,10 +139,6 @@ export function LeftPanel({
       resizeObserver?.disconnect()
     }
   }, [harmonyOpen])
-
-  useEffect(() => {
-    if (harmonyOpen) setHarmonyActiveIndex(activeHarmonyIndex)
-  }, [activeHarmonyIndex, harmonyOpen])
 
   const chooseHarmony = (index: number) => {
     const option = HARMONY_OPTIONS[index]
@@ -233,9 +225,6 @@ export function LeftPanel({
       ? palette[selected.role as (typeof SCALE_ROLES)[number]][selected.shade]
       : manualColorFor(selected.role as ColorRole)
   const selectedKey = `${selected.role}.${selected.shade ?? 'base'}`
-  const selectedTrack: TrackRole = selected.role.startsWith('semantic.') ? 'semantic' : selected.role as TrackRole
-  const selectedTrackLabel = titleCase(selectedTrack)
-  const selectedTrackLocked = isRoleLocked(config, selectedTrack)
   const displayedHex = hexDraft?.source === selectedKey ? hexDraft.value : selectedColor
   const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
 
@@ -304,7 +293,7 @@ export function LeftPanel({
                     aria-invalid={hexInvalid}
                     spellCheck={false}
                     className="design-hex-field__input design-mono"
-                    placeholder="#FF6A00"
+                    placeholder="var(--brand-primary)"
                   />
                   <button
                     type="button"
@@ -390,28 +379,7 @@ export function LeftPanel({
             </div>
           </section>
 
-          <MiniTimeline
-            palette={palette}
-            selected={selected}
-            onSelect={onSelect}
-            actions={!readOnly && onRegenerate ? (
-              <div className="design-mini-timeline__actions">
-                <span className="design-mini-timeline__active-track">{selectedTrackLabel} track</span>
-                <button
-                  type="button"
-                  onClick={() => onToggleLock(selectedTrack)}
-                  aria-pressed={selectedTrackLocked}
-                  className="design-mini-timeline__action"
-                >
-                  {selectedTrackLocked ? 'Unlock' : 'Lock'} {selectedTrackLabel}
-                </button>
-                <button type="button" onClick={onRegenerate} className="design-mini-timeline__action">
-                  <RefreshCw className="size-3" aria-hidden="true" />
-                  Regenerate unlocked
-                </button>
-              </div>
-            ) : undefined}
-          />
+          <MiniTimeline palette={palette} selected={selected} onSelect={onSelect} />
         </>}
       </div>
       <div id="manual-panel" role="tabpanel" aria-labelledby="manual-tab" tabIndex={0} hidden={activeTab !== 'manual'} className="design-controls__panel">
@@ -469,12 +437,34 @@ export function LeftPanel({
       </div>
 
       {showMcpConnect && (
-        <section className="design-section design-mcp-section" aria-labelledby="mcp-connect-heading">
-          <div className="design-section__header">
-            <h2 id="mcp-connect-heading">Connect MCP</h2>
+        <section
+          className={`design-section design-mcp-section ${mcpOpen ? '' : 'is-collapsed'}`}
+          aria-labelledby="mcp-connect-heading"
+        >
+          <div className="design-section__header design-section__header--disclosure">
+            <h2 id="mcp-connect-heading" className="design-section__heading">
+              <button
+                type="button"
+                onClick={() => setMcpOpen((current) => !current)}
+                aria-expanded={mcpOpen}
+                aria-controls={mcpPanelId}
+                title={mcpOpen ? 'Collapse MCP' : 'Expand MCP'}
+                className="design-section__toggle"
+              >
+                <ChevronDown
+                  className={`design-section__toggle-icon ${mcpOpen ? 'is-open' : ''}`}
+                  aria-hidden="true"
+                />
+                Connect MCP
+              </button>
+            </h2>
             <span className="design-section__meta">AI</span>
           </div>
-          <McpConnectPanel compact showHeading={false} handoff={handoff} />
+          {mcpOpen && (
+            <div id={mcpPanelId}>
+              <McpConnectPanel compact showHeading={false} handoff={handoff} />
+            </div>
+          )}
         </section>
       )}
     </div>

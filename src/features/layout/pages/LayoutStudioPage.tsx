@@ -13,7 +13,7 @@ const tabs: Array<{ id: StudioTab; label: string }> = [
   { id: 'spacing', label: 'Spacing' }, { id: 'grid', label: 'Grid' }, { id: 'flex', label: 'Flex' },
   { id: 'breakpoints', label: 'Breakpoints' }, { id: 'box', label: 'Box model' }, { id: 'export', label: 'Export' },
 ]
-const panel = 'rounded-2xl border border-white/10 bg-[#101010]'
+const panel = 'rounded-2xl border border-white/10 bg-[var(--neutral-deep-black)]'
 const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-white/30'
 const viewportWidths = [360, 768, 1024, 1440]
 
@@ -62,7 +62,7 @@ export function LayoutStudioPage({ embedded = false }: { embedded?: boolean }) {
   }))
 
   return (
-    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[#080808] px-4 pb-8 text-white sm:px-6 lg:px-8`}>
+    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[var(--neutral-background)] px-4 pb-8 text-white sm:px-6 lg:px-8`}>
       <header className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 border-b border-white/8 py-4">
         <div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-white text-black"><LayoutGrid className="size-4" /></span><div><div className="text-[10px] uppercase tracking-[0.18em] text-white/35">Craftroom / Studio</div><h1 className="mt-0.5 text-lg font-semibold">Layout Studio</h1></div></div>
         <div className="flex items-center gap-2"><button type="button" aria-label="Undo" onClick={undo} className="rounded-lg border border-white/10 p-2 text-white/65 hover:bg-white/8"><Undo2 className="size-4" /></button><button type="button" aria-label="Redo" onClick={redo} className="rounded-lg border border-white/10 p-2 text-white/65 hover:bg-white/8"><Redo2 className="size-4" /></button><button type="button" onClick={() => useLayoutStore.getState().reset()} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/60 hover:bg-white/8">Reset</button></div>
@@ -102,7 +102,7 @@ export function LayoutStudioPage({ embedded = false }: { embedded?: boolean }) {
           </section>
 
           <aside className="space-y-4">
-            <section className={`${panel} p-4`}><div className="flex items-center gap-2"><Grid2X2 className="size-4 text-white/50" /><h2 className="text-sm font-medium">Responsive canvas</h2></div><p className="mt-1 text-xs text-white/40">{viewport}px wide · {bp ? `${bp.name} breakpoint active` : 'base breakpoint active'}</p><div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#171717]" style={{ maxWidth: `${Math.min(viewport, 480)}px` }}><div className="flex h-6 items-center gap-1 border-b border-white/8 px-2"><i className="size-1.5 rounded-full bg-white/20"/><i className="size-1.5 rounded-full bg-white/20"/><i className="size-1.5 rounded-full bg-white/20"/><span className="ml-auto text-[8px] text-white/25">{viewport}px</span></div><div className="space-y-2 p-3"><div className="h-9 rounded-md bg-white/10"/><div className="grid grid-cols-2 gap-2"><div className="h-20 rounded-md bg-indigo-300/20"/><div className="h-20 rounded-md bg-white/[0.07]"/></div><div className="h-12 rounded-md bg-white/[0.06]"/></div></div></section>
+            <section className={`${panel} p-4`}><div className="flex items-center gap-2"><Grid2X2 className="size-4 text-white/50" /><h2 className="text-sm font-medium">Responsive canvas</h2></div><p className="mt-1 text-xs text-white/40">{viewport}px wide · {bp ? `${bp.name} breakpoint active` : 'base breakpoint active'}</p><div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[var(--neutral-black)]" style={{ maxWidth: `${Math.min(viewport, 480)}px` }}><div className="flex h-6 items-center gap-1 border-b border-white/8 px-2"><i className="size-1.5 rounded-full bg-white/20"/><i className="size-1.5 rounded-full bg-white/20"/><i className="size-1.5 rounded-full bg-white/20"/><span className="ml-auto text-[8px] text-white/25">{viewport}px</span></div><div className="space-y-2 p-3"><div className="h-9 rounded-md bg-white/10"/><div className="grid grid-cols-2 gap-2"><div className="h-20 rounded-md bg-indigo-300/20"/><div className="h-20 rounded-md bg-white/[0.07]"/></div><div className="h-12 rounded-md bg-white/[0.06]"/></div></div></section>
             <section className={`${panel} p-4`}><h2 className="text-sm font-medium">System summary</h2><dl className="mt-3 space-y-2 text-xs"><div className="flex justify-between text-white/45"><dt>Spacing tokens</dt><dd className="text-white/75">{spacing.length}</dd></div><div className="flex justify-between text-white/45"><dt>Breakpoints</dt><dd className="text-white/75">{config.breakpoints.length}</dd></div><div className="flex justify-between text-white/45"><dt>Grid columns</dt><dd className="text-white/75">{config.grid.columns.lg}</dd></div><div className="flex justify-between text-white/45"><dt>Containers</dt><dd className="text-white/75">{config.containers.length}</dd></div></dl></section>
           </aside>
         </div>

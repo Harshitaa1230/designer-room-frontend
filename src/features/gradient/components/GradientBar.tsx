@@ -63,7 +63,7 @@ export function GradientBar({ gradient }: { gradient: Gradient }) {
         role="group"
         aria-label="Gradient stops. Click the bar to add a stop. Use arrow keys to move a selected stop."
         onClick={(event) => addStop(positionAt(event.clientX))}
-        className="relative my-8 h-12 cursor-crosshair rounded-xl border border-white/10 bg-[#0b0b0b] shadow-inner sm:h-14"
+        className="relative my-8 h-12 cursor-crosshair rounded-xl border border-white/10 bg-[var(--neutral-deep-black)] shadow-inner sm:h-14"
       >
         <style>{`.gradient-stop-track { ${toCSS(gradient)} }`}</style>
         <div
@@ -94,7 +94,7 @@ export function GradientBar({ gradient }: { gradient: Gradient }) {
           />
         ))}
       </div>
-      <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+      <div className="flex items-center justify-between text-[11px] text-[var(--body-tertiary)]">
         <span>{gradient.stops.length} stops</span>
         <span>Click to add · drag outside to delete · arrow keys to nudge</span>
       </div>

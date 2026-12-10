@@ -180,10 +180,10 @@ export function PublicView() {
 
   if (query.isError || !query.data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-[var(--text-primary)]">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-[var(--heading-primary)]">
         <Seo title="Palette not found · Designers Room" noindex />
         <h1 className="text-3xl font-semibold">Palette not found</h1>
-        <p className="text-sm text-[var(--text-body)]">
+        <p className="text-sm text-[var(--body-primary)]">
           {designSystemError(query.error, 'This palette is unavailable or no longer shared.')}
         </p>
         <Link to="/" className="btn-3d px-5 py-2.5 text-sm">Back home</Link>
@@ -200,16 +200,16 @@ export function PublicView() {
       <Builder key={slug} readOnly initialSystem={query.data} onFork={handleFork} />
 
       <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/95 px-2 py-1.5 text-sm shadow-2xl backdrop-blur">
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--neutral-border)] bg-[var(--neutral-white)]/95 px-2 py-1.5 text-sm shadow-2xl backdrop-blur">
           <span
-            className="inline-flex items-center gap-1.5 px-2 text-xs text-[var(--text-muted)]"
+            className="inline-flex items-center gap-1.5 px-2 text-xs text-[var(--body-tertiary)]"
             title={`${viewCount.toLocaleString()} views`}
           >
             <Eye className="size-4" aria-hidden="true" />
             {formatCount(viewCount)}
           </span>
 
-          <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+          <span className="h-4 w-px bg-[var(--divider)]" aria-hidden="true" />
 
           <button
             type="button"
@@ -217,7 +217,7 @@ export function PublicView() {
             disabled={isOwner || engagementBusy !== null}
             aria-pressed={engagement?.liked ?? false}
             title={isOwner ? 'You cannot like your own palette' : 'Like this palette'}
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--heading-primary)] transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Heart
               className={`size-4 ${engagement?.liked ? 'fill-current text-rose-500' : ''}`}
@@ -233,7 +233,7 @@ export function PublicView() {
               disabled={engagementBusy !== null}
               aria-pressed={engagement?.following ?? false}
               title={`Follow ${author.name}`}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--heading-primary)] transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-wait disabled:opacity-60"
             >
               {engagement?.following ? (
                 <UserCheck className="size-4 text-emerald-500" aria-hidden="true" />
@@ -242,7 +242,7 @@ export function PublicView() {
               )}
               {engagement?.following ? 'Following' : 'Follow'}
               {followerCount !== undefined && (
-                <span className="text-[var(--text-muted)]">· {formatCount(followerCount)}</span>
+                <span className="text-[var(--body-tertiary)]">· {formatCount(followerCount)}</span>
               )}
             </button>
           )}
@@ -250,7 +250,7 @@ export function PublicView() {
           <button
             type="button"
             onClick={() => status === 'authed' ? setReviewOpen(true) : requireLogin('review')}
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--heading-primary)] transition-colors hover:bg-[var(--bg-hover)]"
             aria-label={status === 'authed' ? 'Open palette versions and review notes' : 'Sign in to review this palette'}
           >
             <MessageSquare className="size-4" aria-hidden="true" />
@@ -258,7 +258,7 @@ export function PublicView() {
           </button>
 
           {!author?.id && (
-            <span className="inline-flex items-center gap-1.5 px-2 text-xs font-medium text-[var(--text-primary)]">
+            <span className="inline-flex items-center gap-1.5 px-2 text-xs font-medium text-[var(--heading-primary)]">
               <GitFork className="size-4" aria-hidden="true" />
               Fork
             </span>
@@ -267,7 +267,7 @@ export function PublicView() {
       </div>
 
       {(forkError || engagementError) && (
-        <div role="alert" className="fixed right-4 bottom-20 z-50 rounded-xl border border-[var(--border-accent)] bg-[var(--bg-card)] px-4 py-3 text-sm text-[var(--accent-text)] shadow-2xl">
+        <div role="alert" className="fixed right-4 bottom-20 z-50 rounded-xl border border-[var(--border-accent)] bg-[var(--neutral-white)] px-4 py-3 text-sm text-[var(--interactive-link)] shadow-2xl">
           {forkError ?? engagementError}
         </div>
       )}

@@ -2,9 +2,9 @@
 <path d="M9.35296 3.59716L14.3892 8.63336L9.35296 13.6696M14.3892 8.63336H2.87785" stroke="url(#paint0_linear_3702_1624)" stroke-width="1.43891" stroke-linecap="round" stroke-linejoin="round"/>
 <defs>
 <linearGradient id="paint0_linear_3702_1624" x1="8.6335" y1="3.59716" x2="8.6335" y2="13.6696" gradientUnits="userSpaceOnUse">
-<stop stop-color="#080808"/>
-<stop offset="0.5" stop-color="#0E0D0C"/>
-<stop offset="1" stop-color="#151311"/>
+<stop stop-color="#1C1915"/>
+<stop offset="0.5" stop-color="#28231E"/>
+<stop offset="1" stop-color="#39332C"/>
 </linearGradient>
 </defs>
 </svg>

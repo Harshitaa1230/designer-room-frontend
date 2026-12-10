@@ -19,7 +19,7 @@ const FORMATS: { value: ColorFormat; label: string }[] = [
   { value: 'hsl', label: 'HSL' },
   { value: 'oklch', label: 'OKLCH' },
 ]
-const FALLBACK_COLOR = '#000000'
+const FALLBACK_COLOR = '#28231E'
 const POPUP_WIDTH = 286
 const POPUP_HEIGHT = 390
 

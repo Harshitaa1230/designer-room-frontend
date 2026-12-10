@@ -151,7 +151,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                       <span className="design-preview-swatch__label">{group.label}</span>
                       <div className="design-preview-swatch__semantic">
                         {group.swatches.map((swatch) => {
-                          const swatchText = readableTextColor(swatch.value, '#ffffff', '#000000')
+                          const swatchText = readableTextColor(swatch.value, '#FFFFFF', '#28231E')
                           const copied = copiedId === swatch.id
 
                           return (
@@ -203,7 +203,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                     className={`design-preview-swatch ${isActive ? 'is-active' : ''} ${bumpedId === group.id ? 'is-bumped' : ''}`}
                     style={{
                       backgroundColor: current.value,
-                      color: readableTextColor(current.value, '#ffffff', '#000000'),
+                      color: readableTextColor(current.value, '#FFFFFF', '#28231E'),
                       zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1,
                     }}
                     aria-label={`${group.label}: ${valueLabel}`}

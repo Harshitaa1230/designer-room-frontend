@@ -63,15 +63,15 @@ interface StatCardProps {
 
 function StatCard({ label, value, detail, icon: Icon }: StatCardProps) {
   return (
-    <div className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
-      <div className="flex items-center gap-2 text-[var(--text-muted)]">
+    <div className="rounded-[18px] border border-[var(--divider)] bg-[var(--neutral-white)] p-4">
+      <div className="flex items-center gap-2 text-[var(--body-tertiary)]">
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         <span className="text-xs font-medium tracking-wide uppercase">{label}</span>
       </div>
-      <p className="mt-3 text-3xl leading-none font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+      <p className="mt-3 text-3xl leading-none font-semibold tracking-[-0.03em] text-[var(--heading-primary)]">
         {value === undefined ? '—' : formatCount(value)}
       </p>
-      <p className="mt-2 text-xs text-[var(--text-muted)]">{detail}</p>
+      <p className="mt-2 text-xs text-[var(--body-tertiary)]">{detail}</p>
     </div>
   )
 }
@@ -135,16 +135,16 @@ function StatsOverview({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="dashboard-stats-heading"
-          className="text-sm font-medium tracking-wide text-[var(--text-primary)] uppercase"
+          className="text-sm font-medium tracking-wide text-[var(--heading-primary)] uppercase"
         >
           Your community
         </h2>
-        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-3 text-xs text-[var(--body-tertiary)]">
           {isError ? (
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] underline underline-offset-2"
+              className="inline-flex items-center gap-1.5 font-medium text-[var(--heading-primary)] underline underline-offset-2"
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
               Retry stats
@@ -152,7 +152,7 @@ function StatsOverview({
           ) : (
             <span className="inline-flex items-center gap-1.5" aria-live="polite">
               <span
-                className={`size-1.5 rounded-full ${isFetching ? 'animate-pulse bg-[var(--accent-text)]' : 'bg-emerald-500'}`}
+                className={`size-1.5 rounded-full ${isFetching ? 'animate-pulse bg-[var(--interactive-link)]' : 'bg-emerald-500'}`}
                 aria-hidden="true"
               />
               {isFetching ? 'Refreshing…' : 'Live · updates every 15s'}
@@ -168,14 +168,14 @@ function StatsOverview({
       </div>
 
       {totals && (
-        <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+        <p className="mt-3 text-xs leading-relaxed text-[var(--body-tertiary)]">
           The community has{' '}
-          <span className="font-medium text-[var(--text-body)]">
+          <span className="font-medium text-[var(--body-primary)]">
             {formatCount(totals.communityDesigns)} public{' '}
             {totals.communityDesigns === 1 ? 'palette' : 'palettes'}
           </span>{' '}
           from{' '}
-          <span className="font-medium text-[var(--text-body)]">
+          <span className="font-medium text-[var(--body-primary)]">
             {formatCount(totals.communityDesigners)}{' '}
             {totals.communityDesigners === 1 ? 'designer' : 'designers'}
           </span>
@@ -204,34 +204,34 @@ function ActivityFeed({ stats }: { stats: DashboardStats | undefined }) {
   return (
     <section
       aria-labelledby="dashboard-activity-heading"
-      className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
+      className="rounded-[18px] border border-[var(--divider)] bg-[var(--neutral-white)] p-5"
     >
       <div className="flex items-center gap-2">
-        <Activity className="size-4 text-[var(--text-muted)]" aria-hidden="true" />
-        <h2 id="dashboard-activity-heading" className="text-sm font-medium text-[var(--text-primary)]">
+        <Activity className="size-4 text-[var(--body-tertiary)]" aria-hidden="true" />
+        <h2 id="dashboard-activity-heading" className="text-sm font-medium text-[var(--heading-primary)]">
           Recent activity
         </h2>
       </div>
 
       {activity.length === 0 ? (
-        <p className="mt-4 text-sm leading-relaxed text-[var(--text-body)]">
+        <p className="mt-4 text-sm leading-relaxed text-[var(--body-primary)]">
           {stats
             ? 'No community activity yet. Share a public palette to start collecting likes, followers, and remixes.'
             : 'Loading activity…'}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
+        <ul className="mt-3 divide-y divide-[var(--divider)]">
           {activity.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--text-body)]">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--body-primary)]">
                   <Icon type={item.type} />
                 </span>
-                <p className="truncate text-sm text-[var(--text-primary)]">
+                <p className="truncate text-sm text-[var(--heading-primary)]">
                   {label(item.type, item.actorName, item.designName)}
                 </p>
               </div>
-              <span className="shrink-0 text-xs text-[var(--text-muted)]">{timeAgo(item.createdAt)}</span>
+              <span className="shrink-0 text-xs text-[var(--body-tertiary)]">{timeAgo(item.createdAt)}</span>
             </li>
           ))}
         </ul>
@@ -303,10 +303,10 @@ export function DesignSystemsDashboard() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[32px] leading-tight font-medium tracking-[-0.03em] text-[var(--text-primary)] sm:text-[40px]">
+            <h1 className="text-[32px] leading-tight font-medium tracking-[-0.03em] text-[var(--heading-primary)] sm:text-[40px]">
               Welcome back{firstName ? `, ${firstName}` : ''}.
             </h1>
-            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-[var(--text-body)]">
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-[var(--body-primary)]">
               Your saved palettes, all in one place. Pick up where you left off or start something
               new.
             </p>
@@ -319,18 +319,18 @@ export function DesignSystemsDashboard() {
 
         {/* Personalized account strip: the signed-in identity plus session controls
             that used to live on the standalone dashboard. */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--divider)] bg-[var(--neutral-white)] px-5 py-4">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <p className="max-w-full truncate text-sm font-medium text-[var(--text-primary)]">
+            <p className="max-w-full truncate text-sm font-medium text-[var(--heading-primary)]">
               {email || 'Signed in'}
             </p>
             {isAdmin && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-accent)] bg-[var(--brand-primary-soft)] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--interactive-link)] uppercase">
                 <Shield className="h-3 w-3" aria-hidden="true" />
                 Admin
               </span>
             )}
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="text-xs text-[var(--body-tertiary)]">
               {paletteCount !== undefined
                 ? `${paletteCount} saved ${paletteCount === 1 ? 'palette' : 'palettes'}`
                 : null}
@@ -342,7 +342,7 @@ export function DesignSystemsDashboard() {
               type="button"
               onClick={() => void handleSignOut(false)}
               disabled={sessionBusy !== null}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--divider)] px-4 py-2 text-sm font-medium text-[var(--heading-primary)] transition-colors hover:border-[var(--neutral-border-strong)] hover:bg-[var(--bg-hover)] disabled:cursor-wait disabled:opacity-60"
             >
               {sessionBusy === 'single' ? (
                 <Spinner className="h-4 w-4" />
@@ -353,20 +353,20 @@ export function DesignSystemsDashboard() {
             </button>
 
             {confirmAll ? (
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-accent)] bg-[var(--accent-wash)] px-3 py-1.5">
-                <span className="text-xs text-[var(--accent-text)]">Sign out everywhere?</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-accent)] bg-[var(--brand-primary-wash)] px-3 py-1.5">
+                <span className="text-xs text-[var(--interactive-link)]">Sign out everywhere?</span>
                 <button
                   type="button"
                   onClick={() => void handleSignOut(true)}
                   disabled={sessionBusy !== null}
-                  className="text-xs font-semibold text-[var(--text-primary)] underline underline-offset-2 hover:text-[var(--accent-text)] disabled:opacity-60"
+                  className="text-xs font-semibold text-[var(--heading-primary)] underline underline-offset-2 hover:text-[var(--interactive-link)] disabled:opacity-60"
                 >
                   {sessionBusy === 'all' ? 'Signing out…' : 'Yes'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmAll(false)}
-                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  className="text-xs text-[var(--body-tertiary)] hover:text-[var(--heading-primary)]"
                 >
                   Cancel
                 </button>
@@ -376,7 +376,7 @@ export function DesignSystemsDashboard() {
                 type="button"
                 onClick={() => setConfirmAll(true)}
                 disabled={sessionBusy !== null}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--divider)] px-4 py-2 text-sm font-medium text-[var(--heading-primary)] transition-colors hover:border-[var(--neutral-border-strong)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
               >
                 <MonitorSmartphone className="h-4 w-4" aria-hidden="true" />
                 Sign out everywhere
@@ -386,7 +386,7 @@ export function DesignSystemsDashboard() {
         </div>
 
         {sessionError && (
-          <p role="alert" className="text-sm text-[var(--accent-text)]">
+          <p role="alert" className="text-sm text-[var(--interactive-link)]">
             {sessionError}
           </p>
         )}
@@ -401,19 +401,19 @@ export function DesignSystemsDashboard() {
         <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
           <section
             aria-labelledby="dashboard-top-heading"
-            className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
+            className="rounded-[18px] border border-[var(--divider)] bg-[var(--neutral-white)] p-5"
           >
-            <h2 id="dashboard-top-heading" className="text-sm font-medium text-[var(--text-primary)]">
+            <h2 id="dashboard-top-heading" className="text-sm font-medium text-[var(--heading-primary)]">
               Your top palettes
             </h2>
             {topDesigns.length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--text-body)]">
+              <p className="mt-4 text-sm text-[var(--body-primary)]">
                 {statsQuery.isPending
                   ? 'Loading your palettes…'
                   : 'Save a palette and share it publicly to see how it performs.'}
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
+              <ul className="mt-3 divide-y divide-[var(--divider)]">
                 {topDesigns.map((design) => {
                   const shared = design.visibility === 'PUBLIC' || design.visibility === 'UNLISTED'
                   return (
@@ -421,16 +421,16 @@ export function DesignSystemsDashboard() {
                       <div className="min-w-0">
                         <Link
                           to={shared ? `/s/${design.slug}` : `/craftroom?id=${design.id}`}
-                          className="flex items-center gap-1.5 truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-text)]"
+                          className="flex items-center gap-1.5 truncate text-sm font-medium text-[var(--heading-primary)] hover:text-[var(--interactive-link)]"
                         >
                           {design.name}
                           <ExternalLink className="size-3 shrink-0 opacity-60" aria-hidden="true" />
                         </Link>
-                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                        <p className="mt-0.5 text-xs text-[var(--body-tertiary)]">
                           {design.visibility.toLowerCase()} · updated {new Date(design.updatedAt).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3 text-xs text-[var(--text-muted)]">
+                      <div className="flex shrink-0 items-center gap-3 text-xs text-[var(--body-tertiary)]">
                         <span className="inline-flex items-center gap-1" title="Views">
                           <Eye className="size-3.5" aria-hidden="true" />
                           {formatCount(design.viewCount)}
@@ -455,24 +455,24 @@ export function DesignSystemsDashboard() {
         </div>
 
         {actionError && (
-          <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]">
+          <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--brand-primary-soft)] px-4 py-3 text-sm text-[var(--interactive-link)]">
             {actionError}
           </p>
         )}
 
         {query.isPending ? (
-          <div className="flex items-center gap-2 py-16 text-sm text-[var(--text-muted)]"><Spinner /> Loading your palettes…</div>
+          <div className="flex items-center gap-2 py-16 text-sm text-[var(--body-tertiary)]"><Spinner /> Loading your palettes…</div>
         ) : query.isError ? (
           <div className="space-y-3 py-10">
-            <p role="alert" className="text-sm text-[var(--accent-text)]">
+            <p role="alert" className="text-sm text-[var(--interactive-link)]">
               {designSystemError(query.error, 'Could not load your design systems.')}
             </p>
             <button type="button" onClick={() => void query.refetch()} className={SUBTLE_BUTTON_CLASS}>Try again</button>
           </div>
         ) : query.data.length === 0 ? (
-          <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-16 text-center">
-            <h2 className="text-lg font-medium text-[var(--text-primary)]">No saved palettes yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-body)]">
+          <div className="rounded-[20px] border border-[var(--divider)] bg-[var(--neutral-white)] px-6 py-16 text-center">
+            <h2 className="text-lg font-medium text-[var(--heading-primary)]">No saved palettes yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--body-primary)]">
               Build a palette in the Craftroom and save it here when you are ready.
             </p>
             <Link to="/craftroom" className={`mt-5 inline-flex ${SUBTLE_BUTTON_CLASS}`}>
@@ -491,29 +491,29 @@ export function DesignSystemsDashboard() {
                 palette.semantic.success,
               ]
               return (
-                <li key={system.id} className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-                  <div className="flex h-10 overflow-hidden rounded-xl border border-[var(--border-card)]" aria-hidden="true">
+                <li key={system.id} className="rounded-[20px] border border-[var(--divider)] bg-[var(--neutral-white)] p-5">
+                  <div className="flex h-10 overflow-hidden rounded-xl border border-[var(--neutral-border)]" aria-hidden="true">
                     {strip.map((color, index) => (
                       <span key={index} className="flex-1" style={{ backgroundColor: color }} />
                     ))}
                   </div>
-                  <h2 className="mt-4 truncate text-base font-medium text-[var(--text-primary)]">{system.name}</h2>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  <h2 className="mt-4 truncate text-base font-medium text-[var(--heading-primary)]">{system.name}</h2>
+                  <p className="mt-1 text-xs text-[var(--body-tertiary)]">
                     Updated {new Date(system.updatedAt).toLocaleDateString()} · {system.visibility}
                   </p>
 
                   {confirmId === system.id ? (
-                    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-accent)] bg-[var(--accent-wash)] px-3 py-2">
-                      <span className="text-xs text-[var(--accent-text)]">Delete this palette?</span>
+                    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-accent)] bg-[var(--brand-primary-wash)] px-3 py-2">
+                      <span className="text-xs text-[var(--interactive-link)]">Delete this palette?</span>
                       <button
                         type="button"
                         onClick={() => remove.mutate(system.id)}
                         disabled={remove.isPending}
-                        className="text-xs font-semibold text-[var(--text-primary)] underline underline-offset-2 disabled:opacity-50"
+                        className="text-xs font-semibold text-[var(--heading-primary)] underline underline-offset-2 disabled:opacity-50"
                       >
                         {remove.isPending ? 'Deleting…' : 'Delete'}
                       </button>
-                      <button type="button" onClick={() => setConfirmId(null)} className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                      <button type="button" onClick={() => setConfirmId(null)} className="text-xs text-[var(--body-tertiary)] hover:text-[var(--heading-primary)]">
                         Cancel
                       </button>
                     </div>

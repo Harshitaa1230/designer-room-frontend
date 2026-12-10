@@ -4,7 +4,7 @@ import { buildScale, autoLineHeight, autoTracking, toClamp } from '@/core/typogr
 import type { FontSlot, TypographyRole } from '@/core/typography'
 import { useTypographyStore } from '@/features/typography/state/useTypographyStore'
 
-const panel = 'rounded-2xl border border-white/10 bg-[#101010]'
+const panel = 'rounded-2xl border border-white/10 bg-[var(--neutral-deep-black)]'
 const roleNames: Record<TypographyRole, string> = {
   display: 'Display', h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3', body: 'Body',
   bodySmall: 'Small body', label: 'Label', caption: 'Caption', button: 'Button',
@@ -59,7 +59,7 @@ export function TypographyStudioPage({ embedded = false }: { embedded?: boolean 
   }))
 
   return (
-    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[#080808] px-4 pb-10 text-white sm:px-6 lg:px-10`}>
+    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[var(--neutral-background)] px-4 pb-10 text-white sm:px-6 lg:px-10`}>
       <header className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-b border-white/8 py-5">
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-white text-black"><CaseSensitive className="size-5" /></span>

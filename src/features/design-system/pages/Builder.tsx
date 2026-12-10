@@ -345,15 +345,13 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
       onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
       onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
       onSelect={selectColor}
-      onToggleLock={(role) => usePaletteStore.getState().toggleLock(role)}
-      onRegenerate={() => usePaletteStore.getState().regenerate()}
       showMcpConnect={!readOnly}
       handoff={{ ensureSaved: saveCurrent }}
     />
   )
 
   return (
-    <div className={`design-editor relative flex ${embedded ? 'h-full min-h-0' : 'h-dvh min-h-[640px]'} flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]`}>
+    <div className={`design-editor relative flex ${embedded ? 'h-full min-h-0' : 'h-dvh min-h-[640px]'} flex-col overflow-hidden bg-[var(--neutral-background)] text-[var(--heading-primary)]`}>
       <Seo
         title={readOnly ? `${name} · Designers Room` : 'Craftroom · Designers Room'}
         description="Build, preview, and export a complete color system."

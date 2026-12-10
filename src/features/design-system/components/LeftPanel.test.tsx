@@ -1,6 +1,18 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { generatePalette, type PaletteConfig } from '@dr/color-engine'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/features/design-system/api/mcp', () => ({
+  createMcpToken: vi.fn(),
+  listMcpOAuthGrants: vi.fn(),
+  listMcpTokens: vi.fn(),
+  revokeMcpOAuthGrant: vi.fn(),
+  revokeMcpToken: vi.fn(),
+}))
+
+import { useAuthStore } from '@/store/auth'
 import { LeftPanel } from './LeftPanel'
 
 const config: PaletteConfig = {
@@ -12,6 +24,27 @@ const config: PaletteConfig = {
   locks: [],
   themeModes: { light: true, dark: true },
   neutralTint: 'warm',
+}
+
+function renderPanel(showMcpConnect = false) {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <LeftPanel
+          config={config}
+          palette={generatePalette(config)}
+          selected={{ role: 'primary', shade: 600 }}
+          readOnly={false}
+          onBaseColorChange={vi.fn()}
+          onHarmonyChange={vi.fn()}
+          onRoleColorChange={vi.fn()}
+          onOverrideChange={vi.fn()}
+          onSelect={vi.fn()}
+          showMcpConnect={showMcpConnect}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
 }
 
 describe('LeftPanel harmony control', () => {
@@ -28,19 +61,40 @@ describe('LeftPanel harmony control', () => {
         onRoleColorChange={vi.fn()}
         onOverrideChange={vi.fn()}
         onSelect={vi.fn()}
-        onToggleLock={vi.fn()}
       />,
     )
 
-    const select = screen.getByLabelText('Harmony style')
-    expect(select).toHaveValue('analogous')
-    expect(screen.getByText(/Nearby hues around the primary color/i)).toBeInTheDocument()
+    const trigger = screen.getByRole('combobox', { name: 'Harmony style' })
+    expect(trigger).toHaveTextContent('Analogous')
 
-    fireEvent.click(screen.getByRole('button', { name: /How harmony works/i }))
-    expect(screen.getByText(/If you chose Secondary or Accent manually/)).toBeInTheDocument()
-
-    fireEvent.change(select, { target: { value: 'triadic' } })
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByText('Triadic'))
 
     expect(onHarmonyChange).toHaveBeenCalledWith('triadic')
+  })
+})
+
+describe('LeftPanel MCP disclosure', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ status: 'guest', accessToken: null, user: null })
+  })
+
+  it('collapses and expands the MCP card', () => {
+    renderPanel(true)
+
+    const toggle = screen.getByRole('button', { name: 'Connect MCP' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Copy MCP endpoint' })).toBeInTheDocument()
+
+    fireEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: 'Copy MCP endpoint' })).not.toBeInTheDocument()
+    expect(screen.getByText('AI')).toBeInTheDocument()
+
+    fireEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Copy MCP endpoint' })).toBeInTheDocument()
   })
 })

@@ -45,7 +45,7 @@ const ERROR_COPY: Record<string, string> = {
 
 function AuthCard({ children }: { children: ReactNode }) {
   return (
-    <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 shadow-2xl">
+    <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-[var(--divider)] bg-[var(--neutral-white)] p-8 shadow-2xl">
       <div
         className="pointer-events-none absolute -top-24 left-1/2 h-36 w-72 -translate-x-1/2 rounded-full bg-amber-600 opacity-30 blur-[60px] filter"
         aria-hidden="true"
@@ -73,21 +73,21 @@ export function LoginPage() {
   if (status === 'restoring') return <FullScreenLoader label="Checking your session…" />
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg-page)] px-5 text-[var(--text-primary)]">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--neutral-background)] px-5 text-[var(--heading-primary)]">
       <div
-        className="pointer-events-none absolute -top-32 right-[-120px] h-[420px] w-[520px] rounded-full bg-[radial-gradient(ellipse_at_60%_30%,#ff7a29_0%,#ea580c_40%,transparent_70%)] opacity-50 blur-[80px] filter light:opacity-20"
+        className="pointer-events-none absolute -top-32 right-[-120px] h-[420px] w-[520px] rounded-full bg-[radial-gradient(ellipse_at_60%_30%,var(--brand-accent-orange)_0%,var(--brand-primary)_40%,transparent_70%)] opacity-30 blur-[80px] filter"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-[-160px] left-[-140px] h-[380px] w-[460px] rounded-full bg-[radial-gradient(circle_at_40%_60%,#c2410c_0%,transparent_70%)] opacity-40 blur-[90px] filter light:opacity-20"
+        className="pointer-events-none absolute bottom-[-160px] left-[-140px] h-[380px] w-[460px] rounded-full bg-[radial-gradient(circle_at_40%_60%,var(--brand-deep-orange)_0%,transparent_70%)] opacity-25 blur-[90px] filter"
         aria-hidden="true"
       />
 
       <AuthCard>
         <div className="mb-8 flex flex-col items-center text-center">
           <img src={logo} alt="" aria-hidden="true" className="mb-5 h-12 w-auto light:invert" />
-          <h1 className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">Sign in</h1>
-          <p className="mt-2 max-w-[34ch] text-sm text-[var(--text-body)]">
+          <h1 className="text-2xl font-medium tracking-tight text-[var(--heading-primary)]">Sign in</h1>
+          <p className="mt-2 max-w-[34ch] text-sm text-[var(--body-primary)]">
             One account, the whole room. Sign in with Google or Figma — we never see your password.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function LoginPage() {
         {error && ERROR_COPY[error] && (
           <p
             role="alert"
-            className="mb-5 rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-[13px] text-[var(--accent-text)]"
+            className="mb-5 rounded-lg border border-[var(--border-accent)] bg-[var(--brand-primary-soft)] px-3.5 py-2.5 text-[13px] text-[var(--interactive-link)]"
           >
             {ERROR_COPY[error]}
           </p>
@@ -125,7 +125,7 @@ export function LoginPage() {
             type="button"
             onClick={() => begin('figma')}
             disabled={redirecting !== null}
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-6 py-3.5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] px-6 py-3.5 text-sm font-semibold text-[var(--heading-primary)] transition hover:border-[var(--neutral-border-strong)] hover:bg-[var(--bg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--interactive-link)] disabled:cursor-wait disabled:opacity-70"
           >
             {redirecting === 'figma' ? (
               <>
@@ -141,7 +141,7 @@ export function LoginPage() {
           </button>
         </div>
 
-        <p className="mt-6 text-center text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <p className="mt-6 text-center text-[11px] leading-relaxed text-[var(--body-tertiary)]">
           New here? Signing in creates your account automatically.
         </p>
       </AuthCard>

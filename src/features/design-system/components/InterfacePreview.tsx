@@ -50,7 +50,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
   const secondaryText = dark ? palette.neutral[300] : palette.neutral[700]
   const border = dark ? palette.neutral[700] : palette.neutral[300]
   const primary = palette.primary[600]
-  const buttonText = readableTextColor(primary, '#ffffff', '#000000')
+  const buttonText = readableTextColor(primary, 'var(--neutral-white)', 'var(--neutral-black)')
   const semanticTokens = [
     ['text.primary', text], ['text.secondary', secondaryText],
     ['surface.canvas', background], ['surface.raised', surface], ['surface.inset', inset],
@@ -68,7 +68,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
       ['Error', palette.semantic.error], ['Info', palette.semantic.info],
     ] as const).map(([label, color]) => ({
       label: `${label} label / status`,
-      foreground: readableTextColor(color, '#ffffff', '#000000'),
+      foreground: readableTextColor(color, 'var(--neutral-white)', 'var(--neutral-black)'),
       background: color,
     })),
   ]
@@ -96,7 +96,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
           <div className="min-w-0 flex-1 rounded-lg border px-2.5 py-2 text-[11px]" style={{ background: inset, borderColor: primary, color: secondaryText, boxShadow: `0 0 0 2px ${primary}55` }}>
             Focused input · email@example.com
           </div>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.success, color: readableTextColor(palette.semantic.success, '#ffffff', '#000000') }}>Success</span>
+          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.success, color: readableTextColor(palette.semantic.success, 'var(--neutral-white)', 'var(--neutral-black)') }}>Success</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +104,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
           <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-medium opacity-80" style={{ background: primary, color: buttonText }}>
             <span className="size-2 animate-spin rounded-full border border-current border-r-transparent" aria-hidden="true" />Saving
           </button>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.warning, color: readableTextColor(palette.semantic.warning, '#ffffff', '#000000') }}>Warning</span>
+          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.warning, color: readableTextColor(palette.semantic.warning, 'var(--neutral-white)', 'var(--neutral-black)') }}>Warning</span>
         </div>
 
         <div className="rounded-lg border px-2.5 py-2" style={{ background: surface, borderColor: palette.semantic.error }}>

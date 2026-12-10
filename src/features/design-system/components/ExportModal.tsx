@@ -90,20 +90,20 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
         }))
         const tiles = semanticColors.map((item, index) => {
           const x = 390 + index * 176
-          const ink = readableTextColor(item.value, '#ffffff', '#000000')
+          const ink = readableTextColor(item.value, 'var(--neutral-white)', 'var(--neutral-black)')
           return `<rect x="${x}" y="${y + 24}" width="164" height="168" rx="12" fill="${escapeXml(item.value)}"/><text x="${x + 14}" y="${y + 58}" fill="${ink}" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="650">${titleCase(item.name)}</text><text x="${x + 14}" y="${y + 94}" fill="${ink}" font-family="monospace" font-size="16" font-weight="650">${escapeXml(item.value.toUpperCase())}</text><text x="${x + 14}" y="${y + 124}" fill="${ink}" fill-opacity=".8" font-family="Arial,sans-serif" font-size="9" letter-spacing=".2">${escapeXml(item.token.toUpperCase())}</text>`
         }).join('')
-        const block = `<rect x="70" y="${y}" width="1060" height="${semanticHeight}" rx="28" fill="#f4f3f0" stroke="#d8d5d0"/><text x="132" y="${y + 102}" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="650" letter-spacing="-1">Semantic</text>${tiles}`
+        const block = `<rect x="70" y="${y}" width="1060" height="${semanticHeight}" rx="28" fill="var(--neutral-background)" stroke="var(--neutral-border)"/><text x="132" y="${y + 102}" fill="var(--heading-primary)" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="650" letter-spacing="-1">Semantic</text>${tiles}`
         y += semanticHeight + gap
         return block
       }
       const color = row.value
-      const ink = readableTextColor(color, '#ffffff', '#000000')
-      const block = `<rect x="70" y="${y}" width="1060" height="${roleHeight}" rx="28" fill="${escapeXml(color)}" stroke="#ffffff" stroke-opacity=".24"/><text x="132" y="${y + 80}" fill="${ink}" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="650" letter-spacing="-1.5">${escapeXml(row.label)}</text><text x="1065" y="${y + 63}" text-anchor="end" fill="${ink}" font-family="monospace" font-size="19" font-weight="650">${escapeXml(color.toUpperCase())}</text><text x="1065" y="${y + 94}" text-anchor="end" fill="${ink}" fill-opacity=".8" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.4">${escapeXml(row.token.toUpperCase())}</text>`
+      const ink = readableTextColor(color, 'var(--neutral-white)', 'var(--neutral-black)')
+      const block = `<rect x="70" y="${y}" width="1060" height="${roleHeight}" rx="28" fill="${escapeXml(color)}" stroke="var(--neutral-white)" stroke-opacity=".24"/><text x="132" y="${y + 80}" fill="${ink}" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="650" letter-spacing="-1.5">${escapeXml(row.label)}</text><text x="1065" y="${y + 63}" text-anchor="end" fill="${ink}" font-family="monospace" font-size="19" font-weight="650">${escapeXml(color.toUpperCase())}</text><text x="1065" y="${y + 94}" text-anchor="end" fill="${ink}" fill-opacity=".8" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.4">${escapeXml(row.token.toUpperCase())}</text>`
       y += roleHeight + gap
       return block
     }).join('')
-    composition = `<rect width="${width}" height="${widthHeight.height}" fill="#f4f3f0"/><text x="70" y="30" fill="#77736d" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">COLOR SYSTEM</text><text x="70" y="56" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="650">${escapeXml(name)}</text>${bars}<text x="493" y="${footerTop + 48}" text-anchor="end" fill="#77736d" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="510" y="${footerTop + 30}" width="150" height="26" viewBox="0 0 1985 347">${watermarkLogo}</svg>`
+    composition = `<rect width="${width}" height="${widthHeight.height}" fill="var(--neutral-background)"/><text x="70" y="30" fill="var(--body-tertiary)" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">COLOR SYSTEM</text><text x="70" y="56" fill="var(--heading-primary)" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="650">${escapeXml(name)}</text>${bars}<text x="493" y="${footerTop + 48}" text-anchor="end" fill="var(--body-tertiary)" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="510" y="${footerTop + 30}" width="150" height="26" viewBox="0 0 1985 347">${watermarkLogo}</svg>`
   } else {
     const columnWidth = width / rows.length
     const headerHeight = 84
@@ -119,7 +119,7 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
         return SEMANTIC_NAMES.map((semanticName, semanticIndex) => {
           const token = `semantic.${semanticName}.base`
           const value = config.overrides[token] ?? palette.semantic[semanticName]
-          const textColor = readableTextColor(value, '#ffffff', '#000000')
+          const textColor = readableTextColor(value, 'var(--neutral-white)', 'var(--neutral-black)')
           const bandHeight = contentHeight / SEMANTIC_NAMES.length
           const y = headerHeight + semanticIndex * bandHeight
           return `<g><rect x="${x + 2}" y="${y}" width="${columnWidth - 4}" height="${bandHeight}" fill="${escapeXml(value)}"/><text x="${x + 18}" y="${y + 49}" fill="${textColor}" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650">${titleCase(semanticName)}</text><text x="${x + 18}" y="${y + 78}" fill="${textColor}" font-family="monospace" font-size="13" font-weight="600">${escapeXml(value.toUpperCase())}</text><text x="${x + 18}" y="${y + 101}" fill="${textColor}" fill-opacity=".78" font-family="Arial,sans-serif" font-size="10" letter-spacing=".5">${escapeXml(token.toUpperCase())}</text></g>`
@@ -128,7 +128,7 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
 
       const role = SCALE_ROLES[index]
       const color = row.value
-      const labelColor = readableTextColor(color, '#ffffff', '#000000')
+      const labelColor = readableTextColor(color, 'var(--neutral-white)', 'var(--neutral-black)')
       const fontSize = Math.min(58, 430 / row.label.length)
       const shadeCellWidth = (columnWidth - 28) / SHADES.length
       const tonalStrip = SHADES.map((shade, shadeIndex) => {
@@ -140,8 +140,8 @@ async function createPalettePng(config: PaletteConfig, name: string, mode: Previ
       return `<g><rect x="${x + 1}" y="${headerHeight}" width="${columnWidth - 2}" height="${colorHeight}" fill="${escapeXml(color)}"/><text x="${centerX}" y="${labelY}" text-anchor="middle" transform="rotate(-90 ${centerX} ${labelY})" fill="${labelColor}" font-family="Inter,Arial,sans-serif" font-size="${fontSize}" font-weight="650" letter-spacing="-1">${escapeXml(row.label)}</text><text x="${x + 18}" y="${headerHeight + colorHeight - 55}" fill="${labelColor}" font-family="monospace" font-size="16" font-weight="650">${escapeXml(color.toUpperCase())}</text><text x="${x + 18}" y="${headerHeight + colorHeight - 31}" fill="${labelColor}" fill-opacity=".82" font-family="Arial,sans-serif" font-size="10" letter-spacing="1">${escapeXml(row.token.toUpperCase())}</text><rect x="${x + 1}" y="${headerHeight + colorHeight}" width="${columnWidth - 2}" height="${shadeHeight}" fill="${escapeXml(palette.neutral[100])}"/>${tonalStrip}</g>`
     }).join('')
     const logoColor = palette.neutral[900]
-    const footerColor = readableTextColor('#f4f3f0', '#ffffff', '#000000')
-    composition = `<rect width="${width}" height="${widthHeight.height}" fill="#f4f3f0"/><rect x="0" y="0" width="${width}" height="${headerHeight}" fill="#f4f3f0"/><svg x="42" y="27" width="148" height="26" viewBox="0 0 1985 347">${inlineLogoContents(logoColor)}</svg><text x="${width - 40}" y="34" text-anchor="end" fill="#777777" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">COLOR SYSTEM</text><text x="${width - 40}" y="60" text-anchor="end" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650">${escapeXml(name)}</text>${columnContent}<rect x="0" y="${footerTop}" width="${width}" height="78" fill="#f4f3f0"/><text x="${width / 2 - 62}" y="${footerTop + 45}" text-anchor="end" fill="${footerColor}" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="${width / 2 - 52}" y="${footerTop + 28}" width="120" height="21" viewBox="0 0 1985 347">${inlineLogoContents(footerColor)}</svg>`
+    const footerColor = readableTextColor('var(--neutral-background)', 'var(--neutral-white)', 'var(--neutral-black)')
+    composition = `<rect width="${width}" height="${widthHeight.height}" fill="var(--neutral-background)"/><rect x="0" y="0" width="${width}" height="${headerHeight}" fill="var(--neutral-background)"/><svg x="42" y="27" width="148" height="26" viewBox="0 0 1985 347">${inlineLogoContents(logoColor)}</svg><text x="${width - 40}" y="34" text-anchor="end" fill="var(--body-tertiary)" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">COLOR SYSTEM</text><text x="${width - 40}" y="60" text-anchor="end" fill="var(--heading-primary)" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650">${escapeXml(name)}</text>${columnContent}<rect x="0" y="${footerTop}" width="${width}" height="78" fill="var(--neutral-background)"/><text x="${width / 2 - 62}" y="${footerTop + 45}" text-anchor="end" fill="${footerColor}" font-family="Arial,sans-serif" font-size="12" letter-spacing=".5">${WATERMARK_TEXT}</text><svg x="${width / 2 - 52}" y="${footerTop + 28}" width="120" height="21" viewBox="0 0 1985 347">${inlineLogoContents(footerColor)}</svg>`
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthHeight.width}" height="${widthHeight.height}" viewBox="0 0 ${widthHeight.width} ${widthHeight.height}">${composition}</svg>`
@@ -269,7 +269,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-page)]/80 p-4 backdrop-blur-sm" role="presentation" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--neutral-background)]/80 p-4 backdrop-blur-sm" role="presentation" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -297,19 +297,19 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
           }
         }}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--neutral-border)] bg-[var(--neutral-white)] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[var(--border-card)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--neutral-border)] px-5 py-4">
           <div>
-            <h2 id="export-title" className="text-sm font-semibold text-[var(--text-primary)]">Export palette</h2>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">Preview a format, then copy or download it.</p>
+            <h2 id="export-title" className="text-sm font-semibold text-[var(--heading-primary)]">Export palette</h2>
+            <p className="mt-0.5 text-xs text-[var(--body-tertiary)]">Preview a format, then copy or download it.</p>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close export" className="rounded-full p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close export" className="rounded-full p-2 text-[var(--body-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--heading-primary)]">
             <X className="size-4" />
           </button>
         </div>
 
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[var(--border-card)] px-5 py-3">
+        <div className="flex gap-1.5 overflow-x-auto border-b border-[var(--neutral-border)] px-5 py-3">
           {availableFormats.map((item) => (
             <button
               key={item}
@@ -318,8 +318,8 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
               aria-pressed={activeFormat === item}
               className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeFormat === item
-                  ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-body)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                  ? 'border-[var(--border-accent)] bg-[var(--brand-primary-soft)] text-[var(--interactive-link)]'
+                  : 'border-[var(--divider)] text-[var(--body-primary)] hover:border-[var(--neutral-border-strong)] hover:text-[var(--heading-primary)]'
               }`}
             >
               {EXPORT_LABELS[item]}
@@ -330,13 +330,13 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
         <div className="min-h-0 flex-1 p-5">
           {isPng && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-medium text-[var(--text-muted)]">PNG layout</span>
+              <span className="text-xs font-medium text-[var(--body-tertiary)]">PNG layout</span>
               <div className="flex gap-2" role="group" aria-label="PNG layout">
                 <button
                   type="button"
                   onClick={() => setPngLayout('stacked')}
                   aria-pressed={pngLayout === 'stacked'}
-                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'stacked' ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]' : ''}`}
+                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'stacked' ? 'border-[var(--border-accent)] bg-[var(--brand-primary-soft)] text-[var(--interactive-link)]' : ''}`}
                 >
                   <Rows3 className="size-3.5" aria-hidden="true" />
                   Stacked bars
@@ -345,7 +345,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
                   type="button"
                   onClick={() => setPngLayout('columns')}
                   aria-pressed={pngLayout === 'columns'}
-                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'columns' ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]' : ''}`}
+                  className={`${SUBTLE_BUTTON_CLASS} ${pngLayout === 'columns' ? 'border-[var(--border-accent)] bg-[var(--brand-primary-soft)] text-[var(--interactive-link)]' : ''}`}
                 >
                   <Columns3 className="size-3.5" aria-hidden="true" />
                   Vertical columns
@@ -354,32 +354,32 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
             </div>
           )}
           {isBinaryFormat && query.isPending ? (
-            <div className="flex items-center gap-2 py-12 text-sm text-[var(--text-muted)]"><Spinner /> Preparing export…</div>
+            <div className="flex items-center gap-2 py-12 text-sm text-[var(--body-tertiary)]"><Spinner /> Preparing export…</div>
           ) : isBinaryFormat && query.isError ? (
-            <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]">
+            <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--brand-primary-soft)] px-4 py-3 text-sm text-[var(--interactive-link)]">
               {designSystemError(query.error, 'Could not export this palette.')}
             </p>
           ) : localExportError ? (
-            <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]">
+            <p role="alert" className="rounded-xl border border-[var(--border-accent)] bg-[var(--brand-primary-soft)] px-4 py-3 text-sm text-[var(--interactive-link)]">
               {localExportError}
             </p>
           ) : isPng ? (
-            <div className="flex h-80 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-6 text-center text-sm text-[var(--text-muted)]">
+            <div className="flex h-80 items-center justify-center rounded-xl border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] px-6 text-center text-sm text-[var(--body-tertiary)]">
               {pngLayout === 'stacked' ? 'Stacked bars' : 'Vertical columns'} PNG includes your palette and the “{WATERMARK_TEXT}” watermark with the Designers Room logo.
             </div>
           ) : result && typeof result.content === 'string' ? (
-            <pre className="h-80 overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 font-mono text-[11px] leading-relaxed text-[var(--text-body)]">
+            <pre className="h-80 overflow-auto rounded-xl border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] p-4 font-mono text-[11px] leading-relaxed text-[var(--body-primary)]">
               {result.content}
             </pre>
           ) : result ? (
-            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-6 text-sm text-[var(--text-body)]">
+            <p className="rounded-xl border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] px-4 py-6 text-sm text-[var(--body-primary)]">
               {result.filename} is ready to download.
             </p>
           ) : null}
-          {copyError && <p role="alert" className="mt-3 text-sm text-[var(--accent-text)]">{copyError}</p>}
+          {copyError && <p role="alert" className="mt-3 text-sm text-[var(--interactive-link)]">{copyError}</p>}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[var(--border-card)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--neutral-border)] px-5 py-4">
           <button type="button" onClick={onClose} className={SUBTLE_BUTTON_CLASS}>Close</button>
           <button type="button" onClick={() => void copy()} disabled={!result || typeof result.content !== 'string' || Boolean(localExportError)} className={SUBTLE_BUTTON_CLASS}>
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}

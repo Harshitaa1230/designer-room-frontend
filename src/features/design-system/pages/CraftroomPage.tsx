@@ -31,7 +31,7 @@ export function CraftroomPage() {
   }, [setSearchParams])
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#080808] text-white">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[var(--neutral-background)] text-white">
       <Navbar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-[60px] sm:pt-[76px] md:pt-[68px] lg:flex-row">
         <CraftroomSideNav activeStudio={activeStudio} onSelect={selectStudio} />
@@ -41,8 +41,8 @@ export function CraftroomPage() {
               <Builder embedded />
             </Suspense>
           ) : (
-            <div className="flex h-full min-h-0 w-full items-center justify-center bg-[#101010] px-6 text-center" role="status">
-              <p className="text-sm font-medium tracking-[0.01em] text-[#F2F2F2]">Developer is on caffeine</p>
+            <div className="flex h-full min-h-0 w-full items-center justify-center bg-[var(--neutral-deep-black)] px-6 text-center" role="status">
+              <p className="text-sm font-medium tracking-[0.01em] text-[var(--heading-primary)]">Developer is on caffeine</p>
             </div>
           )}
         </div>

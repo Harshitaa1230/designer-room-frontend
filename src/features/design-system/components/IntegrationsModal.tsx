@@ -21,7 +21,7 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }:
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-page)]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--neutral-background)]/80 p-4 backdrop-blur-sm"
       role="presentation"
       onClick={onClose}
     >
@@ -33,17 +33,17 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }:
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose()
         }}
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--neutral-border)] bg-[var(--neutral-white)] shadow-2xl"
       >
-        <header className="flex items-start justify-between border-b border-[var(--border-card)] px-5 py-4">
+        <header className="flex items-start justify-between border-b border-[var(--neutral-border)] px-5 py-4">
           <div>
             <h2
               id="integrations-title"
-              className="text-sm font-semibold text-[var(--text-primary)]"
+              className="text-sm font-semibold text-[var(--heading-primary)]"
             >
               Integrations
             </h2>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-[var(--body-tertiary)]">
               Connect an AI client or move this palette into another tool.
             </p>
           </div>
@@ -51,16 +51,16 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }:
             type="button"
             onClick={onClose}
             aria-label="Close integrations"
-            className="rounded-full p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="rounded-full p-2 text-[var(--body-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--heading-primary)]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         </header>
 
         <div className="grid gap-4 overflow-y-auto p-5">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
-            <h3 className="text-sm font-medium text-[var(--text-primary)]">Figma variables JSON</h3>
-            <ol className="mt-3 list-inside list-decimal space-y-2 text-xs leading-relaxed text-[var(--text-body)]">
+          <section className="rounded-2xl border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] p-4">
+            <h3 className="text-sm font-medium text-[var(--heading-primary)]">Figma variables JSON</h3>
+            <ol className="mt-3 list-inside list-decimal space-y-2 text-xs leading-relaxed text-[var(--body-primary)]">
               <li>
                 Choose <strong>Export</strong> in the top bar.
               </li>
@@ -72,7 +72,7 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }:
                 <strong>Import palette / Figma JSON</strong>.
               </li>
             </ol>
-            <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-3 text-xs leading-relaxed text-[var(--body-tertiary)]">
               This is Designer's Room's interchange JSON with light and dark token values. It is not
               Figma-native JSON and cannot be imported into a Figma file directly; direct file sync
               is not implemented yet. Import here accepts this interchange format, not raw Figma API
@@ -90,7 +90,7 @@ function IntegrationsModalContent({ open, onClose, onOpenFigmaExport, handoff }:
           <McpConnectPanel handoff={handoff} />
         </div>
 
-        <footer className="flex justify-end border-t border-[var(--border-card)] px-5 py-4">
+        <footer className="flex justify-end border-t border-[var(--neutral-border)] px-5 py-4">
           <button type="button" onClick={onClose} className={SUBTLE_BUTTON_CLASS}>
             Close
           </button>

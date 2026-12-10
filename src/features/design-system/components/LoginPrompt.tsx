@@ -46,21 +46,21 @@ export function LoginPrompt({ message, onClose, onContinue }: LoginPromptProps) 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-page)]/80 p-4 backdrop-blur-sm" onClick={onClose} role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--neutral-background)]/80 p-4 backdrop-blur-sm" onClick={onClose} role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="builder-login-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-2xl"
+        className="w-full max-w-sm rounded-[24px] border border-[var(--neutral-border)] bg-[var(--neutral-white)] p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="builder-login-title" className="text-base font-semibold text-[var(--text-primary)]">Sign in to continue</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          <h2 id="builder-login-title" className="text-base font-semibold text-[var(--heading-primary)]">Sign in to continue</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-[var(--body-tertiary)] hover:text-[var(--heading-primary)]">
             <X className="size-4" />
           </button>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">{message}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--body-primary)]">{message}</p>
 
         <div className="mt-5 flex flex-col gap-2.5">
           <button
@@ -74,7 +74,7 @@ export function LoginPrompt({ message, onClose, onContinue }: LoginPromptProps) 
           <button
             type="button"
             onClick={() => continueWith('figma')}
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--divider)] bg-[var(--neutral-surface-secondary)] px-5 py-3 text-sm font-semibold text-[var(--heading-primary)] transition hover:border-[var(--neutral-border-strong)] hover:bg-[var(--bg-hover)]"
           >
             <FigmaIcon />
             Continue with Figma

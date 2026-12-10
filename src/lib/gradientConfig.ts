@@ -3,19 +3,19 @@ import type { NeatConfig } from '@firecms/neat'
 export const gradientConfig: NeatConfig = {
   colors: [
     {
-      color: '#FF6600',
+      color: '#FF5A00',
       enabled: true,
     },
     {
-      color: '#080808',
+      color: '#1C1915',
       enabled: true,
     },
     {
-      color: '#371409',
+      color: '#3A1D10',
       enabled: true,
     },
     {
-      color: '#FF5800',
+      color: '#FF5A00',
       enabled: true,
     },
   ],
@@ -38,7 +38,7 @@ export const gradientConfig: NeatConfig = {
   wireframe: false,
   antialias: false,
   colorBlending: 4,
-  backgroundColor: '#080808',
+  backgroundColor: '#1C1915',
   backgroundAlpha: 1,
   grainScale: 0,
   grainSparsity: 0,
@@ -65,7 +65,7 @@ export const gradientConfig: NeatConfig = {
   textureColorBlending: 0.06,
   textureSeed: 333,
   textureEase: 0.65,
-  proceduralBackgroundColor: '#FFED00',
+  proceduralBackgroundColor: '#FFFAF8',
   textureShapeTriangles: 20,
   textureShapeCircles: 15,
   textureShapeBars: 15,
@@ -78,7 +78,7 @@ export const gradientConfig: NeatConfig = {
   fresnelEnabled: true,
   fresnelPower: 3.7,
   fresnelIntensity: 0.7,
-  fresnelColor: '#FF0000',
+  fresnelColor: '#D93600',
   iridescenceEnabled: false,
   iridescenceIntensity: 0.35,
   iridescenceSpeed: 3.9,

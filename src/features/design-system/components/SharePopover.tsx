@@ -49,10 +49,10 @@ export function SharePopover({ open, systemId, slug, visibility, onClose, onVisi
   }
 
   return (
-    <div className="absolute right-4 top-full z-40 mt-2 w-80 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 shadow-2xl">
+    <div className="absolute right-4 top-full z-40 mt-2 w-80 rounded-2xl border border-[var(--neutral-border)] bg-[var(--neutral-white)] p-4 shadow-2xl">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-[var(--text-primary)]">Share palette</p>
-        <button type="button" onClick={onClose} aria-label="Close share" className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+        <p className="text-sm font-medium text-[var(--heading-primary)]">Share palette</p>
+        <button type="button" onClick={onClose} aria-label="Close share" className="text-[var(--body-tertiary)] hover:text-[var(--heading-primary)]">
           <X className="size-4" />
         </button>
       </div>
@@ -66,20 +66,20 @@ export function SharePopover({ open, systemId, slug, visibility, onClose, onVisi
             onClick={() => void changeVisibility(item.value)}
             className={`rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
               visibility === item.value
-                ? 'border-[var(--border-accent)] bg-[var(--accent-soft)]'
-                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                ? 'border-[var(--border-accent)] bg-[var(--brand-primary-soft)]'
+                : 'border-[var(--divider)] hover:border-[var(--neutral-border-strong)]'
             }`}
           >
-            <span className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+            <span className="flex items-center gap-2 text-xs font-medium text-[var(--heading-primary)]">
               {item.label}
               {busy && visibility === item.value && <Spinner className="size-3" />}
             </span>
-            <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">{item.hint}</span>
+            <span className="mt-0.5 block text-[11px] text-[var(--body-tertiary)]">{item.hint}</span>
           </button>
         ))}
       </div>
 
-      {error && <p role="alert" className="mt-2 text-xs text-[var(--accent-text)]">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-[var(--interactive-link)]">{error}</p>}
 
       <button
         type="button"

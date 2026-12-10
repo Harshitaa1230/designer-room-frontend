@@ -1,7 +1,7 @@
 import type { IconDef, IconStyle } from './types'
 
 export function createDefaultIconStyle(): IconStyle {
-  return { size: 24, unit: 'px', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', absoluteStroke: false, fill: 'none', color: 'currentColor', secondaryColor: '#94A3B8', opacity: 1, rotate: 0, flip: { h: false, v: false } }
+  return { size: 24, unit: 'px', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', absoluteStroke: false, fill: 'none', color: 'currentColor', secondaryColor: '#A49B8C', opacity: 1, rotate: 0, flip: { h: false, v: false } }
 }
 
 const path = (d: string) => ({ tag: 'path' as const, attrs: { d } })

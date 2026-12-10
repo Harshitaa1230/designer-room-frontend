@@ -95,9 +95,9 @@ const LOCK_KEYS = new Set<string>([
 ])
 
 function themeBaseColor(): string {
-  if (typeof window === 'undefined') return '#000000'
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
-  return normalizeColor(value) ?? '#000000'
+  if (typeof window === 'undefined') return '#28231E'
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim()
+  return normalizeColor(value) ?? '#28231E'
 }
 
 export function createDefaultConfig(): PaletteConfig {

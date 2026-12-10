@@ -38,7 +38,7 @@ export function UpgradeDialog({ open, config, onClose, onConfirm }: UpgradeDialo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-page)]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--neutral-background)]/80 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="presentation"
     >
@@ -47,43 +47,43 @@ export function UpgradeDialog({ open, config, onClose, onConfirm }: UpgradeDialo
         aria-modal="true"
         aria-labelledby="upgrade-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-lg rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-2xl"
+        className="w-full max-w-lg rounded-[24px] border border-[var(--neutral-border)] bg-[var(--neutral-white)] p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="upgrade-title" className="text-base font-semibold text-[var(--text-primary)]">
+            <h2 id="upgrade-title" className="text-base font-semibold text-[var(--heading-primary)]">
               Upgrade to Color Engine v2
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--body-tertiary)]">
               New generation uses gamut-aware chroma, contrast solving, and richer dark palettes. Existing v1 projects stay untouched until you confirm.
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-[var(--body-tertiary)] hover:text-[var(--heading-primary)]">
             <X className="size-4" />
           </button>
         </div>
 
         <div className="mt-5 grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-2 text-[11px]">
-          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">Token</span>
-          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">v1</span>
-          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">v2</span>
-          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">Change</span>
+          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--body-placeholder)]">Token</span>
+          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--body-placeholder)]">v1</span>
+          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--body-placeholder)]">v2</span>
+          <span className="font-semibold uppercase tracking-[0.08em] text-[var(--body-placeholder)]">Change</span>
           {rows.map((path) => {
             const beforeColor = sample(before, path)
             const afterColor = sample(after, path)
             const changed = beforeColor.toLowerCase() !== afterColor.toLowerCase()
             return (
               <div key={path} className="contents">
-                <span className="font-mono text-[var(--text-body)]">{path}</span>
-                <span className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
-                  <span className="size-3 rounded-full border border-[var(--border-subtle)]" style={{ backgroundColor: beforeColor }} />
+                <span className="font-mono text-[var(--body-primary)]">{path}</span>
+                <span className="flex items-center gap-1.5 font-mono text-[var(--body-tertiary)]">
+                  <span className="size-3 rounded-full border border-[var(--divider)]" style={{ backgroundColor: beforeColor }} />
                   {beforeColor}
                 </span>
-                <span className="flex items-center gap-1.5 font-mono text-[var(--text-body)]">
-                  <span className="size-3 rounded-full border border-[var(--border-subtle)]" style={{ backgroundColor: afterColor }} />
+                <span className="flex items-center gap-1.5 font-mono text-[var(--body-primary)]">
+                  <span className="size-3 rounded-full border border-[var(--divider)]" style={{ backgroundColor: afterColor }} />
                   {afterColor}
                 </span>
-                <span className={changed ? 'text-[var(--accent-text)]' : 'text-[var(--text-faint)]'}>
+                <span className={changed ? 'text-[var(--interactive-link)]' : 'text-[var(--body-placeholder)]'}>
                   {changed ? 'Changed' : 'Same'}
                 </span>
               </div>

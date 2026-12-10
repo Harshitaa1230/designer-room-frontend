@@ -1,4 +1,3 @@
-import { GradientBackground } from '@/components/GradientBackground'
 import { Hero } from '@/components/Hero'
 import { Seo } from '@/components/Seo'
 import { organizationJsonLd, websiteJsonLd } from '@/components/seo-data'
@@ -12,9 +11,8 @@ export function HomePage() {
         jsonLd={{ '@context': 'https://schema.org', '@graph': [organizationJsonLd, websiteJsonLd] }}
       />
 
-      {/* Hero with gradient background */}
-      <div className="relative isolate overflow-hidden">
-        <GradientBackground />
+      {/* Hero */}
+      <div className="bg-white">
         <Hero />
       </div>
     </div>

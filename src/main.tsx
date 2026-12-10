@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')!).render(
     <SessionLoader />
     <AnalyticsNotice />
     <QueryClientProvider client={queryClient}>
-      <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]" aria-hidden="true" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[var(--neutral-background)]" aria-hidden="true" />}>
         <RouterProvider router={router} />
       </Suspense>
     </QueryClientProvider>

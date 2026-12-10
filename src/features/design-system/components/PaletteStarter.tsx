@@ -64,9 +64,9 @@ function makeStarterConfig(
 
 function builtInPresets(): DesignSystemPreset[] {
   const entries: Array<{ name: string; tag: string; color: string; harmonyMode: HarmonyMode; neutralTint: PaletteConfig['neutralTint'] }> = [
-    { name: 'Focused Dashboard', tag: 'dashboard', color: '#396B9A', harmonyMode: 'analogous', neutralTint: 'cool' },
-    { name: 'Warm Commerce', tag: 'ecommerce', color: '#C35D36', harmonyMode: 'complementary', neutralTint: 'warm' },
-    { name: 'Mobile Essentials', tag: 'mobile app', color: '#6254B5', harmonyMode: 'triadic', neutralTint: 'neutral' },
+    { name: 'Focused Dashboard', tag: 'dashboard', color: '#56767D', harmonyMode: 'analogous', neutralTint: 'cool' },
+    { name: 'Warm Commerce', tag: 'ecommerce', color: '#C94300', harmonyMode: 'complementary', neutralTint: 'warm' },
+    { name: 'Mobile Essentials', tag: 'mobile app', color: '#6D6459', harmonyMode: 'triadic', neutralTint: 'neutral' },
   ]
   return entries.map((entry, index) => ({
     id: `starter-${index}`,
@@ -230,7 +230,7 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
         const last = focusable[focusable.length - 1]
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
-      }} className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171717] text-[#F2F2F2] shadow-2xl">
+      }} className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[var(--neutral-black)] text-[var(--heading-primary)] shadow-2xl">
         <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div><h2 id="palette-starter-title" className="text-sm font-semibold">Start a palette</h2><p className="mt-1 text-xs text-white/60">Explore ideas first. Nothing changes until you apply one.</p></div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close palette starter" className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"><X className="size-4" aria-hidden="true" /></button>
@@ -261,10 +261,10 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
           {tab === 'brief' && (
             <div className="grid gap-5 md:grid-cols-[0.9fr_1.1fr]">
               <div className="space-y-3">
-                <label className="block text-xs font-medium">Mood<select value={mood} onChange={(event) => setMood(event.target.value as Mood)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2.5 text-sm"><option value="calm">Calm</option><option value="confident">Confident</option><option value="vibrant">Vibrant</option><option value="warm">Warm</option></select></label>
-                <label className="block text-xs font-medium">Use case<select value={useCase} onChange={(event) => setUseCase(event.target.value as UseCase)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2.5 text-sm">{USE_CASES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-                <label className="block text-xs font-medium">Industry<select value={industry} onChange={(event) => setIndustry(event.target.value as Industry)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2.5 text-sm">{INDUSTRIES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-                <label className="block text-xs font-medium">Accessibility preference<select value={accessibility} onChange={(event) => setAccessibility(event.target.value as AccessibilityPreference)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2.5 text-sm"><option value="standard">Standard</option><option value="high contrast">Higher contrast</option><option value="color blind aware">Color-vision aware</option></select></label>
+                <label className="block text-xs font-medium">Mood<select value={mood} onChange={(event) => setMood(event.target.value as Mood)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm"><option value="calm">Calm</option><option value="confident">Confident</option><option value="vibrant">Vibrant</option><option value="warm">Warm</option></select></label>
+                <label className="block text-xs font-medium">Use case<select value={useCase} onChange={(event) => setUseCase(event.target.value as UseCase)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm">{USE_CASES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+                <label className="block text-xs font-medium">Industry<select value={industry} onChange={(event) => setIndustry(event.target.value as Industry)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm">{INDUSTRIES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+                <label className="block text-xs font-medium">Accessibility preference<select value={accessibility} onChange={(event) => setAccessibility(event.target.value as AccessibilityPreference)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm"><option value="standard">Standard</option><option value="high contrast">Higher contrast</option><option value="color blind aware">Color-vision aware</option></select></label>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
                 <div className="mb-3 flex items-center gap-2 text-xs font-medium"><Sparkles className="size-3.5 text-orange-300" aria-hidden="true" />Suggested palette</div>

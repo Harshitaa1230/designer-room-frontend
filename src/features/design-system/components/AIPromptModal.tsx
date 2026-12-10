@@ -109,7 +109,7 @@ export function AIPromptModal({
           if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
         }}
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171717] text-[#F2F2F2] shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[var(--neutral-black)] text-[var(--heading-primary)] shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
@@ -121,7 +121,7 @@ export function AIPromptModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
           <label htmlFor="ai-prompt-style" className="text-xs font-medium">Prompt style</label>
-          <select id="ai-prompt-style" value={style} onChange={(event) => { setStyle(event.target.value as PromptStyle); setCopied(false) }} className="min-w-56 rounded-lg border border-white/15 bg-[#101010] px-3 py-2 text-xs text-white">
+          <select id="ai-prompt-style" value={style} onChange={(event) => { setStyle(event.target.value as PromptStyle); setCopied(false) }} className="min-w-56 rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2 text-xs text-white">
             {PROMPT_STYLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </div>
@@ -133,7 +133,7 @@ export function AIPromptModal({
             value={draft}
             onChange={(event) => { setDraft(event.target.value); setCopied(false); setCopyError(null) }}
             spellCheck={false}
-            className="h-[min(52vh,34rem)] w-full resize-y rounded-xl border border-white/10 bg-[#101010] p-4 font-mono text-xs leading-relaxed text-white/85 outline-none focus:border-orange-400/60 focus:ring-2 focus:ring-orange-500/20"
+            className="h-[min(52vh,34rem)] w-full resize-y rounded-xl border border-white/10 bg-[var(--neutral-deep-black)] p-4 font-mono text-xs leading-relaxed text-white/85 outline-none focus:border-[var(--brand-primary)]/60 focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           />
           <p className="mt-2 text-[11px] text-white/45">Generated from the current palette at the time this dialog opens.</p>
           {copyError && <p role="alert" className="mt-2 text-xs text-rose-300">{copyError}</p>}

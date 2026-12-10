@@ -11,8 +11,8 @@ const INITIAL_GRADIENT: Gradient = {
   angle: 115,
   colorSpace: 'oklch',
   stops: [
-    { id: 'stop-start', color: '#3159d9', position: 0 },
-    { id: 'stop-end', color: '#e76b4a', position: 100 },
+    { id: 'stop-start', color: '#56767D', position: 0 },
+    { id: 'stop-end', color: '#FF5A00', position: 100 },
   ],
 }
 

@@ -17,7 +17,7 @@ import { PreviewCanvas, type GradientPreviewMode } from '@/features/gradient/com
 import { useGradientStore } from '@/features/gradient/state/useGradientStore'
 import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
 
-const PANEL_CLASS = 'rounded-2xl border border-white/10 bg-[#101010]'
+const PANEL_CLASS = 'rounded-2xl border border-white/10 bg-[var(--neutral-deep-black)]'
 
 function GradientNameField({ name, onCommit }: { name: string; onCommit: (name: string) => void }) {
   const [draft, setDraft] = useState(name)
@@ -102,7 +102,7 @@ export function GradientStudioPage({ embedded = false }: { embedded?: boolean })
   }, [])
 
   return (
-    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[#080808] px-4 pb-10 text-white sm:px-6 lg:px-10`}>
+    <main className={`${embedded ? 'h-full min-h-0 overflow-y-auto' : 'min-h-dvh'} bg-[var(--neutral-background)] px-4 pb-10 text-white sm:px-6 lg:px-10`}>
       <Seo title="Gradient Studio · Designers Room" description="Build and tune color gradients in Gradient Studio." noindex />
       <header className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 border-b border-white/8 py-4 sm:py-5">
         <div className="flex min-w-0 items-center gap-3">

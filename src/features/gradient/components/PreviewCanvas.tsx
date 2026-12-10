@@ -16,7 +16,7 @@ export function PreviewCanvas({
   const declarations = toCSS(gradient)
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#101010]">
+    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[var(--neutral-deep-black)]">
       <div className="flex items-center justify-between border-b border-white/8 px-4 py-3 sm:px-5">
         <div>
           <h2 className="text-sm font-medium text-white">Live preview</h2>
@@ -32,7 +32,7 @@ export function PreviewCanvas({
           {mode === 'dark' ? 'Light backdrop' : 'Dark backdrop'}
         </button>
       </div>
-      <div className={`p-4 sm:p-6 ${mode === 'dark' ? 'bg-[#08090d]' : 'bg-[#f3f3f1]'}`}>
+      <div className={`p-4 sm:p-6 ${mode === 'dark' ? 'bg-[var(--neutral-deep-black)]' : 'bg-[var(--neutral-background)]'}`}>
         <style>{`.gradient-preview-surface { ${declarations} }`}</style>
         <div
           className="gradient-preview-surface flex min-h-[300px] items-end overflow-hidden rounded-xl border border-black/10 p-5 shadow-2xl sm:min-h-[400px] sm:p-8"
