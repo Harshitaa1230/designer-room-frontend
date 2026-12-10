@@ -1,5 +1,6 @@
 import { Hero } from '@/components/Hero'
 import { ToolsShowcaseSection } from '@/components/ToolsShowcaseSection'
+import { WorkflowSection } from '@/components/WorkflowSection'
 import { Seo } from '@/components/Seo'
 import { organizationJsonLd, websiteJsonLd } from '@/components/seo-data'
 
@@ -17,6 +18,7 @@ export function HomePage() {
         <Hero />
       </div>
       <ToolsShowcaseSection />
+      <WorkflowSection />
     </div>
   )
 }
