@@ -1,4 +1,5 @@
 import { Hero } from '@/components/Hero'
+import { ToolsShowcaseSection } from '@/components/ToolsShowcaseSection'
 import { Seo } from '@/components/Seo'
 import { organizationJsonLd, websiteJsonLd } from '@/components/seo-data'
 
@@ -15,6 +16,7 @@ export function HomePage() {
       <div className="bg-white">
         <Hero />
       </div>
+      <ToolsShowcaseSection />
     </div>
   )
 }
