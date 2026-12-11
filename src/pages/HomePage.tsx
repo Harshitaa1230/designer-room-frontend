@@ -1,5 +1,4 @@
 import { Hero } from '@/components/Hero'
-import { ToolsShowcaseSection } from '@/components/ToolsShowcaseSection'
 import { WorkflowSection } from '@/components/WorkflowSection'
 import { PlatformHighlightsSection } from '@/components/PlatformHighlightsSection'
 import { Seo } from '@/components/Seo'
@@ -20,7 +19,6 @@ export function HomePage() {
       </div>
       <PlatformHighlightsSection />
       <WorkflowSection />
-      <ToolsShowcaseSection />
     </div>
   )
 }

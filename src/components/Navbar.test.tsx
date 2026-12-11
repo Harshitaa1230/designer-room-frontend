@@ -16,13 +16,13 @@ describe('Navbar', () => {
     useAuthStore.getState().reset()
   })
 
-  it('shows the brand and a single Try It Now CTA into the craftroom', () => {
+  it('shows the brand and a single Try It Now CTA through sign-in to the craftroom', () => {
     renderNavbar()
 
     expect(screen.getByRole('link', { name: /designers room/i })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: /try it now/i })).toHaveAttribute(
       'href',
-      '/craftroom',
+      '/login?redirect=%2Fcraftroom',
     )
   })
 

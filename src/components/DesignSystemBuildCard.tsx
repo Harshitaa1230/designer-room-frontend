@@ -9,6 +9,17 @@ const content = {
   steps: ['Color', 'Type', 'Spacing', 'Assemble', 'Export'],
   chips: ['System tokens', 'Developer-ready', 'Consistent across screens', 'Ready for AI handoff'],
   colors: ['#FFF3EB', '#FFE1CC', '#FFC399', '#FFA466', '#FF8533', '#FF5A00', '#D94C00', '#B33F00', '#8C3100', '#662400'],
+  colorSteps: ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  colorPreview: {
+    title: 'Palette preview',
+    eyebrow: 'DESIGNERS ROOM',
+    action: 'Explore',
+    token: 'Brand / Primary',
+    hex: '#FF5A00',
+    scaleLabel: 'ORANGE · 10 STEPS',
+    rolesLabel: 'Semantic roles',
+    contrast: 'AA 4.8:1',
+  },
   roles: [
     { label: 'Surface', index: 0, order: 0 },
     { label: 'Primary', index: 5, order: 1 },
@@ -24,6 +35,14 @@ const content = {
   ],
   typeSample: 'Aa',
   typeLabels: ['Sora · Heading', 'Manrope · Heading'],
+  typePreview: {
+    eyebrow: 'STUDIO NOTES · 01',
+    sora: 'Make room for good ideas.',
+    manrope: 'Make room for good ideas.',
+    description: 'A considered type scale brings clarity to every screen.',
+    specimenLabel: 'DISPLAY / 48',
+    bodyLabel: 'BODY / 16',
+  },
   spacing: [4, 8, 16, 24, 40],
   componentTags: ['color.primary', 'type.h1', 'radius.md', 'space.16', 'color.focus'],
   code: [
@@ -71,10 +90,11 @@ function CheckMark() {
   return <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.2 2.8 2.7 6.2-6.3" /></svg>
 }
 
-function CodeLine({ line }: { line: string }) {
+function CodeLine({ line, index }: { line: string; index: number }) {
+  const style = { animationDelay: `${400 + index * 110}ms` }
   const property = line.match(/^(\s*)(--[^:]+)(:)(.*?)(;?)$/)
-  if (!property) return <code>{line}{'\n'}</code>
-  return <code><span className="ds-code-punctuation">{property[1]}</span><span className="ds-code-property">{property[2]}{property[3]}</span><span className="ds-code-value">{property[4]}</span><span className="ds-code-punctuation">{property[5]}</span>{'\n'}</code>
+  if (!property) return <code style={style}>{line}{'\n'}</code>
+  return <code style={style}><span className="ds-code-punctuation">{property[1]}</span><span className="ds-code-property">{property[2]}{property[3]}</span><span className="ds-code-value">{property[4]}</span><span className="ds-code-punctuation">{property[5]}</span>{'\n'}</code>
 }
 
 function MiniInterface({ exportMode = false }: { exportMode?: boolean }) {
@@ -104,20 +124,44 @@ function MiniInterface({ exportMode = false }: { exportMode?: boolean }) {
 function ColorScene() {
   return <div className="ds-color-scene">
     <div className="ds-base-swatch" />
+    <div className="ds-color-specimen">
+      <div className="ds-color-specimen__header"><span>{content.colorPreview.title}</span><i>↗</i></div>
+      <div className="ds-color-specimen__surface">
+        <div className="ds-color-specimen__brand"><i />{content.colorPreview.eyebrow}</div>
+        <strong>Make it yours.</strong>
+        <div className="ds-color-specimen__lines"><i /><i /></div>
+        <span className="ds-color-specimen__button">{content.colorPreview.action}<b>→</b></span>
+      </div>
+      <div className="ds-color-specimen__token"><span>{content.colorPreview.token}</span><b>{content.colorPreview.hex}</b></div>
+    </div>
+    <div className="ds-palette-heading"><div><strong>Orange</strong><span>{content.colorPreview.scaleLabel}</span></div><i>10 tones</i></div>
     <div className="ds-swatch-row">
       {content.colors.map((color, index) => <div className="ds-color-step" key={color} style={{ '--step-color': color, '--step-index': index } as CSSProperties} />)}
     </div>
+    <div className="ds-color-step-labels">{content.colorSteps.map((step) => <span key={step}>{step}</span>)}</div>
+    <div className="ds-role-heading">{content.colorPreview.rolesLabel}<span>4 mapped</span></div>
     <div className="ds-role-row">
       {content.roles.map((role) => <span className="ds-role" key={role.label} style={{ '--role-index': role.index, '--role-order': role.order } as CSSProperties}>{role.label}<i /></span>)}
     </div>
-    <div className="ds-aa-badge"><CheckMark /> AA&nbsp; 4.8:1</div>
+    <div className="ds-aa-badge"><CheckMark /> {content.colorPreview.contrast}</div>
     <div className="ds-color-bar" />
   </div>
 }
 
 function TypeScene() {
   return <div className="ds-type-scene">
-    <div className="ds-type-tile"><span className="ds-aa-sora">{content.typeSample}</span><span className="ds-aa-manrope">{content.typeSample}</span><b>{content.typeLabels[0]}</b><i>{content.typeLabels[1]}</i></div>
+    <div className="ds-type-tile">
+      <div className="ds-type-tile__top"><span className="ds-type-tile__mark">DR</span><span>{content.typePreview.eyebrow}</span><i>↗</i></div>
+      <div className="ds-type-tile__display"><span className="ds-aa-sora">{content.typeSample}</span><span className="ds-aa-manrope">{content.typeSample}</span></div>
+      <div className="ds-type-tile__copy">
+        <small className="ds-type-tile__sora-label">{content.typeLabels[0]} · {content.typePreview.specimenLabel}</small>
+        <small className="ds-type-tile__manrope-label">{content.typeLabels[1]} · {content.typePreview.specimenLabel}</small>
+        <strong className="ds-type-tile__sora-title">{content.typePreview.sora}</strong>
+        <strong className="ds-type-tile__manrope-title">{content.typePreview.manrope}</strong>
+        <p>{content.typePreview.description}</p>
+      </div>
+      <div className="ds-type-tile__footer"><span>{content.typePreview.bodyLabel}</span><span>Aa&nbsp; Bb&nbsp; Cc</span></div>
+    </div>
     <div className="ds-type-ladder">
       {content.typeRows.map((row, index) => <div className={`ds-type-row ds-type-row--${row.className}`} key={row.sample} style={{ '--row-index': index } as CSSProperties}>
         <span>{row.sample}</span><small>{row.size}</small><i />
@@ -145,7 +189,7 @@ function ExportScene() {
   return <div className="ds-export-scene">
     <MiniInterface exportMode />
     <div className="ds-code-panel">
-      <pre>{content.code.map((line) => <CodeLine line={line} key={line} />)}<i /></pre>
+      <pre>{content.code.map((line, index) => <CodeLine line={line} index={index} key={line} />)}<i /></pre>
       <div className="ds-exported">{content.exported}</div>
     </div>
   </div>
@@ -206,7 +250,7 @@ export function DesignSystemBuildCard({ accent = 'orange' }: DesignSystemBuildCa
 
   const litChips = reducedMotion ? 4 : Math.max(0, stage)
 
-  return <article className="platform-highlights__right ds-build-card" aria-labelledby="platform-highlights-title" style={variables as CSSProperties} data-accent={accent}>
+  return <article className="platform-highlights__right ds-build-card" aria-labelledby="ds-build-card-title" style={variables as CSSProperties} data-accent={accent}>
     <p className="ds-sr-only">{content.accessibleDescription}</p>
     <div className={`ds-stage${hovered || !tabVisible || !inView ? ' is-paused' : ''}${reducedMotion ? ' is-static' : ''}`} ref={stageRef} aria-hidden="true" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
       <div className="ds-canvas" style={{ '--timeline-progress': progress } as CSSProperties}>
@@ -232,7 +276,7 @@ export function DesignSystemBuildCard({ accent = 'orange' }: DesignSystemBuildCa
       </div>
     </div>
     <div className="ds-heading-block">
-      <h2 id="platform-highlights-title">{content.heading}</h2>
+      <h2 id="ds-build-card-title">{content.heading}</h2>
       <p>{content.description}</p>
     </div>
   </article>

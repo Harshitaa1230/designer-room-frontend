@@ -5,7 +5,8 @@ import './Hero.css'
 
 const LANDING_CONTENT = {
   brand: {title: 'Design', academy: 'Meets', headline: 'Engineering' },
-  signup: 'Try It Now',
+  navSignup: 'Try It Now',
+  signup: 'Craftroom',
   liveBadge: 'BETA',
   profile: { name: 'Designers Room', handle: '@DesignersRoom', followers: '940 Followers' },
   logos: ['Color Studio', 'Gradient Studio', 'Typography Studio', 'Layout Studio',
@@ -25,8 +26,8 @@ function ReferenceNavbar() {
       <Link className="hero-logo" to="/" aria-label="Designers Room home">
         <img src={logo} alt="Designers Room" className="hero-logo-img" />
       </Link>
-      <Link className="hero-signup hero-signup--nav cta-slide-hover" to="/login">
-        <CtaSlideLabel text={LANDING_CONTENT.signup} />
+      <Link className="hero-signup hero-signup--nav cta-slide-hover" to="/login?redirect=%2Fcraftroom">
+        <CtaSlideLabel text={LANDING_CONTENT.navSignup} />
       </Link>
     </header>
   )
@@ -139,7 +140,7 @@ export function Hero() {
               <LiveIcon />
             </div>
             <p>{LANDING_CONTENT.description}</p>
-            <Link className="hero-signup hero-signup--bottom cta-slide-hover" to="/login">
+            <Link className="hero-signup hero-signup--bottom cta-slide-hover" to="/craftroom">
               <CtaSlideLabel text={LANDING_CONTENT.signup} />
             </Link>
           </div>

@@ -1,0 +1,261 @@
+.platform-highlights__left.platform-highlights__left--component { grid-template-rows: auto minmax(228px, 1fr); }
+.platform-highlight-card.platform-highlight-card--component {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(16px, 2vw, 28px);
+  overflow: visible;
+  padding: clamp(20px, 2.4vw, 40px);
+  background: #fff;
+  color: #14171f;
+}
+.component-creation__heading { position: relative; z-index: 1; }
+.component-creation__heading h3 {
+  margin: 0;
+  color: #14171f;
+  font-family: 'Sora', 'Manrope', system-ui, sans-serif;
+  font-size: clamp(20px, 1.9vw, 32px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.component-creation__heading p {
+  max-width: 26em;
+  margin: 9px 0 0;
+  color: #5b6275;
+  font-family: 'Sora', 'Manrope', system-ui, sans-serif;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.55;
+}
+.component-creation__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.component-creation__stage-wrap { width: 100%; container-type: inline-size; }
+.component-stage {
+  --u: calc(100cqw / 520);
+  --c100: #FFE1CC;
+  --c400: #FF8533;
+  --c500: #FF5A00;
+  --c600: #D94C00;
+  --ink: #14171F;
+  --muted: #8A8A8A;
+  --ok: #2FBF71;
+  position: relative;
+  width: 100%;
+  height: calc(var(--u) * 250);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 20);
+  background: #F7F3EE;
+  color: var(--ink);
+  font-family: 'Sora', 'Manrope', system-ui, sans-serif;
+}
+.component-stage::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: radial-gradient(circle, #D9D2C8 1.2px, transparent 1.6px);
+  background-size: calc(var(--u) * 16) calc(var(--u) * 16);
+  content: '';
+  mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+.component-stage__content { position: absolute; z-index: 1; inset: 0; }
+.component-stage.is-paused *, .component-stage.is-static * { animation-play-state: paused !important; }
+
+/* Status and inspector */
+.component-status {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--u) * 14);
+  left: calc(var(--u) * 16);
+  display: inline-flex;
+  min-height: calc(var(--u) * 25);
+  align-items: center;
+  gap: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 10);
+  border: 1px solid #eee;
+  border-radius: calc(var(--u) * 999);
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(var(--u) * 11);
+  white-space: nowrap;
+}
+.component-status > i, .component-tag > i {
+  display: block;
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  flex: 0 0 auto;
+  background: var(--c500);
+  transform: rotate(45deg);
+}
+.component-inspector {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 14);
+  left: calc(var(--u) * 392);
+  display: flex;
+  width: calc(var(--u) * 112);
+  flex-direction: column;
+  gap: calc(var(--u) * 7);
+  padding: calc(var(--u) * 9);
+  border: 1px solid #eee;
+  border-radius: calc(var(--u) * 12);
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(var(--u) * 10);
+}
+.component-inspector > div { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: calc(var(--u) * 5); }
+.component-inspector > div > span { color: #6f727a; }
+.component-inspector b { display: inline-flex; min-width: 0; align-items: center; gap: calc(var(--u) * 4); font-size: inherit; font-weight: 500; white-space: nowrap; }
+.component-inspector b > i { width: calc(var(--u) * 7); height: calc(var(--u) * 7); flex: 0 0 auto; border: 1px solid #e8e8e8; border-radius: 50%; }
+.component-stage[data-stage='card']:not(.is-static) .component-inspector { animation: component-inspector-out 180ms ease 400ms forwards; }
+@keyframes component-inspector-out { to { opacity: 0; } }
+
+/* Frame drawing and button styling */
+.component-empty-frame, .component-shape { position: absolute; left: calc(var(--u) * 160); top: calc(var(--u) * 97); width: calc(var(--u) * 200); height: calc(var(--u) * 56); }
+.component-empty-frame {
+  border: calc(var(--u) * 1.5) dashed #ffc399;
+  border-radius: calc(var(--u) * 4);
+  opacity: 0;
+  animation: component-frame-in 160ms ease 40ms forwards, component-frame-out 180ms ease 1700ms forwards;
+}
+@keyframes component-frame-in { to { opacity: 1; } }
+@keyframes component-frame-out { to { opacity: 0; } }
+.component-shape { z-index: 2; display: grid; place-items: center; border: calc(var(--u) * 1.5) solid transparent; border-radius: 0; background: transparent; color: #fff; }
+.component-shape--draw { border-color: var(--c500); clip-path: inset(0 100% 0 0); animation: component-shape-draw 900ms cubic-bezier(.22, 1, .36, 1) 800ms forwards; }
+@keyframes component-shape-draw { to { clip-path: inset(0); } }
+.component-size-pill {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--u) * 158);
+  left: calc(var(--u) * 361);
+  padding: calc(var(--u) * 5) calc(var(--u) * 8);
+  border: 1px solid #eee;
+  border-radius: calc(var(--u) * 999);
+  background: #fff;
+  color: #4c4f56;
+  font-size: calc(var(--u) * 10);
+  opacity: 0;
+  animation: component-pop-in 220ms cubic-bezier(.22, 1, .36, 1) 800ms forwards;
+}
+.component-handles { position: absolute; z-index: 3; top: calc(var(--u) * 97); left: calc(var(--u) * 160); width: calc(var(--u) * 200); height: calc(var(--u) * 56); opacity: 0; animation: component-pop-in 180ms ease 1700ms forwards; }
+.component-handles > i { position: absolute; width: calc(var(--u) * 6); height: calc(var(--u) * 6); border: calc(var(--u) * 1.5) solid var(--c500); background: #fff; }
+.component-handles > i:nth-child(1) { top: calc(var(--u) * -3); left: calc(var(--u) * -3); }
+.component-handles > i:nth-child(2) { top: calc(var(--u) * -3); right: calc(var(--u) * -3); }
+.component-handles > i:nth-child(3) { bottom: calc(var(--u) * -3); left: calc(var(--u) * -3); }
+.component-handles > i:nth-child(4) { right: calc(var(--u) * -3); bottom: calc(var(--u) * -3); }
+@keyframes component-pop-in { to { opacity: 1; transform: scale(1); } }
+.component-style-scene .component-shape--style { border-color: var(--c500); border-radius: 0; background: transparent; animation: component-radius 600ms cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes component-radius { to { border-radius: calc(var(--u) * 14); } }
+.component-shape--style::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c500);
+  content: '';
+  clip-path: inset(0 100% 0 0);
+  animation: component-fill 500ms ease 900ms forwards;
+}
+@keyframes component-fill { to { clip-path: inset(0); } }
+.component-shape--style > span {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: calc(var(--u) * 15);
+  font-weight: 600;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: component-type 660ms steps(11, end) 1300ms forwards;
+}
+@keyframes component-type { to { clip-path: inset(0); } }
+.component-style-scene .component-handles { top: calc(var(--u) * 97); left: calc(var(--u) * 160); opacity: 1; animation: component-handles-out 200ms ease 1800ms forwards; }
+.component-radius-handle {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--u) * 111);
+  left: calc(var(--u) * 171);
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  border: calc(var(--u) * 1.5) solid var(--c500);
+  border-radius: 50%;
+  background: #fff;
+  animation: component-radius-handle-out 200ms ease 1800ms forwards;
+}
+@keyframes component-handles-out { to { opacity: 0; } }
+@keyframes component-radius-handle-out { to { opacity: 0; transform: scale(.7); } }
+
+/* Interactive button variants */
+.component-shape--variant {
+  border-color: var(--c500);
+  border-radius: calc(var(--u) * 14);
+  background: var(--c500);
+  font-size: calc(var(--u) * 15);
+  font-weight: 600;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.component-stage[data-stage='variants'][data-variant='hover'] .component-shape--variant { transform: translateY(calc(var(--u) * -3)); background: var(--c400); box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 22) rgba(255, 90, 0, .3); }
+.component-stage[data-stage='variants'][data-variant='pressed'] .component-shape--variant { transform: scale(.96); background: var(--c600); box-shadow: none; }
+.component-stage[data-stage='variants'][data-variant='disabled'] .component-shape--variant { border-color: #e5e5e5; background: #e5e5e5; color: #a0a0a0; box-shadow: none; }
+.component-ripple { position: absolute; z-index: 0; width: calc(var(--u) * 60); height: calc(var(--u) * 60); border-radius: 50%; background: #fff; opacity: 0; transform: scale(0); pointer-events: none; }
+.component-stage[data-stage='variants'][data-variant='pressed'] .component-ripple { animation: component-ripple 500ms ease-out forwards; }
+@keyframes component-ripple { 25% { opacity: .25; } to { opacity: 0; transform: scale(1); } }
+
+/* Card morph, contents and component props */
+.component-stage[data-stage='card'] .component-stage__content { animation: component-loop-reset 500ms ease 2500ms forwards; }
+@keyframes component-loop-reset { to { opacity: 0; } }
+.component-shape--morph { overflow: visible; border-color: var(--c500); border-radius: calc(var(--u) * 14); background: var(--c500); font-size: calc(var(--u) * 15); font-weight: 600; animation: component-card-morph 400ms cubic-bezier(.22, 1, .36, 1) 400ms forwards; }
+@keyframes component-card-morph {
+  to { width: calc(var(--u) * 220); height: calc(var(--u) * 190); border: 1px solid #eee; border-radius: calc(var(--u) * 18); background: #fff; box-shadow: 0 calc(var(--u) * 12) calc(var(--u) * 30) rgba(0, 0, 0, .1); transform: translate(calc(var(--u) * -10), calc(var(--u) * -75)); }
+}
+.component-morph-label { animation: component-label-out 180ms ease 350ms forwards; }
+@keyframes component-label-out { to { opacity: 0; } }
+.component-card-content { position: absolute; inset: 0; color: var(--ink); text-align: left; opacity: 0; animation: component-card-content-in 1ms steps(1, end) 800ms forwards; }
+@keyframes component-card-content-in { to { opacity: 1; } }
+.component-card-image, .component-card-content > b, .component-card-line, .component-card-button { position: absolute; left: calc(var(--u) * 12); opacity: 0; transform: translateY(calc(var(--u) * 12)); }
+.component-card-image { top: calc(var(--u) * 12); display: grid; width: calc(100% - var(--u) * 24); height: calc(var(--u) * 80); place-items: center; border-radius: calc(var(--u) * 12); background: linear-gradient(135deg, var(--c100), #ffc399); animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 800ms forwards; }
+.component-card-image svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.component-card-content > b { top: calc(var(--u) * 100); font-size: calc(var(--u) * 15); font-weight: 600; white-space: nowrap; animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 950ms forwards; }
+.component-card-line { height: calc(var(--u) * 7); border-radius: 99px; background: #ece7e0; }
+.component-card-line--long { top: calc(var(--u) * 127); width: 80%; animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 1100ms forwards; }
+.component-card-line--short { top: calc(var(--u) * 141); width: 55%; animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 1250ms forwards; }
+.component-card-button { top: calc(var(--u) * 148); display: grid; width: calc(var(--u) * 100); height: calc(var(--u) * 30); place-items: center; border-radius: calc(var(--u) * 10); background: var(--c500); color: #fff; font-size: calc(var(--u) * 10); animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 1400ms forwards; }
+@keyframes component-card-item { to { opacity: 1; transform: translateY(0); } }
+.component-prop-connector { position: absolute; z-index: 1; top: calc(var(--u) * 78); left: calc(var(--u) * 370); width: calc(var(--u) * 24); height: calc(var(--u) * 74); overflow: visible; }
+.component-prop-connector path { fill: none; stroke: #c9c4bc; stroke-width: 1; stroke-dasharray: 3 3; stroke-dashoffset: 80; animation: component-dash-in 400ms ease 1600ms forwards; }
+@keyframes component-dash-in { to { stroke-dashoffset: 0; } }
+.component-props { position: absolute; z-index: 2; top: calc(var(--u) * 88); left: calc(var(--u) * 392); display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
+.component-props > span { display: inline-flex; min-height: calc(var(--u) * 24); align-items: center; padding: 0 calc(var(--u) * 9); border: 1px solid #eee; border-radius: calc(var(--u) * 999); background: #fff; color: #383b42; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(var(--u) * 10); white-space: nowrap; opacity: 0; transform: scale(.8); }
+.component-props > span:first-child { animation: component-prop-in 250ms cubic-bezier(.22, 1, .36, 1) 1600ms forwards; }
+.component-props > span:last-child { animation: component-prop-in 250ms cubic-bezier(.22, 1, .36, 1) 1750ms forwards; }
+@keyframes component-prop-in { to { opacity: 1; transform: scale(1); } }
+.component-tag { position: absolute; z-index: 3; top: calc(var(--u) * 2); left: calc(var(--u) * 150); display: inline-flex; min-height: calc(var(--u) * 20); align-items: center; gap: calc(var(--u) * 7); padding: 0 calc(var(--u) * 9); border-radius: calc(var(--u) * 8); background: #fff1e8; color: var(--c600); font-size: calc(var(--u) * 11); font-weight: 600; opacity: 0; transform: translateY(calc(var(--u) * 5)); animation: component-prop-in 250ms cubic-bezier(.22, 1, .36, 1) 2000ms forwards; }
+.component-tag > i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); background: var(--c500); transform: rotate(45deg); }
+.component-ghost-cursor { position: absolute; z-index: 5; top: 0; left: 0; width: calc(var(--u) * 16); height: calc(var(--u) * 20); overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .16)); transform: translate3d(calc(var(--cursor-x) * var(--u)), calc(var(--cursor-y) * var(--u)), 0); transition: transform 100ms cubic-bezier(.65, 0, .35, 1), opacity 180ms ease; }
+.component-stage[data-stage='card'] .component-ghost-cursor, .component-stage.is-static .component-ghost-cursor { opacity: 0; }
+.component-stage.is-static .component-shape--morph, .component-shape--morph.is-card { width: calc(var(--u) * 220); height: calc(var(--u) * 190); border: 1px solid #eee; border-radius: calc(var(--u) * 18); background: #fff; box-shadow: 0 calc(var(--u) * 12) calc(var(--u) * 30) rgba(0, 0, 0, .1); transform: translate(calc(var(--u) * -10), calc(var(--u) * -75)); }
+.component-stage.is-static .component-card-content { animation: none !important; opacity: 1; }
+.component-stage.is-static .component-card-image, .component-stage.is-static .component-card-content > b, .component-stage.is-static .component-card-line, .component-stage.is-static .component-card-button { opacity: 1; transform: none; }
+.component-stage.is-static .component-props > span, .component-stage.is-static .component-tag { opacity: 1; transform: none; }
+.component-stage.is-static .component-prop-connector path { stroke-dashoffset: 0; }
+
+@media (max-width: 639px) {
+  .platform-highlights__left.platform-highlights__left--component { grid-template-rows: auto auto; }
+  .component-creation__heading h3 { font-size: 22px; }
+  .component-inspector { display: none; }
+  .component-stage[data-stage='card'] .component-props { top: calc(var(--u) * 214); left: calc(var(--u) * 150); gap: calc(var(--u) * 3); }
+  .component-stage[data-stage='card'] .component-props > span { min-height: calc(var(--u) * 16); width: max-content; }
+  .component-stage[data-stage='card'] .component-prop-connector { top: calc(var(--u) * 198); left: calc(var(--u) * 238); width: calc(var(--u) * 18); height: calc(var(--u) * 18); transform: rotate(90deg); transform-origin: left top; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .component-stage.is-static *, .component-stage.is-static *::before, .component-stage.is-static *::after { animation: none !important; transition: none !important; }
+  .component-stage.is-static .component-stage__content { opacity: 1 !important; }
+  .component-stage.is-static .component-inspector, .component-stage.is-static .component-ghost-cursor { display: none; }
+  .component-stage.is-static .component-card-content { animation: none !important; opacity: 1; }
+}
