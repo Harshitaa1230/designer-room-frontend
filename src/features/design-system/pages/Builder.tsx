@@ -397,9 +397,13 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
               </div>
               {!readOnly && (
                 <>
+                  <button type="button" onClick={() => usePaletteStore.getState().generateRandomPalette()} className={SUBTLE_BUTTON_CLASS} title="Generate a new complete palette">
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    Generate palette
+                  </button>
                   <button type="button" onClick={() => setStarterOpen(true)} className={SUBTLE_BUTTON_CLASS}>
                     <Sparkles className="size-3.5" aria-hidden="true" />
-                    Start from…
+                    Start from...
                   </button>
                   <button type="button" onClick={() => setAiPromptOpen(true)} className={SUBTLE_BUTTON_CLASS}>
                     <Sparkles className="size-3.5" aria-hidden="true" />

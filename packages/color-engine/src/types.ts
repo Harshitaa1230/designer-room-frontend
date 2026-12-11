@@ -13,6 +13,7 @@ export type HarmonyMode =
   | 'complementary'
   | 'triadic'
   | 'split-complementary'
+  | 'tetradic'
   | 'monochrome'
 export type Visibility = 'private' | 'public' | 'unlisted'
 export type NeutralTint = 'warm' | 'cool' | 'neutral'

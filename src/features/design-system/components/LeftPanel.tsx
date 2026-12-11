@@ -1,6 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Copy } from 'lucide-react'
+import { Check, ChevronDown, Copy, Sparkles } from 'lucide-react'
+import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
+import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
@@ -60,6 +62,7 @@ const HARMONY_OPTIONS: { value: HarmonyMode; label: string; description: string 
   { value: 'complementary', label: 'Complementary', description: 'Pairs the primary with its opposite hue.' },
   { value: 'triadic', label: 'Triadic', description: 'Adds two hues spaced around the color wheel.' },
   { value: 'split-complementary', label: 'Split complementary', description: 'Uses two hues near the primary’s opposite.' },
+  { value: 'tetradic', label: 'Tetradic', description: 'Uses four hues spaced around the color wheel.' },
   { value: 'monochrome', label: 'Monochromatic', description: 'Keeps one hue and varies its lightness.' },
 ]
 
@@ -387,7 +390,20 @@ export function LeftPanel({
           <section className="design-section">
             <div className="design-section__header">
               <h2>Base colors</h2>
-              <span className="design-section__meta">{MANUAL_ROLES.length}</span>
+              <div className="flex items-center gap-2">
+                <span className="design-section__meta">{MANUAL_ROLES.length}</span>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => usePaletteStore.getState().generateRandomPalette()}
+                    className={SUBTLE_BUTTON_CLASS}
+                    title="Generate a new complete palette"
+                  >
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    Generate palette
+                  </button>
+                )}
+              </div>
             </div>
             <div className="design-manual-list">
               {MANUAL_ROLES.map((item) => {

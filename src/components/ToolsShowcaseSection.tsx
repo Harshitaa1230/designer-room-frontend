@@ -2,27 +2,23 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import './ToolsShowcaseSection.css'
 
 const SECTION_CONTENT = {
-  wordmark: "Designer's Room",
+  wordmark: 'Feature Expansion',
   tools: [
-    { label: 'Gradient Studio', color: '#5ED9C4', icon: 'gradient' },
-    { label: 'Typography', color: '#B9B6F5', icon: 'type' },
-    { label: 'Spacing', color: '#F8C9A8', icon: 'spacing' },
-    { label: 'Effects', color: '#F6B8D2', icon: 'effects' },
-    { label: 'Components', color: '#A9CBF7', icon: 'components' },
-    { label: 'Export', color: '#FFE29A', icon: 'export' },
-  ],
+    { label: 'Component Building', color: '#5ED9C4', icon: 'color_studio' },
+    { label: 'Visual QA', color: '#B9B6F5', icon: 'gradient_studio' },
+    { label: 'Responsive Testing', color: '#F8C9A8', icon: 'typography_studio' },
+    { label: 'Community', color: '#F6B8D2', icon: 'layout_studio' }
+  ]
 } as const
 
 type ToolIconName = (typeof SECTION_CONTENT.tools)[number]['icon']
 
 function ToolIcon({ name }: { name: ToolIconName }) {
   const paths: Record<ToolIconName, ReactNode> = {
-    gradient: <path d="M4 18 20 6M5 7h.01M12 12h.01M19 17h.01" />,
-    type: <path d="M5 6h14M12 6v12m-4 0h8" />,
-    spacing: <path d="M5 6h14M8 12h8m-11 6h14M5 4v4m14-4v4M5 16v4m14-4v4" />,
-    effects: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm6 11 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z" />,
-    components: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
-    export: <path d="M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6" />,
+    color_studio: <path d="M4 18 20 6M5 7h.01M12 12h.01M19 17h.01" />,
+    gradient_studio: <path d="M5 6h14M12 6v12m-4 0h8" />,
+    typography_studio: <path d="M5 6h14M8 12h8m-11 6h14M5 4v4m14-4v4M5 16v4m14-4v4" />,
+    layout_studio: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm6 11 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z" />,
   }
 
   return (
@@ -36,15 +32,15 @@ function ToolIcon({ name }: { name: ToolIconName }) {
 function wheelPosition(offset: number) {
   const distance = Math.abs(offset)
   if (distance === 0) {
-    return { x: '0em', y: '0em', rotate: '0deg', opacity: 1, blur: '0px', scale: 1 }
+    return { x: '0em', y: '0em', rotate: '0deg', opacity: 1, blur: '0px', scale: 1, zIndex: 3 }
   }
   if (distance === 1) {
-    return { x: '0.7em', y: `${offset * 2.6}em`, rotate: `${offset * -12}deg`, opacity: 0.5, blur: '0.3px', scale: 0.92 }
+    return { x: '0.5em', y: `${offset * 3.4}em`, rotate: `${offset * -4}deg`, opacity: 0.6, blur: '0px', scale: 0.92, zIndex: 2 }
   }
   if (distance === 2) {
-    return { x: '2.2em', y: `${offset * 2.5}em`, rotate: `${offset * -10}deg`, opacity: 0.25, blur: '1px', scale: 0.84 }
+    return { x: '1.2em', y: `${offset * 3.2}em`, rotate: `${offset * -3.5}deg`, opacity: 0.3, blur: '1px', scale: 0.84, zIndex: 1 }
   }
-  return { x: '3.5em', y: `${offset * 2.5}em`, rotate: `${offset * -7}deg`, opacity: 0, blur: '1.5px', scale: 0.8 }
+  return { x: '2em', y: `${offset * 3.2}em`, rotate: `${offset * -3.5}deg`, opacity: 0, blur: '1.5px', scale: 0.8, zIndex: 0 }
 }
 
 export function ToolsShowcaseSection() {
@@ -98,6 +94,7 @@ export function ToolsShowcaseSection() {
                     '--wheel-opacity': position.opacity,
                     '--wheel-blur': position.blur,
                     '--wheel-scale': position.scale,
+                    '--wheel-z-index': position.zIndex,
                     '--tile-color': tool.color,
                   } as CSSProperties}
                 >

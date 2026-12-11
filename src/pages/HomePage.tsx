@@ -1,6 +1,7 @@
 import { Hero } from '@/components/Hero'
 import { ToolsShowcaseSection } from '@/components/ToolsShowcaseSection'
 import { WorkflowSection } from '@/components/WorkflowSection'
+import { PlatformHighlightsSection } from '@/components/PlatformHighlightsSection'
 import { Seo } from '@/components/Seo'
 import { organizationJsonLd, websiteJsonLd } from '@/components/seo-data'
 
@@ -17,8 +18,9 @@ export function HomePage() {
       <div className="bg-white">
         <Hero />
       </div>
-      <ToolsShowcaseSection />
+      <PlatformHighlightsSection />
       <WorkflowSection />
+      <ToolsShowcaseSection />
     </div>
   )
 }

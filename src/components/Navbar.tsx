@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
-import arrow from '@/assets/icon/arrow.svg'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth'
+import { CtaSlideLabel } from '@/components/CtaSlideLabel'
 
 export const CRAFTROOM_EXPORT_EVENT = 'craftroom:open-export'
 
@@ -69,18 +69,16 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(CRAFTROOM_EXPORT_EVENT))}
-              className="btn-3d btn-3d--nav inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
+              className="btn-3d btn-3d--nav cta-slide-hover inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
             >
-              Export
-              <img src={arrow} alt="" aria-hidden="true" className="invert" />
+              <CtaSlideLabel text="Export" />
             </button>
           ) : (
             <Link
               to="/craftroom"
-              className="btn-3d btn-3d--nav inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
+              className="btn-3d btn-3d--nav cta-slide-hover inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
             >
-              Try It Now
-              <img src={arrow} alt="" aria-hidden="true" className="invert" />
+              <CtaSlideLabel text="Try It Now" />
             </Link>
           )}
         </div>

@@ -7,10 +7,10 @@ const CONTENT = {
   description: 'One connected flow from the first sketch to a validated product. Plan it, ship it and prove it works, all in one place.',
   action: 'Start Building',
   phases: [
-    { title: 'Design', description: 'Wireframes to polished UI', icon: 'chat', avatar: 'https://randomuser.me/api/portraits/women/44.jpg', avatarAlt: 'Design team member' },
-    { title: 'Build', description: 'Systems, components and tokens', icon: 'build', avatar: 'https://randomuser.me/api/portraits/men/32.jpg', avatarAlt: 'Build team member' },
-    { title: 'Develop', description: 'From design to code', icon: 'check', avatar: 'https://randomuser.me/api/portraits/women/65.jpg', avatarAlt: 'Development team member' },
-    { title: 'Validate', description: 'Prove it matches the design', icon: 'check', avatar: 'https://randomuser.me/api/portraits/men/75.jpg', avatarAlt: 'Quality team member' },
+    { title: 'Design', description: 'Defines The Visual Language', icon: 'chat', avatar: '/workflow/aakash.jpeg', avatarAlt: 'Design team member' },
+    { title: 'Build', description: 'Creates Iconns And UI Components', icon: 'build', avatar: '/workflow/harshita.jpeg', avatarAlt: 'Build team member' },
+    { title: 'Develop', description: 'Turn Designs Into Working Code', icon: 'check', avatar: '/workflow/aman.jpeg', avatarAlt: 'Development team member' },
+    { title: 'Validate', description: 'Test And Verify Quality', icon: 'check', avatar: '/workflow/shrishti.jpeg', avatarAlt: 'Quality team member' },
   ],
 } as const
 

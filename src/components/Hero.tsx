@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
+import { CtaSlideLabel } from '@/components/CtaSlideLabel'
 import './Hero.css'
 
 const LANDING_CONTENT = {
   brand: {title: 'Design', academy: 'Meets', headline: 'Engineering' },
-  nav: ['Templates', 'Success', 'Categories', 'Pricing'],
-  signup: 'Sign Up',
+  signup: 'Try It Now',
   liveBadge: 'BETA',
   profile: { name: 'Designers Room', handle: '@DesignersRoom', followers: '940 Followers' },
   logos: ['Color Studio', 'Gradient Studio', 'Typography Studio', 'Layout Studio',
@@ -21,72 +20,20 @@ stats: [
 } as const
 
 function ReferenceNavbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
-
   return (
     <header className="hero-nav">
       <Link className="hero-logo" to="/" aria-label="Designers Room home">
         <img src={logo} alt="Designers Room" className="hero-logo-img" />
       </Link>
-      <button
-        className="hero-menu-toggle"
-        type="button"
-        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span />
-        <span />
-      </button>
-      <nav className={`hero-nav-links${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
-        {LANDING_CONTENT.nav.map((label, index) => (
-          <a className={index === 0 ? 'is-active' : undefined} href="#hero-logos" key={label}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <Link className="hero-signup hero-signup--nav" to="/login">
-        {LANDING_CONTENT.signup}
+      <Link className="hero-signup hero-signup--nav cta-slide-hover" to="/login">
+        <CtaSlideLabel text={LANDING_CONTENT.signup} />
       </Link>
     </header>
   )
 }
 
-function PenToolIcon() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" fill="none">
-      <defs>
-        <linearGradient id="nib" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#D6E6FC" />
-          <stop offset="1" stopColor="#7FAEEA" />
-        </linearGradient>
-      </defs>
-      <path d="M24 6 H40 L52 30 L32 60 L12 30 Z" fill="url(#nib)" stroke="#6E9BDB" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M32 38 V58" stroke="#4F7FC4" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="32" cy="34" r="4" fill="#fff" stroke="#4F7FC4" strokeWidth="1.5" />
-      <path d="M32 60 C20 62 10 56 4 48" stroke="#8DB6EE" strokeWidth="1" strokeDasharray="3 3" />
-      <rect x="29.5" y="57.5" width="5" height="5" fill="#fff" stroke="#6E9BDB" />
-      <rect x="1.5" y="45.5" width="5" height="5" fill="#fff" stroke="#6E9BDB" />
-    </svg>
-  )
-}
 
-function PresenterIcon() {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="M19 5h12v15H19zM16 11h-7v7h7m3-6-7 7m0 0v8m-4-8v8m4-8 6 2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="8" r="2.2" fill="currentColor" />
-    </svg>
-  )
-}
 
-function BranchArrowIcon() {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="M30 18H7m0 0 8-8m-8 8 8 8M18 18l7-6m-7 6 7 6" stroke="#2A2A2A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 function LiveIcon() {
   return (
@@ -101,7 +48,7 @@ function HeroComposition() {
   return (
     <div className="hero-composition" aria-label="Designers Room design composition">
       <svg className="hero-connector" viewBox="0 0 490 258" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M439 164h30q14 0 14 14v34q0 14-14 14h-89" />
+        <path d="M452 164h17q14 0 14 14v34q0 14-14 14h-89" />
       </svg>
 
       <div className="hero-row1">
@@ -110,7 +57,7 @@ function HeroComposition() {
           <span>{LANDING_CONTENT.brand.title}</span>
         </div>
         <div className="hero-pen-orb hero-pop hero-enter--3" aria-hidden="true">
-          <PenToolIcon />
+          <img src="/icons/design.svg" alt="" />
         </div>
       </div>
 
@@ -118,12 +65,12 @@ function HeroComposition() {
         <span>{LANDING_CONTENT.brand.academy}</span>
       </div>
       <div className="hero-orb hero-sun-orb hero-pop hero-enter--4" aria-hidden="true">
-        <span />
+        <img src="/icons/meets.svg" alt="" />
       </div>
 
       <div className="hero-pill hero-profile-pill hero-enter hero-enter--4" aria-label="Designers Room profile">
         <div className="hero-profile-card">
-          <span className="hero-avatar" aria-hidden="true"><i /></span>
+          <img className="hero-avatar-img" src="/icons/designers-room.svg" alt="" aria-hidden="true" />
           <span className="hero-profile-copy">
             <strong>{LANDING_CONTENT.profile.name}</strong>
             <small>{LANDING_CONTENT.profile.handle}</small>
@@ -133,7 +80,7 @@ function HeroComposition() {
       </div>
 
       <div className="hero-presenter-orb hero-pop hero-enter--5" aria-hidden="true">
-        <PresenterIcon />
+        <img src="/icons/engineering.svg" alt="" />
       </div>
       <div className="hero-pill hero-teach-backbone hero-enter hero-enter--5" aria-hidden="true" />
       <div className="hero-pill hero-teach-pill hero-enter hero-enter--6">
@@ -141,10 +88,10 @@ function HeroComposition() {
       </div>
       <span className="hero-teach-dot" aria-hidden="true" />
       <div className="hero-bottom-orb hero-record-orb hero-pop hero-enter--8" aria-hidden="true">
-        <span />
+        <img src="/icons/Group.svg" alt="" />
       </div>
       <div className="hero-bottom-orb hero-arrow-orb hero-pop hero-enter--9" aria-hidden="true">
-        <BranchArrowIcon />
+        <img src="/icons/white-arrow.svg" alt="" />
       </div>
 
       <span className="hero-decor hero-dot-orange hero-dot--1" aria-hidden="true" />
@@ -192,7 +139,9 @@ export function Hero() {
               <LiveIcon />
             </div>
             <p>{LANDING_CONTENT.description}</p>
-            <Link className="hero-signup hero-signup--bottom" to="/login">{LANDING_CONTENT.signup}</Link>
+            <Link className="hero-signup hero-signup--bottom cta-slide-hover" to="/login">
+              <CtaSlideLabel text={LANDING_CONTENT.signup} />
+            </Link>
           </div>
         </div>
       </div>

@@ -62,11 +62,11 @@
 }
 
 .tools-showcase__wheel {
-  --f: clamp(22px, 2.3vw, 42px);
+  --f: clamp(18px, 1.7vw, 32px);
   font-family: 'Sora', 'Manrope', system-ui, sans-serif;
   position: relative;
   width: min(100%, 18em);
-  height: 14em;
+  height: 20em;
   margin: 0;
   padding: 0;
   font-size: var(--f);
@@ -75,8 +75,10 @@
 
 .tools-showcase__row {
   position: absolute;
+  z-index: var(--wheel-z-index);
   top: 50%;
   left: 0;
+  width: max-content;
   opacity: var(--wheel-opacity);
   filter: blur(var(--wheel-blur));
   transform: translate(var(--wheel-x), calc(-50% + var(--wheel-y))) rotate(var(--wheel-rotate)) scale(var(--wheel-scale));
@@ -99,6 +101,24 @@
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
+}
+
+.tools-showcase__button > span:last-child {
+  display: block;
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tools-showcase__row:not([aria-current='true']) .tools-showcase__button > span:last-child {
+  max-width: 12em;
+}
+
+.tools-showcase__row[aria-current='true'] .tools-showcase__button > span:last-child {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .tools-showcase__button:focus-visible {

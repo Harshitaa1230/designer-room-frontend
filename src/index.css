@@ -335,7 +335,11 @@ html.light .hero::before {
 /* â”€â”€ Tactile 3D buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .btn-3d {
   position: relative;
-  overflow: hidden;
+  width: auto;
+  min-width: fit-content;
+  padding-inline: 20px;
+  white-space: nowrap;
+  overflow: visible;
   border-radius: 999px;
   color: #fff;
   font-weight: 600;
@@ -392,6 +396,8 @@ html.light .hero::before {
   bottom: 0;
   left: 0;
   width: 60%;
+  border-radius: inherit;
+  clip-path: inset(0 round 999px);
   pointer-events: none;
   transform: translateX(-120%) skew(-20deg);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
@@ -402,6 +408,83 @@ html.light .hero::before {
 @keyframes btn-3d-sweep {
   from { transform: translateX(-120%) skew(-20deg); }
   to   { transform: translateX(220%) skew(-20deg); }
+}
+
+/* Sliding CTA label (shared: hero + navbar). Trigger on the interactive parent (.cta-slide-hover).
+   Root cause of previous clipping: the viewport used inline-flex + align-items:center, which vertically
+   centered the 2-line track inside a 1-line viewport and exposed halves of BOTH rows. The viewport must
+   be a simple clipping box (block/inline-block, overflow hidden, fixed line height) with the track
+   starting at the top. */
+.cta-slide-label {
+  --cta-slide-line: 1.2em;
+  --cta-slide-dur: 400ms;
+  --cta-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+  height: var(--cta-slide-line);
+  overflow: hidden;
+  line-height: var(--cta-slide-line);
+  flex: 0 0 auto;
+}
+
+.cta-slide-track {
+  display: block;
+  transition: transform var(--cta-slide-dur) var(--cta-slide-ease);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.cta-slide-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: var(--cta-slide-line);
+  line-height: var(--cta-slide-line);
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+}
+
+.cta-slide-text {
+  display: block;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.cta-slide-arrow {
+  width: 0.8em;
+  height: 0.8em;
+  flex: 0 0 auto;
+  display: block;
+  transition: transform var(--cta-slide-dur) var(--cta-slide-ease);
+}
+
+.cta-slide-hover:hover .cta-slide-track,
+.cta-slide-hover:focus-visible .cta-slide-track {
+  transform: translate3d(0, calc(-1 * var(--cta-slide-line)), 0);
+}
+
+.cta-slide-hover:hover .cta-slide-arrow,
+.cta-slide-hover:focus-visible .cta-slide-arrow {
+  transform: translate3d(0.22em, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-slide-track,
+  .cta-slide-arrow {
+    transition: none !important;
+  }
+
+  .cta-slide-hover:hover .cta-slide-track,
+  .cta-slide-hover:focus-visible .cta-slide-track,
+  .cta-slide-hover:hover .cta-slide-arrow,
+  .cta-slide-hover:focus-visible .cta-slide-arrow {
+    transform: none !important;
+  }
 }
 
 @keyframes mobile-menu-in {

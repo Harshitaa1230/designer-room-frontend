@@ -3,6 +3,7 @@ import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
   SHADES,
+  generateRandomPaletteConfig,
   normalizeColor,
   regenerateUnlocked,
   resetOverride,
@@ -50,6 +51,7 @@ interface PaletteState extends PersistedPalette {
   history: PaletteConfig[]
   future: PaletteConfig[]
   regenerationSeed: number
+  generationHistory: PaletteConfig[]
   lastMergeKey: string | null
   lastCommitAt: number
 
@@ -65,6 +67,7 @@ interface PaletteState extends PersistedPalette {
   resetOverrideForKey: (key: string) => void
   toggleLock: (role: ColorRole | TrackRole) => void
   regenerate: () => void
+  generateRandomPalette: () => void
   undo: () => void
   redo: () => void
   loadSystem: (system: DesignSystem) => void
@@ -81,6 +84,7 @@ const HARMONY_MODES: HarmonyMode[] = [
   'complementary',
   'triadic',
   'split-complementary',
+  'tetradic',
   'monochrome',
 ]
 const VISIBILITIES: Visibility[] = ['private', 'public', 'unlisted']
@@ -320,6 +324,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   history: [],
   future: [],
   regenerationSeed: 0,
+  generationHistory: [],
   lastMergeKey: null,
   lastCommitAt: 0,
 
@@ -398,6 +403,18 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     const next = regenerateUnlocked(state.config, seed)
     set({ regenerationSeed: seed })
     state.commitConfig(next)
+  },
+
+  generateRandomPalette: () => {
+    const state = get()
+    const result = generateRandomPaletteConfig({
+      history: [state.config, ...state.generationHistory].slice(0, 30),
+    })
+    set({
+      regenerationSeed: result.seed,
+      generationHistory: [result.config, ...state.generationHistory].slice(0, 30),
+    })
+    state.commitConfig(result.config)
   },
 
   undo: () => {
