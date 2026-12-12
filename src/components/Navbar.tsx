@@ -26,7 +26,7 @@ export const Navbar = () => {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-30 bg-[var(--neutral-background)]/80 backdrop-blur-[12px] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        scrolled ? 'pt-3' : 'pt-0',
+        scrolled ? 'pt-8' : 'pt-6',
       )}
     >
       <nav

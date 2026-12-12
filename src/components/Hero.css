@@ -64,7 +64,8 @@ body:has(.hero-landing) #root > div > header.fixed {
   height: auto;
   min-height: 44px;
   margin-inline: 0;
-  padding-block: 0;
+  padding-top: 24px;
+  padding-bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
