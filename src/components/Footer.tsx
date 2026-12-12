@@ -9,32 +9,37 @@ const footerLinks = [
   { title: 'AI developer handoff', description: 'Connect an MCP client to use your palette in a project.', label: 'Start building', to: '/craftroom' },
 ] as const
 
+// TODO: confirm the casing of “Practice is PORTFOLIO” with the brand owner.
+
 export const Footer = () => (
   <footer className="site-footer" aria-label="Site footer">
     <div className="site-footer__canvas">
       <div className="site-footer__canvas-inner">
-        <div className="site-footer__directory-inner">
+        <nav className="site-footer__directory-inner" aria-label="Footer">
           <div className="site-footer__brand">
-            <Link to="/" className="site-footer__logo-link" aria-label="Designers Room home">
-              <img src={logo} alt="Designers Room" className="site-footer__logo" />
+            <Link to="/" className="site-footer__logo-link" aria-label="Designer’s Room home">
+              <img src={logo} alt="Designer’s Room" className="site-footer__logo" />
             </Link>
             <p>Design systems made clear, connected and ready to build.</p>
             <div className="site-footer__brand-links">
-              <Link to="/craftroom">Open studio</Link>
-              <Link to="/login">Sign in</Link>
+              <Link to="/craftroom" className="site-cta site-cta--primary site-footer__cta">
+                Open studio <span className="site-cta__arrow" aria-hidden="true">→</span>
+              </Link>
+              <Link to="/login" className="site-cta site-cta--outline site-footer__cta">
+                Sign in <span className="site-cta__arrow" aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
-          <nav className="site-footer__features" aria-label="Explore Designers Room">
-            {footerLinks.map((item) => (
-              <section className="site-footer__feature" key={item.title}>
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
-                <Link to={item.to}>{item.label}<span aria-hidden="true">↗</span></Link>
-              </section>
-            ))}
-          </nav>
-        </div>
-        <Link to="/" className="site-footer__domain">Designers Room <span aria-hidden="true">↗</span></Link>
+          {footerLinks.map((item) => (
+            <section className="site-footer__feature" key={item.title}>
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+              <Link to={item.to} className="site-cta site-cta--outline site-footer__cta">
+                {item.label}<span className="site-cta__arrow" aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ))}
+        </nav>
         <img src={logo} alt="" aria-hidden="true" className="site-footer__watermark" />
         <div className="site-footer__bottom">
           <p>© 2026 Designer&apos;s Room</p>

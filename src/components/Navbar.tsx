@@ -69,14 +69,14 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(CRAFTROOM_EXPORT_EVENT))}
-              className="btn-3d btn-3d--nav cta-slide-hover inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
+              className="site-cta site-cta--primary cta-slide-hover"
             >
               <CtaSlideLabel text="Export" />
             </button>
           ) : (
             <Link
               to="/login?redirect=%2Fcraftroom"
-              className="btn-3d btn-3d--nav cta-slide-hover inline-flex items-center gap-2 px-4 py-2.5 text-[13px] sm:px-5 sm:text-sm"
+              className="site-cta site-cta--primary cta-slide-hover"
             >
               <CtaSlideLabel text="Try It Now" />
             </Link>

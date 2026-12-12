@@ -68,6 +68,6 @@ export function WorkflowSection() {
   const { visible, reduced } = useVisible(ref)
   return <section ref={ref} className="workflow-v2-section" aria-labelledby="workflow-v2-title">
     <WorkflowDiagram visible={visible} reduced={reduced}/>
-    <div className="workflow-v2-copy"><h2 id="workflow-v2-title">{CONTENT.title}</h2><p>{CONTENT.description}</p><Link to="/login" className="workflow-v2-action">{CONTENT.action}</Link></div>
+    <div className="workflow-v2-copy"><h2 id="workflow-v2-title">{CONTENT.title}</h2><p>{CONTENT.description}</p><Link to="/login" className="site-cta site-cta--primary workflow-v2-action">{CONTENT.action}</Link></div>
   </section>
 }

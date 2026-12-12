@@ -155,7 +155,7 @@ export const CtaBanner = ({ onOpenAuth }: CtaBannerProps) => {
             <button
               type="button"
               onClick={() => onOpenAuth?.('signup')}
-              className="btn-3d inline-flex cursor-pointer items-center justify-center px-7 py-3 text-xs sm:text-sm"
+              className="site-cta site-cta--primary cursor-pointer"
             >
               Create an Account
             </button>

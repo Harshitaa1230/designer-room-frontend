@@ -311,7 +311,7 @@ export function DesignSystemsDashboard() {
               new.
             </p>
           </div>
-          <Link to="/craftroom" className="btn-3d inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+          <Link to="/craftroom" className="site-cta site-cta--primary gap-2">
             <Plus className="size-4" aria-hidden="true" />
             New palette
           </Link>

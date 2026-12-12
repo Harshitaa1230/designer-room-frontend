@@ -186,7 +186,7 @@ export function PublicView() {
         <p className="text-sm text-[var(--body-primary)]">
           {designSystemError(query.error, 'This palette is unavailable or no longer shared.')}
         </p>
-        <Link to="/" className="btn-3d px-5 py-2.5 text-sm">Back home</Link>
+        <Link to="/" className="site-cta site-cta--primary">Back home</Link>
       </div>
     )
   }

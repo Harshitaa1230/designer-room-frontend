@@ -26,7 +26,7 @@ function ReferenceNavbar() {
       <Link className="hero-logo" to="/" aria-label="Designers Room home">
         <img src={logo} alt="Designers Room" className="hero-logo-img" />
       </Link>
-      <Link className="hero-signup hero-signup--nav cta-slide-hover" to="/login?redirect=%2Fcraftroom">
+      <Link className="site-cta site-cta--primary hero-signup hero-signup--nav cta-slide-hover" to="/login?redirect=%2Fcraftroom">
         <CtaSlideLabel text={LANDING_CONTENT.navSignup} />
       </Link>
     </header>
@@ -140,7 +140,7 @@ export function Hero() {
               <LiveIcon />
             </div>
             <p>{LANDING_CONTENT.description}</p>
-            <Link className="hero-signup hero-signup--bottom cta-slide-hover" to="/craftroom">
+            <Link className="site-cta site-cta--primary hero-signup hero-signup--bottom cta-slide-hover" to="/craftroom">
               <CtaSlideLabel text={LANDING_CONTENT.signup} />
             </Link>
           </div>

@@ -385,7 +385,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
-          <button type="button" onClick={download} disabled={!result || Boolean(localExportError)} className="btn-3d inline-flex items-center gap-2 px-4 py-2 text-xs">
+          <button type="button" onClick={download} disabled={!result || Boolean(localExportError)} className="site-cta site-cta--primary gap-2">
             <Download className="size-3.5" />
             Download
           </button>

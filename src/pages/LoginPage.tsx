@@ -106,7 +106,7 @@ export function LoginPage() {
             type="button"
             onClick={() => begin('google')}
             disabled={redirecting !== null}
-            className="btn-3d inline-flex w-full items-center justify-center gap-3 px-6 py-3.5 text-sm disabled:cursor-wait disabled:opacity-70"
+            className="site-cta site-cta--primary w-full gap-3 disabled:cursor-wait disabled:opacity-70"
           >
             {redirecting === 'google' ? (
               <>

@@ -66,7 +66,7 @@ export function LoginPrompt({ message, onClose, onContinue }: LoginPromptProps) 
           <button
             type="button"
             onClick={() => continueWith('google')}
-            className="btn-3d inline-flex w-full items-center justify-center gap-3 px-5 py-3 text-sm"
+            className="site-cta site-cta--primary w-full gap-3"
           >
             <GoogleIcon />
             Continue with Google

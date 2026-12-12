@@ -102,25 +102,8 @@ body:has(.hero-landing) #root > div > header.fixed {
   width: auto;
   min-width: fit-content;
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  background: #0b0b0b;
-  color: #fff;
-  font-size: clamp(12px, calc(11 * var(--u)), 22px);
-  font-weight: 550;
-  line-height: 1.2;
-  padding-inline: 20px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: box-shadow 160ms ease;
 }
 
-.hero-signup:hover {
-  box-shadow: 0 calc(5 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, 0.18);
-}
-
-.hero-signup:focus-visible,
 .hero-nav-links a:focus-visible,
 .hero-logo:focus-visible,
 .hero-menu-toggle:focus-visible {
@@ -132,8 +115,6 @@ body:has(.hero-landing) #root > div > header.fixed {
 
 .hero-signup--nav {
   position: relative;
-  min-height: clamp(32px, calc(22 * var(--u)), 42px);
-  height: auto;
 }
 
 .hero-menu-toggle {
@@ -606,8 +587,7 @@ body:has(.hero-landing) #root > div > header.fixed {
 }
 
 .hero-signup--bottom {
-  min-height: clamp(32px, calc(22 * var(--u)), 42px);
-  height: auto;
+  width: fit-content;
 }
 
 .hero-composition {
