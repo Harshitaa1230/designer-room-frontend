@@ -12,7 +12,14 @@ function LeftFeatureCards() {
 
 export function PlatformHighlightsSection() {
   return <section className="platform-highlights" aria-labelledby="platform-highlights-section-title">
-    <h2 className="platform-highlights__section-heading" id="platform-highlights-section-title">Design systems that move from idea to interface.</h2>
+    <div className="platform-highlights__intro">
+      <p className="platform-highlights__eyebrow">Design engineering platform</p>
+      <h2 className="platform-highlights__section-heading" id="platform-highlights-section-title">Everything you need to build better design systems</h2>
+      <p className="platform-highlights__lede">
+        Designers Room gives designers and frontend developers one place to build and manage design
+        systems, create reusable UI components, and keep visual decisions connected to implementation.
+      </p>
+    </div>
     <div className="platform-highlights__layout">
       <LeftFeatureCards />
       <DesignSystemBuildCard />

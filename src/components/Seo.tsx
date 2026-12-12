@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
+import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from '@/components/seo-data'
 
-const DEFAULT_DESCRIPTION = 'Your design journey, all in one room.'
+export { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL }
 
 interface SeoProps {
   title: string
@@ -8,6 +9,7 @@ interface SeoProps {
   noindex?: boolean
   type?: 'website' | 'article'
   ogImage?: string
+  ogImageAlt?: string
   jsonLd?: Record<string, unknown>
 }
 
@@ -25,26 +27,53 @@ function removeMeta(name: string, attribute: 'name' | 'property' = 'name') {
   document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`)?.remove()
 }
 
-export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false, type = 'website', ogImage, jsonLd }: SeoProps) {
+export function Seo({
+  title,
+  description = DEFAULT_DESCRIPTION,
+  noindex = false,
+  type = 'website',
+  ogImage,
+  ogImageAlt,
+  jsonLd,
+}: SeoProps) {
   useEffect(() => {
-    const canonicalUrl = `${window.location.origin}${window.location.pathname}`
+    const origin = window.location.origin || SITE_URL
+    const canonicalUrl = `${origin}${window.location.pathname}`
+    const absoluteOgImage = ogImage ? new URL(ogImage, origin).toString() : undefined
+    const resolvedImageAlt = ogImageAlt ?? title
+
     document.title = title
     setMeta('description', description)
-    setMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow')
+    setMeta(
+      'robots',
+      noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    )
+    setMeta('author', SITE_NAME)
+    setMeta('application-name', SITE_NAME)
+
+    setMeta('og:site_name', SITE_NAME, 'property')
+    setMeta('og:locale', 'en_US', 'property')
     setMeta('og:title', title, 'property')
     setMeta('og:description', description, 'property')
     setMeta('og:type', type, 'property')
     setMeta('og:url', canonicalUrl, 'property')
-    setMeta('twitter:card', ogImage ? 'summary_large_image' : 'summary')
+
+    setMeta('twitter:card', absoluteOgImage ? 'summary_large_image' : 'summary')
     setMeta('twitter:title', title)
     setMeta('twitter:description', description)
-    if (ogImage) {
-      const absoluteOgImage = new URL(ogImage, window.location.origin).toString()
+
+    if (absoluteOgImage) {
       setMeta('og:image', absoluteOgImage, 'property')
+      setMeta('og:image:alt', resolvedImageAlt, 'property')
       setMeta('twitter:image', absoluteOgImage)
+      setMeta('twitter:image:alt', resolvedImageAlt)
     } else {
       removeMeta('og:image', 'property')
+      removeMeta('og:image:alt', 'property')
       removeMeta('twitter:image')
+      removeMeta('twitter:image:alt')
     }
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
@@ -55,22 +84,25 @@ export function Seo({ title, description = DEFAULT_DESCRIPTION, noindex = false,
     }
     canonical.href = canonicalUrl
 
-    let script = document.head.querySelector<HTMLScriptElement>('script[data-seo-json-ld]')
-    if (jsonLd) {
-      if (!script) {
-        script = document.createElement('script')
-        script.type = 'application/ld+json'
-        script.dataset.seoJsonLd = 'true'
-        document.head.appendChild(script)
-      }
-      script.textContent = JSON.stringify(jsonLd)
-    } else if (script) {
-      script.remove()
-    }
+    const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null
+    const scripts = Array.from(
+      document.head.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]'),
+    )
+    const managed = scripts.find((s) => s.dataset.seoJsonLd === 'true') ?? scripts[0]
 
-    return () => script?.remove()
-  }, [description, jsonLd, noindex, ogImage, title, type])
+    if (jsonLdText) {
+      const script = managed ?? document.createElement('script')
+      script.type = 'application/ld+json'
+      script.dataset.seoJsonLd = 'true'
+      script.textContent = jsonLdText
+      if (!script.parentNode) document.head.appendChild(script)
+      for (const extra of scripts) {
+        if (extra !== script) extra.remove()
+      }
+    } else if (managed) {
+      managed.remove()
+    }
+  }, [description, jsonLd, noindex, ogImage, ogImageAlt, title, type])
 
   return null
 }
-

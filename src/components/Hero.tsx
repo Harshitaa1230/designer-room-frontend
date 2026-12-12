@@ -4,30 +4,38 @@ import { CtaSlideLabel } from '@/components/CtaSlideLabel'
 import './Hero.css'
 
 const LANDING_CONTENT = {
-  brand: {title: 'Design', academy: 'Meets', headline: 'Engineering' },
-  navSignup: 'Try It Now',
-  signup: 'Craftroom',
+  brand: { title: 'Design', academy: 'Meets', headline: 'Engineering' },
+  headerCta: 'Open Studio',
+  statsCta: 'Start building free',
+  supportingHeadline: 'One workspace. From design systems to production-ready code.',
   liveBadge: 'BETA',
-  profile: { name: 'Designers Room', handle: '@DesignersRoom', followers: '940 Followers' },
-  logos: ['Color Studio', 'Gradient Studio', 'Typography Studio', 'Layout Studio',
-    'Effect Studio', 'Component Studio', 'Icon Studio'
+  profile: { name: "Designer's Room", handle: '@DesignersRoom', followers: '940 Followers' },
+  logos: [
+    'Color Studio',
+    'Gradient Studio',
+    'Typography Studio',
+    'Layout Studio',
+    'Effect Studio',
+    'Component Studio',
+    'Icon Studio',
   ],
-stats: [
-  { value: '350+', label: 'Page Views' },
-  { value: '100+', label: 'Sessions' },
-],
+  stats: [
+    { value: '350+', label: 'Page Views' },
+    { value: '100+', label: 'Sessions' },
+  ],
   description:
-    "All in one design and engineering platform for building design systems, creating reusable UI components and generating React & Tailwind CSS code",
+    'Build, manage and evolve design systems with reusable UI components and code generation tools. Bring your design and development workflows together in one platform.',
+  supportingKeywords: ['Design Systems', 'Reusable Components', 'React', 'Tailwind CSS'],
 } as const
 
 function ReferenceNavbar() {
   return (
-    <header className="hero-nav">
+    <header className="hero-nav page-container">
       <Link className="hero-logo" to="/" aria-label="Designers Room home">
-        <img src={logo} alt="Designers Room" className="hero-logo-img" />
+        <img src={logo} alt="Designer's Room" className="hero-logo-img" />
       </Link>
-      <Link className="site-cta site-cta--primary hero-signup hero-signup--nav cta-slide-hover" to="/login?redirect=%2Fcraftroom">
-        <CtaSlideLabel text={LANDING_CONTENT.navSignup} />
+      <Link className="site-cta site-cta--primary hero-signup hero-signup--nav cta-slide-hover" to="/craftroom">
+        <CtaSlideLabel text={LANDING_CONTENT.headerCta} />
       </Link>
     </header>
   )
@@ -85,7 +93,10 @@ function HeroComposition() {
       </div>
       <div className="hero-pill hero-teach-backbone hero-enter hero-enter--5" aria-hidden="true" />
       <div className="hero-pill hero-teach-pill hero-enter hero-enter--6">
-        <h1 id="hero-heading">{LANDING_CONTENT.brand.headline}</h1>
+        <h1 id="hero-heading" className="hero-heading">
+          <span className="hero-heading-main">Design Meets Engineering.</span>
+          <span className="hero-heading-visual" aria-hidden="true">{LANDING_CONTENT.brand.headline}</span>
+        </h1>
       </div>
       <span className="hero-teach-dot" aria-hidden="true" />
       <div className="hero-bottom-orb hero-record-orb hero-pop hero-enter--8" aria-hidden="true">
@@ -126,7 +137,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="hero-info-bar">
+          <div className="hero-info-bar page-container">
             <div className="hero-stats">
               {LANDING_CONTENT.stats.map((stat) => (
                 <div className="hero-stat" key={stat.label}>
@@ -139,9 +150,17 @@ export function Hero() {
               <strong>{LANDING_CONTENT.liveBadge}</strong>
               <LiveIcon />
             </div>
-            <p>{LANDING_CONTENT.description}</p>
+            <div className="hero-copy">
+              <p className="hero-supporting-headline">{LANDING_CONTENT.supportingHeadline}</p>
+              <p>{LANDING_CONTENT.description}</p>
+              <ul className="hero-supporting-keywords" aria-label="Key capabilities">
+                {LANDING_CONTENT.supportingKeywords.map((keyword) => (
+                  <li key={keyword}>{keyword}</li>
+                ))}
+              </ul>
+            </div>
             <Link className="site-cta site-cta--primary hero-signup hero-signup--bottom cta-slide-hover" to="/craftroom">
-              <CtaSlideLabel text={LANDING_CONTENT.signup} />
+              <CtaSlideLabel text={LANDING_CONTENT.statsCta} />
             </Link>
           </div>
         </div>
