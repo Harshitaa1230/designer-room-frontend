@@ -117,6 +117,20 @@ export function createDefaultConfig(): PaletteConfig {
   }
 }
 
+/** The Designers Room brand palette shown to guest users on first visit. */
+export function createDesignersRoomDefaultConfig(): PaletteConfig {
+  return {
+    schemaVersion: 1,
+    engineVersion: 2,
+    baseColors: { primary: '#ff5a00', secondary: null, accent: null },
+    harmonyMode: 'analogous',
+    overrides: {},
+    locks: [],
+    themeModes: { light: true, dark: true },
+    neutralTint: 'warm',
+  }
+}
+
 function resolveEngineVersion(candidate: Partial<PaletteConfig>): EngineVersion {
   if (candidate.engineVersion === 1 || candidate.engineVersion === 2) return candidate.engineVersion
   const extensionVersion = candidate.extensions?.colorEngineVersion
@@ -306,20 +320,21 @@ function persist(state: PersistedPalette): void {
 }
 
 const initial = readPersisted()
+const GUEST_DEFAULT_NAME = 'Designers Room'
 
 export const usePaletteStore = create<PaletteState>((set, get) => ({
-  name: initial?.name ?? 'Untitled palette',
-  config: initial?.config ?? createDefaultConfig(),
+  name: initial?.name ?? GUEST_DEFAULT_NAME,
+  config: initial?.config ?? createDesignersRoomDefaultConfig(),
   systemId: initial?.systemId ?? null,
   slug: initial?.slug ?? null,
   visibility: initial?.visibility ?? 'private',
-  selected: { role: 'primary', shade: 600 },
+  selected: { role: 'primary', shade: 50 },
   previewMode: 'dark',
   saveStatus: initial ? (initial.dirty ? 'Unsaved' : 'Saved') : 'Unsaved',
   dirty: initial?.dirty ?? true,
   revision: 0,
   documentVersion: 0,
-  savedName: initial?.savedName ?? initial?.name ?? 'Untitled palette',
+  savedName: initial?.savedName ?? initial?.name ?? GUEST_DEFAULT_NAME,
   errorMessage: null,
   history: [],
   future: [],
@@ -360,7 +375,20 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     })
   },
 
-  setHarmonyMode: (mode) => get().commitConfig({ ...get().config, harmonyMode: mode }, 'harmony'),
+  setHarmonyMode: (mode) => {
+    const config = get().config
+    if (config.harmonyMode === mode) return
+    // A harmony change must regenerate the derived roles in Automatic mode.
+    // Explicit secondary/accent bases would otherwise keep the old harmony.
+    get().commitConfig(
+      {
+        ...config,
+        harmonyMode: mode,
+        baseColors: { ...config.baseColors, secondary: null, accent: null },
+      },
+      'harmony',
+    )
+  },
 
   setAutomaticBaseColor: (color) => {
     const normalized = normalizeColor(color)
@@ -458,7 +486,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
         systemId: system.id,
         slug: system.slug,
         visibility: system.visibility,
-        selected: { role: 'primary', shade: 600 },
+        selected: { role: 'primary', shade: 50 },
         history: [],
         future: [],
         dirty: false,
@@ -513,7 +541,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       systemId: null,
       slug: null,
       visibility: 'private',
-      selected: { role: 'primary', shade: 600 },
+      selected: { role: 'primary', shade: 50 },
       history: [],
       future: [],
       dirty: true,
