@@ -26,10 +26,10 @@ describe('Navbar', () => {
     )
   })
 
-  it('offers guests a Login link', () => {
+  it('does not offer guests a separate Login link', () => {
     renderNavbar()
 
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
   })
 
   it('shows signed-in users a link to their palettes instead of Login', () => {

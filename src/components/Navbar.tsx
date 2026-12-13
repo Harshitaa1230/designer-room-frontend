@@ -50,14 +50,7 @@ export const Navbar = () => {
 
         {/* CTA */}
         <div className={cn('flex shrink-0 items-center gap-2', !scrolled && 'sm:pr-12 md:pr-8 lg:pr-16')}>
-          {authStatus === 'guest' ? (
-            <Link
-              to="/login"
-              className="inline-flex items-center rounded-full border border-[var(--divider)] px-4 py-2 text-[13px] font-medium text-[var(--interactive-default)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--interactive-hover)] sm:text-sm"
-            >
-              Log in
-            </Link>
-          ) : authStatus === 'authed' ? (
+          {authStatus === 'authed' ? (
             <Link
               to="/design-systems"
               className="inline-flex items-center rounded-full border border-[var(--divider)] px-4 py-2 text-[13px] font-medium text-[var(--interactive-default)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--interactive-hover)] sm:text-sm"

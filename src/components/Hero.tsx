@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import logo from '@/assets/logo.svg'
 import { CtaSlideLabel } from '@/components/CtaSlideLabel'
 import './Hero.css'
 
@@ -27,22 +26,6 @@ const LANDING_CONTENT = {
     'Build, manage and evolve design systems with reusable UI components and code generation tools. Bring your design and development workflows together in one platform.',
   supportingKeywords: ['Design Systems', 'Reusable Components', 'React', 'Tailwind CSS'],
 } as const
-
-function ReferenceNavbar() {
-  return (
-    <header className="hero-nav page-container">
-      <Link className="hero-logo" to="/" aria-label="Designers Room home">
-        <img src={logo} alt="Designer's Room" className="hero-logo-img" />
-      </Link>
-      <Link className="site-cta site-cta--primary hero-signup hero-signup--nav cta-slide-hover" to="/craftroom">
-        <CtaSlideLabel text={LANDING_CONTENT.headerCta} />
-      </Link>
-    </header>
-  )
-}
-
-
-
 
 function LiveIcon() {
   return (
@@ -120,7 +103,6 @@ function HeroComposition() {
 export function Hero() {
   return (
     <section className="hero-landing" aria-labelledby="hero-heading">
-      <ReferenceNavbar />
       <div className="hero-canvas">
         <div className="hero-coordinate-plane">
           <HeroComposition />

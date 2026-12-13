@@ -13,11 +13,16 @@
   width: 100%;
   min-height: 100svh;
   margin: 0;
+  padding-top: 96px;
   background: #fff;
 }
 
-body:has(.hero-landing) #root > div > header.fixed {
-  display: none;
+@media (min-width: 640px) {
+  .hero-landing { padding-top: 104px; }
+}
+
+@media (min-width: 768px) {
+  .hero-landing { padding-top: 100px; }
 }
 
 .hero-canvas {
@@ -55,84 +60,6 @@ body:has(.hero-landing) #root > div > header.fixed {
   margin-inline: auto;
   padding-inline: var(--page-px);
   box-sizing: border-box;
-}
-
-.hero-nav {
-  position: relative;
-  z-index: 20;
-  width: 100%;
-  height: auto;
-  min-height: 44px;
-  margin-inline: 0;
-  padding-top: 24px;
-  padding-bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hero-logo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  text-decoration: none;
-}
-
-.hero-logo-img {
-  display: block;
-  width: auto;
-  height: clamp(28px, calc(34 * var(--u)), 40px);
-  filter: invert(1);
-}
-
-.hero-nav-links {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: calc(21 * var(--u));
-  margin-left: auto;
-}
-
-.hero-nav-links a {
-  color: #8a8a8a;
-  font-size: calc(12 * var(--u));
-  font-weight: 450;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.hero-nav-links a.is-active {
-  color: #0b0b0b;
-  font-weight: 550;
-}
-
-.hero-signup {
-  display: inline-flex;
-  width: auto;
-  min-width: fit-content;
-  flex: 0 0 auto;
-}
-
-.hero-nav-links a:focus-visible,
-.hero-logo:focus-visible,
-.hero-menu-toggle:focus-visible {
-  outline: calc(2 * var(--u)) solid #ff4a0a;
-  outline-offset: calc(3 * var(--u));
-}
-
-/* Sliding CTA label styles are shared in src/index.css (.cta-slide-*). */
-
-.hero-signup--nav {
-  position: relative;
-}
-
-.hero-menu-toggle {
-  display: none;
-}
-
-.hero-signup--bottom {
-  width: fit-content;
 }
 
 .hero-composition {
@@ -708,7 +635,6 @@ body:has(.hero-landing) #root > div > header.fixed {
 }
 
 @media (max-width: 767px) {
-  .hero-nav { min-height: 48px; }
   .hero-coordinate-plane { margin-top: 0; }
   .hero-info-bar { justify-content: flex-start; column-gap: 20px; row-gap: 16px; }
   .hero-stats { flex: 1 1 auto; justify-content: flex-start; gap: 24px; }
@@ -720,41 +646,6 @@ body:has(.hero-landing) #root > div > header.fixed {
   .hero-info-bar { flex-direction: column; align-items: stretch; }
   .hero-copy { order: 3; width: 100%; max-width: none; text-align: left; }
   .hero-signup--bottom { width: 100%; order: 4; }
-  .hero-nav-links { display: none; }
-  .hero-nav-links.is-open {
-    position: absolute;
-    top: calc(40 * var(--u));
-    right: 16px;
-    left: auto;
-    display: flex;
-    width: calc(170 * var(--u));
-    flex-direction: column;
-    align-items: flex-start;
-    gap: calc(10 * var(--u));
-    padding: calc(12 * var(--u));
-    border-radius: calc(10 * var(--u));
-    background: #fff;
-    box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.12);
-    transform: none;
-  }
-  .hero-menu-toggle {
-    position: relative;
-    top: auto;
-    right: auto;
-    display: flex;
-    width: calc(27 * var(--u));
-    height: calc(24 * var(--u));
-    flex-direction: column;
-    justify-content: center;
-    gap: calc(5 * var(--u));
-    padding: calc(4 * var(--u));
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    margin-left: auto;
-    transform: none;
-  }
-  .hero-menu-toggle span { width: 100%; height: calc(1.5 * var(--u)); background: #0b0b0b; }
 
   .hero-profile-card {
     width: calc(100% - 8px);
