@@ -175,7 +175,7 @@ export function PublicView() {
   }, [fork, query.data, status])
 
   if (query.isPending || status === 'restoring') {
-    return <FullScreenLoader label="Opening palette…" />
+    return <FullScreenLoader label="Opening palette..." />
   }
 
   if (query.isError || !query.data) {
@@ -242,7 +242,7 @@ export function PublicView() {
               )}
               {engagement?.following ? 'Following' : 'Follow'}
               {followerCount !== undefined && (
-                <span className="text-[var(--body-tertiary)]">· {formatCount(followerCount)}</span>
+                <span className="text-[var(--body-tertiary)]">? {formatCount(followerCount)}</span>
               )}
             </button>
           )}

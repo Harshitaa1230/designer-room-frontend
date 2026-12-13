@@ -43,6 +43,10 @@ describe('PreviewCard', () => {
     expect(screen.getByText('Accent')).toBeInTheDocument()
     expect(screen.getByText('Neutral')).toBeInTheDocument()
     expect(screen.getByText('Semantic')).toBeInTheDocument()
+    expect(screen.getByText('PRIMARY.600')).toBeInTheDocument()
+    expect(screen.getByText('SECONDARY.500')).toBeInTheDocument()
+    expect(screen.queryByText(/\.BASE$/)).not.toBeInTheDocument()
+    expect(screen.getAllByTitle('Contrast of text on this color. AA >= 4.5, AAA >= 7.')).toHaveLength(5)
     expect(screen.queryByRole('heading', { name: 'Color system' })).not.toBeInTheDocument()
     expect(screen.queryByText('Palette')).not.toBeInTheDocument()
     expect(screen.queryByText('Active')).not.toBeInTheDocument()
@@ -106,7 +110,7 @@ describe('PreviewCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select warning semantic color' }))
     expect(onSelect).toHaveBeenCalledWith({ role: 'semantic.warning' })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open gradient editor' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand gradient' }))
     expect(onOpenGradient).toHaveBeenCalledTimes(1)
   })
 
@@ -140,12 +144,12 @@ describe('PreviewCard', () => {
     expect(within(semantic).getByText(palette.semantic.error.toUpperCase())).toBeInTheDocument()
     expect(within(semantic).getByText(palette.semantic.info.toUpperCase())).toBeInTheDocument()
 
-    fireEvent.click(within(semantic).getByRole('button', { name: 'Copy warning semantic hex' }))
+    fireEvent.click(within(semantic).getByRole('button', { name: `Copy ${palette.semantic.warning.toUpperCase()}` }))
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(palette.semantic.warning.toUpperCase()))
-    expect(within(semantic).getByRole('button', { name: 'Copied warning semantic hex' })).toBeInTheDocument()
+    expect(within(semantic).getByRole('button', { name: `Copied ${palette.semantic.warning.toUpperCase()}` })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Copy primary hex' }))
+    fireEvent.click(screen.getByRole('button', { name: `Copy ${palette.primary[600].toUpperCase()}` }))
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(palette.primary[600].toUpperCase()))
-    expect(screen.getByRole('button', { name: 'Copied primary hex' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Copied ${palette.primary[600].toUpperCase()}` })).toBeInTheDocument()
   })
 })

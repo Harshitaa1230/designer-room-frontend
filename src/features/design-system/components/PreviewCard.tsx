@@ -3,7 +3,6 @@ import { Check, Copy, Maximize2 } from 'lucide-react'
 import {
   SCALE_ROLES,
   SEMANTIC_NAMES,
-  readableTextColor,
   type ColorSelection,
   type GeneratedPalette,
   type PaletteConfig,
@@ -11,6 +10,7 @@ import {
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
 import type { EditorTab } from '@/features/design-system/components/LeftPanel'
+import { contrastBadge, pickReadableText } from '@/features/design-system/state/contrast'
 
 interface PreviewCardProps {
   config: PaletteConfig
@@ -37,11 +37,24 @@ interface PreviewGroup {
   swatches: PreviewSwatch[]
 }
 
+const SHADE_STEPS: Shade[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+const CONTRAST_TOOLTIP = 'Contrast of text on this color. AA >= 4.5, AAA >= 7.'
+
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-export function PreviewCard({ config, palette, name, selected, mode, editorMode = 'automatic', onOpenGradient }: PreviewCardProps) {
+/**
+ * Resolve a base color to the exported scale token it matches, so every pill
+ * label resolves to a real `--role-step` variable instead of a `.BASE` token
+ * that the export never emits.
+ */
+function stepForValue(scale: Record<Shade, string>, value: string): Shade {
+  const target = value.toLowerCase()
+  return SHADE_STEPS.find((step) => scale[step]?.toLowerCase() === target) ?? 500
+}
+
+export function PreviewCard({ config, palette, name, selected, mode, editorMode = 'automatic', onSelect, onOpenGradient }: PreviewCardProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [bumpedId, setBumpedId] = useState<string | null>(null)
   const isDark = mode === 'dark'
@@ -49,10 +62,11 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
   const dark = palette.neutral[950]
   const background = isDark ? dark : light
   const surface = isDark ? palette.neutral[900] : palette.neutral[100]
-  const text = readableTextColor(background, light, dark)
+  const text = pickReadableText(background)
   const muted = isDark ? palette.neutral[400] : palette.neutral[600]
   const border = isDark ? palette.neutral[800] : palette.neutral[200]
   const primary = config.overrides['primary.base'] ?? config.baseColors.primary
+  const semanticBadge = contrastBadge(surface)
 
   const copyValue = async (event: MouseEvent<HTMLButtonElement>, id: string, value: string) => {
     event.stopPropagation()
@@ -69,15 +83,16 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
     const base = role === 'neutral'
       ? config.overrides['neutral.base'] ?? palette.neutral[500]
       : config.overrides[`${role}.base`] ?? config.baseColors[role] ?? palette[role][500]
-    const shade = editorMode === 'automatic' && selected.role === role ? selected.shade : undefined
+    const selectedShade = editorMode === 'automatic' && selected.role === role ? selected.shade : undefined
+    const step = selectedShade ?? stepForValue(palette[role], base)
     return {
       id: role,
       label: titleCase(role),
       swatches: [{
         id: role,
         label: titleCase(role),
-        token: shade === undefined ? `${role}.base` : `${role}.${shade}`,
-        value: shade === undefined ? base : palette[role][shade as Shade],
+        token: `${role}.${step}`,
+        value: selectedShade === undefined ? base : palette[role][selectedShade],
         active: selected.role === role,
       }],
     }
@@ -87,12 +102,11 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
     label: 'Semantic',
     swatches: SEMANTIC_NAMES.map((semanticName) => {
       const roleName = `semantic.${semanticName}`
-      const token = `${roleName}.base`
       return {
         id: roleName,
         label: titleCase(semanticName),
-        token,
-        value: config.overrides[token] ?? palette.semantic[semanticName],
+        token: roleName,
+        value: config.overrides[`${roleName}.base`] ?? palette.semantic[semanticName],
         active: selected.role === roleName,
       }
     }),
@@ -116,7 +130,9 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
   return (
     <div
       className="design-preview-canvas"
+      role="region"
       aria-label="Live color system preview"
+      tabIndex={0}
       onClick={(event) => {
         const target = event.target as HTMLElement
         if (!target.closest('.design-preview-swatch, .design-preview-gradient')) setBumpedId(null)
@@ -130,6 +146,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                 const current = group.swatches.find((swatch) => swatch.active) ?? group.swatches[0]
                 const isSemantic = group.id === 'semantic'
                 const isActive = group.swatches.some((swatch) => swatch.active)
+                const badge = contrastBadge(current.value)
 
                 if (isSemantic) {
                   const valueLabel = group.swatches.map((swatch) => swatch.value.toUpperCase()).join(' · ')
@@ -138,7 +155,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                     <div
                       key={group.id}
                       className={`design-preview-swatch is-semantic ${bumpedId === group.id ? 'is-bumped' : ''}`}
-                      style={{ backgroundColor: surface, color: text, zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1 }}
+                      style={{ backgroundColor: surface, color: semanticBadge.textColor, zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1 }}
                       aria-label={`${group.label}: ${valueLabel}`}
                       aria-current={isActive ? 'true' : undefined}
                     >
@@ -148,10 +165,19 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                         onClick={() => setBumpedId(group.id)}
                         aria-label="Raise semantic color pill"
                       />
-                      <span className="design-preview-swatch__label">{group.label}</span>
+                      <span className="design-preview-swatch__label">
+                        {group.label}
+                        <span
+                          className="design-preview-swatch__contrast"
+                          title={CONTRAST_TOOLTIP}
+                          aria-label={`Contrast ${semanticBadge.ratio.toFixed(1)} to 1, grade ${semanticBadge.grade}`}
+                        >
+                          {semanticBadge.label}
+                        </span>
+                      </span>
                       <div className="design-preview-swatch__semantic">
                         {group.swatches.map((swatch) => {
-                          const swatchText = readableTextColor(swatch.value, '#FFFFFF', '#28231E')
+                          const swatchText = pickReadableText(swatch.value)
                           const copied = copiedId === swatch.id
 
                           return (
@@ -166,8 +192,9 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                                 onClick={(event) => {
                                   event.stopPropagation()
                                   setBumpedId(group.id)
+                                  onSelect({ role: swatch.id as ColorSelection['role'] })
                                 }}
-                                aria-label={`Raise semantic color pill from ${swatch.label.toLowerCase()} segment`}
+                                aria-label={`Select ${swatch.label.toLowerCase()} semantic color`}
                               />
                               <span className="design-preview-swatch__semantic-name">{swatch.label}</span>
                               <span className="design-preview-swatch__semantic-value design-mono">
@@ -177,13 +204,13 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                                   className={`design-preview-swatch__copy ${copied ? 'is-copied' : ''}`}
                                   onClick={(event) => void copyValue(event, swatch.id, swatch.value)}
                                   aria-label={copied
-                                    ? `Copied ${swatch.label.toLowerCase()} semantic hex`
-                                    : `Copy ${swatch.label.toLowerCase()} semantic hex`}
+                                    ? `Copied ${swatch.value.toUpperCase()}`
+                                    : `Copy ${swatch.value.toUpperCase()}`}
                                   title={copied ? 'Copied' : 'Copy hex'}
                                 >
                                   {copied
-                                    ? <Check className="size-3" aria-hidden="true" />
-                                    : <Copy className="size-3" aria-hidden="true" />}
+                                    ? <Check className="size-3.5" aria-hidden="true" />
+                                    : <Copy className="size-3.5" aria-hidden="true" />}
                                 </button>
                               </span>
                             </div>
@@ -203,7 +230,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                     className={`design-preview-swatch ${isActive ? 'is-active' : ''} ${bumpedId === group.id ? 'is-bumped' : ''}`}
                     style={{
                       backgroundColor: current.value,
-                      color: readableTextColor(current.value, '#FFFFFF', '#28231E'),
+                      color: badge.textColor,
                       zIndex: bumpedId === group.id ? 30 : isActive ? 20 : index + 1,
                     }}
                     aria-label={`${group.label}: ${valueLabel}`}
@@ -212,8 +239,14 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                     <button
                       type="button"
                       className="design-preview-swatch__select"
-                      onClick={() => setBumpedId(group.id)}
-                      aria-label={`Raise ${group.label.toLowerCase()} pill`}
+                      onClick={() => {
+                        setBumpedId(group.id)
+                        const shade = editorMode === 'automatic'
+                          ? (selected.role === group.id ? selected.shade ?? 500 : 500)
+                          : undefined
+                        onSelect({ role: group.id as ColorSelection['role'], shade })
+                      }}
+                      aria-label={`Select ${group.id} token`}
                     />
                     <span className="design-preview-swatch__label">{group.label}</span>
                     <span className="design-preview-swatch__meta">
@@ -223,14 +256,23 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                           type="button"
                           className={`design-preview-swatch__copy ${copied ? 'is-copied' : ''}`}
                           onClick={(event) => void copyValue(event, group.id, current.value)}
-                          aria-label={copied ? `Copied ${group.label.toLowerCase()} hex` : `Copy ${group.label.toLowerCase()} hex`}
+                          aria-label={copied
+                            ? `Copied ${current.value.toUpperCase()}`
+                            : `Copy ${current.value.toUpperCase()}`}
                           title={copied ? 'Copied' : 'Copy hex'}
                         >
-                          {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}
+                          {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                         </button>
                       </span>
                       <span className="design-preview-swatch__token">
                         {current.token.toUpperCase()}
+                      </span>
+                      <span
+                        className="design-preview-swatch__contrast"
+                        title={CONTRAST_TOOLTIP}
+                        aria-label={`Contrast ${badge.ratio.toFixed(1)} to 1, grade ${badge.grade}`}
+                      >
+                        {badge.label}
                       </span>
                     </span>
                   </div>
@@ -241,15 +283,15 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
             <div
               className="design-preview-gradient"
               aria-label="Palette gradient preview"
-              style={{ backgroundImage: `linear-gradient(90deg, ${gradientColors.join(', ')})` }}
+              style={{ backgroundImage: `linear-gradient(90deg in oklch, ${gradientColors.join(', ')})` }}
             >
-              <span>G R A D I E N T</span>
+              <span className="design-preview-gradient__label">Gradient</span>
               <button
                 type="button"
                 className="design-preview-gradient__expand"
                 onClick={onOpenGradient}
-                aria-label="Open gradient editor"
-                title="Open gradient editor"
+                aria-label="Expand gradient"
+                title="Expand gradient"
               >
                 <Maximize2 className="size-3.5" aria-hidden="true" />
               </button>

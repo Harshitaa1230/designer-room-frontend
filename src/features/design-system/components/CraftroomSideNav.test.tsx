@@ -28,7 +28,7 @@ describe('CraftroomSideNav', () => {
   it('groups studios into foundation, appearance, and assets sections', () => {
     render(<CraftroomSideNav activeStudio="color" onSelect={vi.fn()} />)
 
-    const foundation = screen.getByRole('region', { name: 'FOUNDATION' })
+    const foundation = screen.getByRole('region', { name: 'FOUNDATIONS' })
     expect(within(foundation).getByRole('button', { name: 'Color Studio' })).toBeInTheDocument()
     expect(within(foundation).getByRole('button', { name: 'Gradient Studio' })).toBeInTheDocument()
     expect(

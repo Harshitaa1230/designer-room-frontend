@@ -82,7 +82,7 @@ describe('LeftPanel MCP disclosure', () => {
   it('collapses and expands the MCP card', () => {
     renderPanel(true)
 
-    const toggle = screen.getByRole('button', { name: 'Connect MCP' })
+    const toggle = screen.getByRole('button', { name: 'Integrations' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('button', { name: 'Copy MCP endpoint' })).toBeInTheDocument()
 

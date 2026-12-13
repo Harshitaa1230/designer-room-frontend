@@ -41,21 +41,29 @@ interface LeftPanelProps {
 interface ManualRole {
   role: ColorRole
   label: string
-  token: string
 }
 
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
+const SHADE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+
 const MANUAL_ROLES: ManualRole[] = [
-  ...SCALE_ROLES.map((role) => ({ role, label: titleCase(role), token: `${role}.base` })),
+  ...SCALE_ROLES.map((role) => ({ role, label: titleCase(role) })),
   ...SEMANTIC_NAMES.map((name) => ({
     role: `semantic.${name}` as ColorRole,
     label: titleCase(name),
-    token: `semantic.${name}.base`,
   })),
 ]
+
+/** Resolve a base color to the exported token it represents (e.g. `primary.600`). */
+function manualTokenFor(role: ColorRole, color: string, palette: GeneratedPalette): string {
+  if (role.startsWith('semantic.')) return `semantic.${role.slice('semantic.'.length)}`
+  const scale = palette[role as (typeof SCALE_ROLES)[number]]
+  const step = SHADE_STEPS.find((shade) => scale[shade]?.toLowerCase() === color.toLowerCase())
+  return `${role}.${step ?? 500}`
+}
 
 const HARMONY_OPTIONS: { value: HarmonyMode; label: string; description: string }[] = [
   { value: 'analogous', label: 'Analogous', description: 'Uses hues close to the primary color.' },
@@ -73,7 +81,6 @@ export function LeftPanel({
   activeTab: controlledActiveTab,
   onActiveTabChange,
   readOnly,
-  onBaseColorChange,
   onHarmonyChange,
   onRoleColorChange,
   onOverrideChange,
@@ -94,7 +101,6 @@ export function LeftPanel({
   const harmonyControlRef = useRef<HTMLDivElement>(null)
   const harmonyTriggerRef = useRef<HTMLButtonElement>(null)
   const harmonyMenuRef = useRef<HTMLDivElement>(null)
-  const baseColor = config.baseColors.primary
 
   const activeHarmonyIndex = Math.max(0, HARMONY_OPTIONS.findIndex((option) => option.value === config.harmonyMode))
 
@@ -231,8 +237,20 @@ export function LeftPanel({
   const displayedHex = hexDraft?.source === selectedKey ? hexDraft.value : selectedColor
   const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
 
+  const commitSelectedColor = (color: string) => {
+    const normalized = normalizeColor(color)
+    if (!normalized) return
+    if (selected.role.startsWith('semantic.')) {
+      onOverrideChange(`${selected.role}.base`, normalized)
+    } else if (selected.shade !== undefined) {
+      onOverrideChange(`${selected.role}.${selected.shade}`, normalized)
+    } else {
+      onRoleColorChange(selected.role as ColorRole, normalized)
+    }
+  }
+
   return (
-    <div className="design-panel-body design-controls">
+    <div className="design-panel-body design-controls" role="region" tabIndex={0} aria-label="Color controls">
       <div className="design-controls__mode">
         <div className="design-mode-tabs" role="tablist" aria-label="Color source" onKeyDown={handleTabKeyDown}>
           <button
@@ -266,10 +284,15 @@ export function LeftPanel({
         {activeTab === 'automatic' && <>
           <section className="design-section">
             <div className="design-section__header">
-              <h2>Primary color</h2>
+              <h2>{titleCase(selected.role.startsWith('semantic.') ? selected.role.slice('semantic.'.length) : selected.role)} color</h2>
             </div>
             <div className="design-base-color">
-              <ColorPicker color={baseColor} readOnly={readOnly} onChange={onBaseColorChange} label="Primary" />
+              <ColorPicker
+                color={selectedColor}
+                readOnly={readOnly}
+                onChange={commitSelectedColor}
+                label={selectedKey}
+              />
               <div className="design-field design-field--grow">
                 <div className={`design-hex-field ${hexInvalid ? 'is-invalid' : ''}`}>
                   <span className="design-hex-field__format" aria-hidden="true">HEX</span>
@@ -279,16 +302,7 @@ export function LeftPanel({
                     onChange={(event) => {
                       const next = event.target.value
                       setHexDraft({ source: selectedKey, value: next })
-                      const normalized = normalizeColor(next)
-                      if (normalized) {
-                        if (selected.role.startsWith('semantic.')) {
-                          onOverrideChange(`${selected.role}.base`, normalized)
-                        } else if (selected.shade !== undefined) {
-                          onOverrideChange(`${selected.role}.${selected.shade}`, normalized)
-                        } else {
-                          onRoleColorChange(selected.role as ColorRole, normalized)
-                        }
-                      }
+                      commitSelectedColor(next)
                     }}
                     onBlur={() => setHexDraft(null)}
                     disabled={readOnly}
@@ -428,7 +442,9 @@ export function LeftPanel({
                     />
                     <div className="design-manual-row__body">
                       <span className="design-manual-row__name">{item.label}</span>
-                      <span className="design-manual-row__token">{item.token}</span>
+                      <span className="design-manual-row__token">
+                        {manualTokenFor(item.role, color, palette).toUpperCase()}
+                      </span>
                       {contrast && (
                         <span
                           className={`design-manual-row__contrast ${contrast.passesAA ? 'is-passing' : 'is-failing'}`}
@@ -464,17 +480,23 @@ export function LeftPanel({
                 onClick={() => setMcpOpen((current) => !current)}
                 aria-expanded={mcpOpen}
                 aria-controls={mcpPanelId}
-                title={mcpOpen ? 'Collapse MCP' : 'Expand MCP'}
+                title={mcpOpen ? 'Collapse integrations' : 'Expand integrations'}
                 className="design-section__toggle"
               >
                 <ChevronDown
                   className={`design-section__toggle-icon ${mcpOpen ? 'is-open' : ''}`}
                   aria-hidden="true"
                 />
-                Connect MCP
+                Integrations
               </button>
             </h2>
-            <span className="design-section__meta">AI</span>
+            <span
+              className="design-section__meta"
+              title="Connect AI coding tools and editors to this palette over MCP."
+              aria-label="AI integration"
+            >
+              AI
+            </span>
           </div>
           {mcpOpen && (
             <div id={mcpPanelId}>

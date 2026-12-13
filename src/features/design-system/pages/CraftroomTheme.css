@@ -1,0 +1,236 @@
+/* Craftroom follows decision/color.md. Product previews keep their own selectable theme. */
+body[data-craftroom-theme='light'] {
+  color-scheme: light;
+  --neutral-white: #ffffff;
+  --neutral-background: #f3f3f3;
+  --neutral-surface-secondary: #e5e0d5;
+  --neutral-border: #d5cfc2;
+  --neutral-border-strong: #a49b8c;
+  --neutral-black: #28231e;
+  --neutral-deep-black: #1c1915;
+  --heading-primary: #28231e;
+  --heading-secondary: #39332c;
+  --heading-tertiary: #554d43;
+  --body-primary: #494239;
+  --body-secondary: #6d6459;
+  --body-tertiary: #867d70;
+  --body-placeholder: #9a9184;
+  --interactive-default: #28231e;
+  --interactive-inverse: #efece3;
+  --icon-primary: #39332c;
+  --icon-secondary: #867d70;
+  --input-bg: #ffffff;
+  --input-border: #beb6a7;
+  --input-disabled: #e5e0d5;
+  --divider: #d5cfc2;
+  --bg-hover: rgba(40, 35, 30, .05);
+  --bg-hover-strong: rgba(40, 35, 30, .09);
+  --success-bg: #eef7e6;
+  --success-border: #b7d98a;
+  --success-text: #2f6a00;
+  --danger-bg: #fbefe9;
+  --danger-border: #e6b8a8;
+  --danger-text: #a92700;
+  --danger-wash: rgba(169, 39, 0, .08);
+  --progress-track: #e5e0d5;
+  --done-pill-bg: #fde9dd;
+  --accent-panel-bg: #fffaf8;
+  --accent-panel-border: rgba(255, 90, 0, .22);
+  --glass-bg: rgba(255, 255, 255, .92);
+  --glass-border: rgba(40, 35, 30, .12);
+  background: var(--neutral-background);
+  color: var(--heading-primary);
+}
+
+.craftroom-page {
+  color-scheme: light;
+  font-family: var(--font-sans);
+}
+
+.craftroom-shell {
+  padding-top: var(--craftroom-header-height, 60px);
+}
+
+.craftroom-page .craftroom-side-nav {
+  --csn-bg: var(--neutral-white);
+  --csn-border: var(--neutral-border);
+  --csn-text: var(--heading-primary);
+  --csn-text-active: var(--heading-primary);
+  --csn-text-secondary: var(--body-secondary);
+  --csn-text-description: var(--body-tertiary);
+  --csn-text-description-active: var(--body-secondary);
+  --csn-text-muted: var(--body-tertiary);
+  --csn-icon: var(--icon-secondary);
+  --csn-icon-hover: var(--icon-primary);
+  --csn-icon-active: var(--brand-primary);
+  --csn-icon-bg: var(--neutral-background);
+  --csn-icon-bg-hover: var(--neutral-surface-secondary);
+  --csn-icon-bg-active: #fff0e6;
+  --csn-hover-bg: rgba(40, 35, 30, .035);
+  --csn-hover-border: rgba(40, 35, 30, .08);
+  --csn-active-bg: var(--brand-secondary);
+  --csn-active-bg-hover: #fff1e8;
+  --csn-active-border: rgba(255, 90, 0, .2);
+  --csn-accent: var(--brand-primary);
+}
+
+.craftroom-page .craftroom-side-nav__nav { scrollbar-color: var(--neutral-border-strong) transparent; }
+.craftroom-page .craftroom-side-nav__footer { border-color: var(--neutral-border); }
+.craftroom-page .craftroom-side-nav__collapse {
+  border-color: var(--neutral-border);
+  color: var(--body-secondary);
+}
+.craftroom-page .craftroom-side-nav__collapse:hover {
+  border-color: var(--neutral-border-strong);
+  background: var(--neutral-surface-secondary);
+  color: var(--heading-primary);
+}
+.craftroom-page .craftroom-side-nav__tooltip {
+  border-color: var(--neutral-border);
+  background: var(--neutral-white);
+  color: var(--heading-primary);
+  box-shadow: 0 6px 18px rgba(40, 35, 30, .12);
+}
+
+/* The editor controls used to carry a separate charcoal theme. */
+.craftroom-page .design-controls {
+  background: var(--neutral-white) !important;
+  background-image: none !important;
+  border-color: var(--neutral-border) !important;
+  box-shadow: none !important;
+  color: var(--body-primary) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.craftroom-page .design-controls__mode,
+.craftroom-page .design-controls .design-section {
+  border-color: var(--neutral-border) !important;
+}
+.craftroom-page .design-controls .design-section__header h2,
+.craftroom-page .design-controls .design-section__header h3 { color: var(--heading-primary) !important; }
+.craftroom-page .design-controls .design-section__meta,
+.craftroom-page .design-controls .design-field__label,
+.craftroom-page .design-controls .design-mini-timeline__label,
+.craftroom-page .design-controls .design-mini-timeline__scale,
+.craftroom-page .design-controls .design-scale__label,
+.craftroom-page .design-controls .design-semantic__name,
+.craftroom-page .design-controls .design-manual-row__token,
+.craftroom-page .design-controls .design-manual-row__hex,
+.craftroom-page .design-controls .design-manual-row__contrast { color: var(--body-secondary) !important; }
+
+.craftroom-page .design-controls .design-mode-tabs,
+.craftroom-page .design-controls .design-section--timeline,
+.craftroom-page .design-controls .design-shade-inspector,
+.craftroom-page .design-controls .design-manual-row {
+  border-color: var(--neutral-border) !important;
+  background: var(--neutral-background) !important;
+  box-shadow: none !important;
+}
+.craftroom-page .design-controls .design-mode-tab { color: var(--body-secondary) !important; }
+.craftroom-page .design-controls .design-mode-tab:hover,
+.craftroom-page .design-controls .design-mode-tab[aria-selected='true'] {
+  border-color: rgba(255, 90, 0, .18) !important;
+  background: var(--brand-secondary) !important;
+  color: var(--brand-deep-orange) !important;
+  box-shadow: none !important;
+}
+.craftroom-page .design-controls :is(.design-color-well, .design-hex-field, .design-select,
+  .design-shade-inspector__input, .design-semantic__input, .design-color-value__input,
+  .design-harmony-trigger) {
+  border-color: var(--input-border) !important;
+  background: var(--input-bg) !important;
+  color: var(--heading-primary) !important;
+  box-shadow: none !important;
+}
+.craftroom-page .design-controls :is(.design-hex-field__input, .design-color-value__input) { color: var(--heading-primary) !important; }
+.craftroom-page .design-controls :is(.design-hex-field__input, .design-color-value__input)::placeholder { color: var(--body-placeholder) !important; }
+.craftroom-page .design-controls :is(.design-hex-field__action, .design-select-wrap__icon,
+  .design-section__disclosure, .design-scale__lock, .design-mini-timeline__lock,
+  .design-harmony-trigger__icon, .design-hex-field__format) { color: var(--body-secondary) !important; }
+.craftroom-page .design-controls :is(.design-hex-field__action:hover, .design-section__disclosure:hover,
+  .design-mini-timeline__lock:hover:not(:disabled)) { color: var(--heading-primary) !important; }
+.craftroom-page .design-controls .design-harmony-menu {
+  border-color: var(--neutral-border);
+  background: var(--neutral-white);
+  box-shadow: 0 12px 30px rgba(40, 35, 30, .14);
+  scrollbar-color: var(--neutral-border-strong) transparent;
+}
+.craftroom-page .design-controls .design-harmony-option,
+.craftroom-page .design-controls .design-harmony-option__label { color: var(--heading-primary); }
+.craftroom-page .design-controls .design-harmony-option:hover,
+.craftroom-page .design-controls .design-harmony-option[data-active='true'] { background: var(--bg-hover); }
+.craftroom-page .design-controls .design-harmony-option[aria-selected='true'] {
+  border-color: var(--accent-panel-border);
+  background: var(--brand-secondary);
+}
+.craftroom-page .design-controls .design-harmony-option__description { color: var(--body-secondary); }
+.craftroom-page .design-controls .design-color-well { background: var(--neutral-white) !important; }
+.craftroom-page .design-controls .design-color-well__chip { box-shadow: inset 0 0 0 1px rgba(40, 35, 30, .16); }
+.craftroom-page .design-controls .design-mini-timeline__swatch,
+.craftroom-page .design-controls .design-semantic__swatch { border-color: rgba(40, 35, 30, .14); }
+.craftroom-page .design-controls .design-mini-timeline__swatch.is-selected,
+.craftroom-page .design-controls .design-semantic__swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--neutral-white), 0 0 0 2px var(--focus-ring);
+}
+.craftroom-page .design-controls :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--focus-ring) !important;
+}
+.craftroom-page .design-controls :disabled { color: var(--body-disabled) !important; }
+.craftroom-page .design-controls .mcp-panel {
+  --mcp-heading: var(--heading-primary);
+  --mcp-body: var(--body-primary);
+  --mcp-muted: var(--body-tertiary);
+  --mcp-card: var(--neutral-white);
+  --mcp-inset: var(--neutral-background);
+  --mcp-border: var(--divider);
+  --mcp-border-strong: var(--neutral-border-strong);
+  --mcp-accent: var(--interactive-link);
+  --mcp-accent-soft: var(--brand-secondary);
+  --mcp-hover: var(--bg-hover);
+}
+.craftroom-page .design-controls .mcp-panel .design-button { color: var(--heading-primary) !important; }
+.craftroom-page .design-controls .mcp-panel .design-button:hover:not(:disabled) { color: var(--heading-primary) !important; }
+
+/* Popovers are portaled to body; the active-route marker keeps them themed too. */
+body[data-craftroom-theme='light'] .design-color-popover {
+  border-color: var(--neutral-border);
+  background: var(--neutral-white);
+  color: var(--heading-primary);
+  box-shadow: 0 14px 32px rgba(40, 35, 30, .16);
+}
+body[data-craftroom-theme='light'] .design-color-popover :is(.design-color-popover__hex,
+  .design-color-value__input) { color: var(--heading-primary); }
+body[data-craftroom-theme='light'] .design-color-popover :is(.design-field__label,
+  .design-color-popover__title .design-field__label) { color: var(--body-secondary); }
+body[data-craftroom-theme='light'] .design-color-popover :is(.design-color-popover__close,
+  .design-color-eyedropper, .design-color-formats, .design-color-value__input) {
+  border-color: var(--neutral-border);
+  background: var(--neutral-background);
+  color: var(--body-primary);
+}
+body[data-craftroom-theme='light'] .design-color-format { color: var(--body-secondary); }
+body[data-craftroom-theme='light'] .design-color-format.is-active {
+  border-color: var(--accent-panel-border);
+  background: var(--brand-secondary);
+  color: var(--brand-deep-orange);
+}
+
+/* Dialog surfaces and controls also use color.md neutrals. */
+body[data-craftroom-theme='light'] [role='dialog'] {
+  border-color: var(--neutral-border) !important;
+  background-color: var(--neutral-white) !important;
+  color: var(--heading-primary) !important;
+  box-shadow: 0 18px 56px rgba(40, 35, 30, .18) !important;
+}
+body[data-craftroom-theme='light'] [role='dialog'] :is(header, footer, nav, [class*='border-t'], [class*='border-b']) {
+  border-color: var(--neutral-border) !important;
+}
+body[data-craftroom-theme='light'] [role='dialog'] :is(input, select, textarea) {
+  border-color: var(--input-border) !important;
+  background-color: var(--input-bg) !important;
+  color: var(--heading-primary) !important;
+}
+body[data-craftroom-theme='light'] [role='dialog'] :is(input, textarea)::placeholder { color: var(--body-placeholder) !important; }
+body[data-craftroom-theme='light'] [role='dialog'] [class*='text-white'] { color: var(--body-secondary) !important; }
+body[data-craftroom-theme='light'] [role='dialog'] [class*='border-white/'] { border-color: var(--neutral-border) !important; }
+body[data-craftroom-theme='light'] [role='dialog'] :is([class*='bg-white/'], [class*='bg-black/']) { background-color: var(--neutral-background) !important; }

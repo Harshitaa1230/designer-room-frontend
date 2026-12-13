@@ -24,7 +24,7 @@ type StudioOption = {
 
 const STUDIO_GROUPS: { label: string; studios: StudioOption[] }[] = [
   {
-    label: 'FOUNDATION',
+    label: 'FOUNDATIONS',
     studios: [
       { id: 'color', label: 'Color Studio', description: 'Build a color system', icon: Palette },
       {
