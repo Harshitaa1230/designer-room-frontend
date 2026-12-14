@@ -132,4 +132,33 @@ describe('usePaletteStore', () => {
     expect(config.locks).toEqual(['primary'])
     expect(config.neutralTint).toBe('warm')
   })
+
+  it.each([
+    'analogous',
+    'complementary',
+    'triadic',
+    'split-complementary',
+    'tetradic',
+    'monochrome',
+  ] as const)('setHarmonyMode(%s) persists the mode and generates valid hex shades', (mode) => {
+    usePaletteStore.getState().setHarmonyMode(mode)
+
+    const config = usePaletteStore.getState().config
+    expect(config.harmonyMode).toBe(mode)
+
+    const palette = generatePalette(config)
+    for (const shade of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const) {
+      expect(palette.primary[shade]).toMatch(/^#[0-9a-f]{6}$/i)
+      expect(palette.secondary[shade]).toMatch(/^#[0-9a-f]{6}$/i)
+      expect(palette.accent[shade]).toMatch(/^#[0-9a-f]{6}$/i)
+    }
+  })
+
+  it('harmony mode survives a normalizePaletteConfig round-trip for all six modes', () => {
+    for (const mode of ['analogous', 'complementary', 'triadic', 'split-complementary', 'tetradic', 'monochrome'] as const) {
+      const config = { ...createDefaultConfig(), harmonyMode: mode }
+      const normalized = normalizePaletteConfig(config)
+      expect(normalized?.harmonyMode, mode).toBe(mode)
+    }
+  })
 })
