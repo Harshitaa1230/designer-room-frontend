@@ -4,7 +4,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: clamp(48px, 6vw, 92px) clamp(20px, 5vw, 76px);
-  background: #f7f8f6;
+  background: var(--neutral-background);
   color: var(--highlights-ink);
   font-family: var(--font-sans);
 }

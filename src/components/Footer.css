@@ -1,6 +1,6 @@
 .home-cta-band {
   --home-cta-pad-x: clamp(24px, 5vw, 80px);
-  background: #f7f8f6;
+  background: var(--neutral-background);
   color: #14171f;
 }
 .home-cta-band__inner {

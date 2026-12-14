@@ -1,6 +1,6 @@
 ﻿.home-faq {
   padding: clamp(48px, 6vw, 96px) clamp(20px, 5vw, 76px);
-  background: #fff;
+  background: var(--neutral-white);
   color: #14171f;
 }
 .home-faq__inner {
@@ -37,7 +37,7 @@
 .home-faq__item {
   border: 1px solid #e7e8e4;
   border-radius: 16px;
-  background: #fafaf8;
+  background: var(--brand-secondary);
   padding: 0 20px;
 }
 .home-faq__question {
