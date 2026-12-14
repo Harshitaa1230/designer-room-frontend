@@ -2,12 +2,15 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 
 import { useSearchParams } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
 import { CraftroomSideNav, type CraftroomStudio } from '@/features/design-system/components/CraftroomSideNav'
+import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
+import { useAuthStore } from '@/store/auth'
 import './CraftroomTheme.css'
 
 const Builder = lazy(() => import('@/features/design-system/pages/Builder').then((module) => ({ default: module.Builder })))
 
 export function CraftroomPage() {
   const pageRef = useRef<HTMLDivElement>(null)
+  const authStatus = useAuthStore((state) => state.status)
 
   useEffect(() => {
     const previousTheme = document.body.dataset.craftroomTheme
@@ -17,6 +20,13 @@ export function CraftroomPage() {
       else document.body.dataset.craftroomTheme = previousTheme
     }
   }, [])
+
+  // Guests start from the Designers Room default palette at shade 50.
+  useEffect(() => {
+    if (authStatus === 'guest') {
+      usePaletteStore.getState().resetToGuestDefault()
+    }
+  }, [authStatus])
 
   // The shared navbar is fixed and its height changes with the breakpoint and
   // scroll state, so publish the measured height for the shell's top padding.

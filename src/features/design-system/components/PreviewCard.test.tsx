@@ -105,7 +105,7 @@ describe('PreviewCard', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Select secondary token' }))
-    expect(onSelect).toHaveBeenCalledWith({ role: 'secondary', shade: 500 })
+    expect(onSelect).toHaveBeenCalledWith({ role: 'secondary', shade: 50 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Select warning semantic color' }))
     expect(onSelect).toHaveBeenCalledWith({ role: 'semantic.warning' })

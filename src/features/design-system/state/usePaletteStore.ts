@@ -76,6 +76,7 @@ interface PaletteState extends PersistedPalette {
   markSaved: (system: DesignSystem | undefined, snapshot: PaletteSaveSnapshot) => void
   upgradeToV2: () => void
   resetToNew: () => void
+  resetToGuestDefault: () => void
 }
 
 const STORAGE_KEY = 'designers-room-color-system-builder'
@@ -548,6 +549,27 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       revision: 0,
       documentVersion: state.documentVersion + 1,
       savedName: 'Untitled palette',
+      saveStatus: 'Unsaved',
+      errorMessage: null,
+      regenerationSeed: 0,
+      lastMergeKey: null,
+      lastCommitAt: 0,
+    })),
+
+  resetToGuestDefault: () =>
+    set((state) => ({
+      name: GUEST_DEFAULT_NAME,
+      config: createDesignersRoomDefaultConfig(),
+      systemId: null,
+      slug: null,
+      visibility: 'private',
+      selected: { role: 'primary', shade: 50 },
+      history: [],
+      future: [],
+      dirty: true,
+      revision: 0,
+      documentVersion: state.documentVersion + 1,
+      savedName: GUEST_DEFAULT_NAME,
       saveStatus: 'Unsaved',
       errorMessage: null,
       regenerationSeed: 0,

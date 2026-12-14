@@ -242,7 +242,7 @@ export function PreviewCard({ config, palette, name, selected, mode, editorMode 
                       onClick={() => {
                         setBumpedId(group.id)
                         const shade = editorMode === 'automatic'
-                          ? (selected.role === group.id ? selected.shade ?? 500 : 500)
+                          ? (selected.role === group.id ? selected.shade ?? 50 : 50)
                           : undefined
                         onSelect({ role: group.id as ColorSelection['role'], shade })
                       }}
