@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { generatePalette } from '@dr/color-engine'
 import { subscribeToPaletteChanges, syncFromPalette } from '@/core/gradient'
 import { Seo } from '@/components/Seo'
+import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import {
   AngleControl,
   ColorSpaceSelect,
@@ -51,7 +52,8 @@ export function GradientStudioPage({ embedded = false }: { embedded?: boolean })
   const systemId = usePaletteStore((state) => state.systemId)
   const [previewMode, setPreviewMode] = useState<GradientPreviewMode>('dark')
   const paletteId = systemId ?? 'local-palette'
-  const palette = useMemo(() => generatePalette(paletteConfig, 0, 'light'), [paletteConfig])
+  const resolvedPaletteConfig = useMemo(() => resolveHarmonyConfig(paletteConfig), [paletteConfig])
+  const palette = useMemo(() => generatePalette(resolvedPaletteConfig, 0, 'light'), [resolvedPaletteConfig])
   const selectedStop = gradient.stops.find((stop) => stop.id === selectedStopId) ?? gradient.stops[0]
   const isRadial = gradient.type.endsWith('radial')
   const currentPaletteMode = gradient.source?.mode ?? 'ordered'
@@ -63,7 +65,7 @@ export function GradientStudioPage({ embedded = false }: { embedded?: boolean })
     const withCurrentSource = current.source?.linked && current.source.paletteId !== paletteSourceId
       ? { ...current, source: { ...current.source, paletteId: paletteSourceId } }
       : current
-    const synced = syncFromPalette(withCurrentSource, generatePalette(paletteState.config, 0, 'light'))
+    const synced = syncFromPalette(withCurrentSource, generatePalette(resolveHarmonyConfig(paletteState.config), 0, 'light'))
     if (JSON.stringify(synced) !== JSON.stringify(current)) useGradientStore.getState().syncGradient(synced)
 
     return subscribeToPaletteChanges({
@@ -77,7 +79,7 @@ export function GradientStudioPage({ embedded = false }: { embedded?: boolean })
           ? { ...gradientState, source: { ...gradientState.source, paletteId: nextPaletteId } }
           : gradientState
       },
-      getPalette: () => generatePalette(usePaletteStore.getState().config, 0, 'light'),
+      getPalette: () => generatePalette(resolveHarmonyConfig(usePaletteStore.getState().config), 0, 'light'),
       setGradient: (next) => useGradientStore.getState().syncGradient(next),
     })
   }, [])

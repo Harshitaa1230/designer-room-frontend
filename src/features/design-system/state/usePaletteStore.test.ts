@@ -161,4 +161,46 @@ describe('usePaletteStore', () => {
       expect(normalized?.harmonyMode, mode).toBe(mode)
     }
   })
+
+  it.each(['analogous', 'complementary', 'triadic', 'split-complementary', 'tetradic', 'monochrome'] as const)(
+    'loads a saved %s palette without changing its mode',
+    (mode) => {
+      usePaletteStore.getState().loadSystem({
+        id: `saved-${mode}`,
+        name: `Saved ${mode}`,
+        config: { ...createDefaultConfig(), harmonyMode: mode },
+        visibility: 'private',
+        slug: `saved-${mode}`,
+        forkedFromId: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      })
+
+      const restored = usePaletteStore.getState().config
+      expect(restored.harmonyMode).toBe(mode)
+      expect(generatePalette(restored)).toEqual(generatePalette({ ...createDefaultConfig(), harmonyMode: mode }))
+    },
+  )
+
+  it.each([undefined, 'rainbow'])('rejects a persisted palette with invalid harmony mode %s', (harmonyMode) => {
+    const config = { ...createDefaultConfig(), harmonyMode } as never
+    expect(normalizePaletteConfig(config)).toBeNull()
+  })
+
+  it('does not replace the current config when a loaded system has an invalid harmony mode', () => {
+    const before = usePaletteStore.getState().config
+    usePaletteStore.getState().loadSystem({
+      id: 'invalid-harmony',
+      name: 'Invalid harmony',
+      config: { ...createDefaultConfig(), harmonyMode: 'rainbow' } as never,
+      visibility: 'private',
+      slug: 'invalid-harmony',
+      forkedFromId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+
+    expect(usePaletteStore.getState().config).toEqual(before)
+    expect(usePaletteStore.getState().errorMessage).toMatch(/unsupported or missing harmony mode/i)
+  })
 })

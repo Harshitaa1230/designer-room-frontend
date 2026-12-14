@@ -40,7 +40,7 @@ export const Navbar = () => {
       >
         {/* Brand */}
         <div className={cn('flex shrink-0 items-center gap-[10px]', !scrolled && 'sm:pl-12 md:pl-8 lg:pl-16')}>
-          <NavLink to="/" className="flex shrink-0 items-center transition-opacity hover:opacity-90">
+          <NavLink to="/" className="flex shrink-0 items-center transition-opacity hover:opacity-90 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center">
             <img src={logo} alt="Designers Room" width="1985" height="347" className="h-7 w-auto shrink-0 invert dark:invert-0 sm:h-12 md:h-8 lg:h-8.5" />
           </NavLink>
           <span className="inline-flex items-center rounded-full border border-[var(--divider)] bg-[var(--neutral-white)] px-1.5 py-0.5 text-[9px] font-medium tracking-widest text-[var(--body-tertiary)] select-none sm:px-2 sm:text-[10px]">
@@ -53,7 +53,7 @@ export const Navbar = () => {
           {authStatus === 'authed' ? (
             <Link
               to="/design-systems"
-              className="inline-flex items-center rounded-full border border-[var(--divider)] px-4 py-2 text-[13px] font-medium text-[var(--interactive-default)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--interactive-hover)] sm:text-sm"
+              className="inline-flex items-center rounded-full border border-[var(--divider)] px-4 py-2 text-[13px] font-medium text-[var(--interactive-default)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--interactive-hover)] sm:text-sm max-sm:min-h-11"
             >
               My palettes
             </Link>

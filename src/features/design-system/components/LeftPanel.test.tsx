@@ -13,6 +13,7 @@ vi.mock('@/features/design-system/api/mcp', () => ({
 }))
 
 import { useAuthStore } from '@/store/auth'
+import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
 import { LeftPanel } from './LeftPanel'
 
 const config: PaletteConfig = {
@@ -48,6 +49,10 @@ function renderPanel(showMcpConnect = false) {
 }
 
 describe('LeftPanel harmony control', () => {
+  beforeEach(() => {
+    usePaletteStore.getState().resetToNew()
+  })
+
   it('shows the active style and sends the chosen style to the editor', () => {
     const onHarmonyChange = vi.fn()
     render(
@@ -71,6 +76,41 @@ describe('LeftPanel harmony control', () => {
     fireEvent.click(screen.getByText('Triadic'))
 
     expect(onHarmonyChange).toHaveBeenCalledWith('triadic')
+  })
+
+  it.each([
+    ['Analogous', 'analogous'],
+    ['Complementary', 'complementary'],
+    ['Triadic', 'triadic'],
+    ['Split complementary', 'split-complementary'],
+    ['Tetradic', 'tetradic'],
+    ['Monochromatic', 'monochrome'],
+  ] as const)('selects %s and regenerates from the persisted mode', (label, mode) => {
+    render(
+      <LeftPanel
+        config={usePaletteStore.getState().config}
+        palette={generatePalette(usePaletteStore.getState().config)}
+        selected={{ role: 'primary', shade: 600 }}
+        readOnly={false}
+        onBaseColorChange={vi.fn()}
+        onHarmonyChange={(nextMode) => usePaletteStore.getState().setHarmonyMode(nextMode)}
+        onRoleColorChange={vi.fn()}
+        onOverrideChange={vi.fn()}
+        onSelect={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Harmony style' }))
+    fireEvent.click(screen.getByRole('option', { name: new RegExp(label) }))
+
+    const savedConfig = usePaletteStore.getState().config
+    expect(savedConfig.harmonyMode).toBe(mode)
+    const generated = generatePalette(savedConfig)
+    for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) {
+      for (const shade of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const) {
+        expect(generated[role][shade]).toMatch(/^#[0-9a-f]{6}$/i)
+      }
+    }
   })
 })
 

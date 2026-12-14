@@ -66,7 +66,7 @@ The UI state IS the config the backend stores. No extra fields.
 ```
 
 Rules:
-- `harmonyMode`: `analogous | complementary | triadic | split-complementary | monochrome`
+- `harmonyMode`: `analogous | complementary | triadic | split-complementary | tetradic | monochrome`
 - `overrides` keys: `<role>.base` (regenerates that role's scale) or `<role>.<shade>` (one shade). Roles: `primary, secondary, accent, neutral, semantic.success, semantic.warning, semantic.error, semantic.info`
 - `locks`: role names that survive "Regenerate unlocked"
 - `neutralTint` is sent with its default and has **no UI** in this phase

@@ -52,7 +52,7 @@ export function HomeFaqSection() {
           ))}
         </div>
         <p className="home-faq__note">
-          Want to see the workspace? <Link to="/craftroom">Explore the design workspace</Link>.
+          Want to see the workspace? <Link to="/craftroom" className="max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">Explore the design workspace</Link>.
         </p>
       </div>
     </section>

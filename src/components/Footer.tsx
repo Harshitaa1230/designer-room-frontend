@@ -35,7 +35,7 @@ export const Footer = () => (
       <div className="site-footer__canvas-inner">
         <nav className="site-footer__directory-inner" aria-label="Footer">
           <div className="site-footer__brand">
-            <Link to="/" className="site-footer__logo-link" aria-label="Designer's Room home">
+            <Link to="/" className="site-footer__logo-link max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" aria-label="Designer's Room home">
               <img src={logo} alt="Designer's Room" className="site-footer__logo" width="1985" height="347" loading="lazy" />
             </Link>
             <p>Design systems made clear, connected, and ready to build.</p>

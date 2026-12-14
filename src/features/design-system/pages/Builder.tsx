@@ -88,7 +88,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const visibility = usePaletteStore((state) => state.visibility)
   const storedSaveStatus = usePaletteStore((state) => state.saveStatus)
   const dirty = usePaletteStore((state) => state.dirty)
-  const errorMessage = usePaletteStore((state) => state.errorMessage)
+  const storedErrorMessage = usePaletteStore((state) => state.errorMessage)
   const historyLength = usePaletteStore((state) => state.history.length)
   const futureLength = usePaletteStore((state) => state.future.length)
 
@@ -103,7 +103,11 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const [integrationsOpen, setIntegrationsOpen] = useState(false)
   const [login, setLogin] = useState<LoginState | null>(null)
   const [readOnlyName] = useState(() => initialSystem?.name ?? 'Untitled palette')
-  const [readOnlyConfig] = useState(() => normalizePaletteConfig(initialSystem?.config) ?? createDefaultConfig())
+  const [normalizedReadOnlyConfig] = useState(() => normalizePaletteConfig(initialSystem?.config))
+  const readOnlyConfigError = initialSystem && !normalizedReadOnlyConfig
+    ? 'This palette has an unsupported or missing harmony mode and could not be opened.'
+    : null
+  const readOnlyConfig = normalizedReadOnlyConfig ?? createDefaultConfig()
   const [readOnlySelected, setReadOnlySelected] = useState<ColorSelection>(() => ({ role: 'primary', shade: 50 }))
   const [readOnlyPreviewMode, setReadOnlyPreviewMode] = useState<PreviewMode>('dark')
 
@@ -112,6 +116,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const selected = readOnly ? readOnlySelected : storedSelected
   const previewMode = readOnly ? readOnlyPreviewMode : storedPreviewMode
   const saveStatus = readOnly ? 'Saved' : storedSaveStatus
+  const errorMessage = readOnly ? readOnlyConfigError : storedErrorMessage
   const savedNameRef = useRef(name)
   const pendingHandledRef = useRef(false)
   const saveTaskRef = useRef<Promise<DesignSystem | null> | null>(null)

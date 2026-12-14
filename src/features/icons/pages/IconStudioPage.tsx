@@ -8,6 +8,7 @@ import {
 import type { IconDef, IconStyle } from '@/core/icons'
 import { useIconStore } from '@/features/icons/state/useIconStore'
 import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
+import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 
 type IconExport = 'svg' | 'react' | 'vue' | 'svelte' | 'css' | 'data-uri' | 'sprite' | 'figma'
 const exportOptions: IconExport[] = ['svg', 'react', 'vue', 'svelte', 'css', 'data-uri', 'sprite', 'figma']
@@ -42,7 +43,8 @@ export function IconStudioPage({ embedded = false }: { embedded?: boolean }) {
   const undo = useIconStore((state) => state.undo)
   const redo = useIconStore((state) => state.redo)
   const config = usePaletteStore((state) => state.config)
-  const palette = useMemo(() => generatePalette(config), [config])
+  const paletteConfig = useMemo(() => resolveHarmonyConfig(config), [config])
+  const palette = useMemo(() => generatePalette(paletteConfig), [paletteConfig])
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [format, setFormat] = useState<IconExport>('svg')

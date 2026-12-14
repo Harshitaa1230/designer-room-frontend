@@ -143,6 +143,7 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
   if (!value || typeof value !== 'object') return null
   const candidate = value as Partial<PaletteConfig>
   if (candidate.schemaVersion !== 1 || !candidate.baseColors?.primary) return null
+  if (!HARMONY_MODES.includes(candidate.harmonyMode as HarmonyMode)) return null
   const fallback = createDefaultConfig()
   const overrides: Record<string, string> = {}
   if (candidate.overrides && typeof candidate.overrides === 'object') {
@@ -161,9 +162,7 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
       secondary: candidate.baseColors.secondary ? normalizeColor(candidate.baseColors.secondary) : null,
       accent: candidate.baseColors.accent ? normalizeColor(candidate.baseColors.accent) : null,
     },
-    harmonyMode: HARMONY_MODES.includes(candidate.harmonyMode as HarmonyMode)
-      ? (candidate.harmonyMode as HarmonyMode)
-      : fallback.harmonyMode,
+    harmonyMode: candidate.harmonyMode as HarmonyMode,
     overrides,
     locks: Array.isArray(candidate.locks)
       ? candidate.locks.filter((item): item is string => typeof item === 'string' && LOCK_KEYS.has(item))
@@ -274,6 +273,8 @@ export function parseImportedPaletteConfig(json: string): PaletteConfig {
   return config
 }
 
+let persistedReadError: string | null = null
+
 function readPersisted(): PersistedPalette | null {
   if (typeof window === 'undefined') return null
   try {
@@ -281,7 +282,10 @@ function readPersisted(): PersistedPalette | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<PersistedPalette>
     const config = normalizePaletteConfig(parsed.config)
-    if (!config) return null
+    if (!config) {
+      persistedReadError = 'The saved palette has an unsupported or missing harmony mode and was not loaded.'
+      return null
+    }
     return {
       name: typeof parsed.name === 'string' ? parsed.name : 'Untitled palette',
       config,
@@ -336,7 +340,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   revision: 0,
   documentVersion: 0,
   savedName: initial?.savedName ?? initial?.name ?? GUEST_DEFAULT_NAME,
-  errorMessage: null,
+  errorMessage: persistedReadError,
   history: [],
   future: [],
   regenerationSeed: 0,
@@ -476,14 +480,19 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     })
   },
 
-  loadSystem: (system) =>
+  loadSystem: (system) => {
+    const config = normalizePaletteConfig(system.config)
+    if (!config) {
+      set({ errorMessage: 'This palette has an unsupported or missing harmony mode and was not loaded.' })
+      return
+    }
     set((state) => {
       // The API response hydrates the document, but a recovered local draft for
       // that same document is newer user work and must remain intact.
       if (state.systemId === system.id && state.dirty) return state
       return {
         name: system.name,
-        config: normalizePaletteConfig(system.config) ?? createDefaultConfig(),
+        config,
         systemId: system.id,
         slug: system.slug,
         visibility: system.visibility,
@@ -497,7 +506,8 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
         saveStatus: 'Saved',
         errorMessage: null,
       }
-    }),
+    })
+  },
 
   setSaveStatus: (saveStatus) => set({ saveStatus }),
 

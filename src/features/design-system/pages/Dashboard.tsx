@@ -19,6 +19,7 @@ import {
   Users,
 } from 'lucide-react'
 import { generatePalette } from '@dr/color-engine'
+import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import {
   deleteDesignSystem,
   designSystemError,
@@ -482,7 +483,7 @@ export function DesignSystemsDashboard() {
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {query.data.map((system) => {
-              const palette = generatePalette(system.config)
+              const palette = generatePalette(resolveHarmonyConfig(system.config))
               const strip = [
                 palette.primary[600],
                 palette.secondary[600],

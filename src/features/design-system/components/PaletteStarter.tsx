@@ -13,6 +13,7 @@ import { createDefaultConfig } from '@/features/design-system/state/usePaletteSt
 import { listPresets, type DesignSystemPreset } from '@/features/design-system/api/designSystems'
 import { Spinner } from '@/components/LoadingState'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
+import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 
 type StarterTab = 'presets' | 'brief' | 'variations' | 'image'
 type Mood = 'calm' | 'confident' | 'vibrant' | 'warm'
@@ -82,7 +83,7 @@ function useCaseTag(preset: DesignSystemPreset): string {
 }
 
 function sampleColors(config: PaletteConfig): string[] {
-  const palette = generatePalette(config)
+  const palette = generatePalette(resolveHarmonyConfig(config))
   return [palette.primary[500], palette.secondary[500], palette.accent[500], palette.neutral[500], ...Object.values(palette.semantic)]
 }
 

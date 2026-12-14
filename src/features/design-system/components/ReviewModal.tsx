@@ -16,13 +16,14 @@ import {
 } from '@/features/design-system/api/designSystems'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import { Spinner } from '@/components/LoadingState'
+import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 
 const REVIEW_LABELS: Record<ReviewStatus, string> = {
   DRAFT: 'Draft', IN_REVIEW: 'In review', APPROVED: 'Approved', CHANGES_REQUESTED: 'Changes requested',
 }
 
 function configTokens(config: PaletteConfig): Map<string, string> {
-  return new Map(paletteTokens(generatePalette(config)).map(({ name, value }) => [name, value.toUpperCase()]))
+  return new Map(paletteTokens(generatePalette(resolveHarmonyConfig(config))).map(({ name, value }) => [name, value.toUpperCase()]))
 }
 
 function changedTokens(left: PaletteConfig, right: PaletteConfig) {
