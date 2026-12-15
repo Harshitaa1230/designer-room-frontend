@@ -10,8 +10,9 @@ import { deriveBasesV1, SHADES } from '@dr/color-engine'
 export const FRONTEND_PARITY_ARTIFACT = process.env.DESIGNERS_ROOM_PARITY_ARTIFACT ?? join(process.cwd(), '.test-output', 'designers-room-preview-parity.json')
 const modes = ['analogous', 'complementary', 'triadic', 'split-complementary', 'tetradic', 'monochrome'] as const
 
-function palettePreviewTokens(palette: ReturnType<typeof generateBuilderPreview>) {
-  const tokens = paletteTokens(palette)
+function palettePreviewTokens(palette: ReturnType<typeof generateBuilderPreview>, config: ReturnType<typeof normalizePaletteConfig>, theme: 'light' | 'dark') {
+  if (!config) throw new Error('Expected normalized preview config')
+  const tokens = paletteTokens(palette, config, theme)
   const { 'color.onPrimary': presentationToken, ...paletteTokensOnly } = tokens
   return { tokens: paletteTokensOnly, presentationTokens: { onPrimary: presentationToken } }
 }
@@ -26,10 +27,81 @@ describe('Builder preview parity artifact', () => {
         if (!normalizedConfig) throw new Error(`Invalid preview parity config: ${harmonyMode} v${engineVersion}`)
         const palettes = Object.fromEntries((['light', 'dark'] as const).map((theme) => {
           const palette = generateBuilderPreview(config, theme)
-          return [theme, palettePreviewTokens(palette)]
+          return [theme, palettePreviewTokens(palette, normalizedConfig, theme)]
         }))
         scenarios.push({ id: `${harmonyMode}-v${engineVersion}`, config, normalizedConfig, ...(engineVersion === 1 ? { sharedV1DerivedBases: deriveBasesV1(normalizedConfig) } : {}), engineVersion, harmonyMode, seed: 0, previewTokens: Object.fromEntries(Object.entries(palettes).map(([theme, data]) => [theme, data.tokens])), presentationTokens: Object.fromEntries(Object.entries(palettes).map(([theme, data]) => [theme, data.presentationTokens])) })
       }
+
+      const globalOverrideConfig = {
+        ...createDefaultConfig(),
+        engineVersion: 2 as const,
+        extensions: { colorEngineVersion: 2 },
+        harmonyMode,
+        overrides: {
+          'primary.600': '#123456',
+          'secondary.base': '#234567',
+          'semantic.success.base': '#345678',
+          'background.base': '#456789',
+          'surface.base': '#56789a',
+        },
+      }
+      const normalizedGlobalConfig = normalizePaletteConfig(globalOverrideConfig)
+      if (!normalizedGlobalConfig) throw new Error(`Invalid global override parity config: ${harmonyMode}`)
+      const globalPalettes = Object.fromEntries((['light', 'dark'] as const).map((theme) => [
+        theme,
+        palettePreviewTokens(generateBuilderPreview(normalizedGlobalConfig, theme), normalizedGlobalConfig, theme),
+      ]))
+      scenarios.push({
+        id: `${harmonyMode}-v2-global-overrides`,
+        config: globalOverrideConfig,
+        normalizedConfig: normalizedGlobalConfig,
+        engineVersion: 2,
+        harmonyMode,
+        seed: 0,
+        previewTokens: Object.fromEntries(Object.entries(globalPalettes).map(([theme, data]) => [theme, data.tokens])),
+        presentationTokens: Object.fromEntries(Object.entries(globalPalettes).map(([theme, data]) => [theme, data.presentationTokens])),
+      })
+
+      const themeOverrideConfig = {
+        ...createDefaultConfig(),
+        engineVersion: 2 as const,
+        harmonyMode,
+        extensions: {
+          colorEngineVersion: 2,
+          themeOverrides: {
+            light: {
+              'primary.600': '#123456',
+              'secondary.base': '#234567',
+              'semantic.warning.base': '#345678',
+              'background.base': '#456789',
+              'surface.base': '#56789a',
+            },
+            dark: {
+              'primary.600': '#abcdef',
+              'secondary.base': '#bcdefa',
+              'semantic.warning.base': '#cdefab',
+              'background.base': '#defabc',
+              'surface.base': '#efabcd',
+            },
+          },
+        },
+      }
+      const normalizedThemeConfig = normalizePaletteConfig(themeOverrideConfig)
+      if (!normalizedThemeConfig) throw new Error(`Invalid theme override parity config: ${harmonyMode}`)
+      const themePalettes = Object.fromEntries((['light', 'dark'] as const).map((theme) => [
+        theme,
+        palettePreviewTokens(generateBuilderPreview(normalizedThemeConfig, theme), normalizedThemeConfig, theme),
+      ]))
+      scenarios.push({
+        id: `${harmonyMode}-v2-theme-overrides`,
+        config: themeOverrideConfig,
+        normalizedConfig: normalizedThemeConfig,
+        engineVersion: 2,
+        harmonyMode,
+        seed: 0,
+        previewTokens: Object.fromEntries(Object.entries(themePalettes).map(([theme, data]) => [theme, data.tokens])),
+        presentationTokens: Object.fromEntries(Object.entries(themePalettes).map(([theme, data]) => [theme, data.presentationTokens])),
+      })
 
       const base = { ...createDefaultConfig(), engineVersion: 2 as const, harmonyMode, extensions: { colorEngineVersion: 2 } }
       const generated = Object.fromEntries((['light', 'dark'] as const).map((theme) => [theme, generateBuilderPreview(base, theme, 7)]))
@@ -48,11 +120,29 @@ describe('Builder preview parity artifact', () => {
       const savedConfig = { ...base, extensions: { colorEngineVersion: 2, themeOverrides } }
       const normalizedConfig = normalizePaletteConfig(base)
       if (!normalizedConfig) throw new Error(`Invalid seeded preview parity config: ${harmonyMode}`)
-      const previewTokens = Object.fromEntries((['light', 'dark'] as const).map((theme) => {
-        const palette = generated[theme]!
-        return [theme, palettePreviewTokens(palette)]
-      }))
-      scenarios.push({ id: `${harmonyMode}-v2-seed7-materialized`, config: base, normalizedConfig, engineVersion: 2, harmonyMode, seed: 7, savedConfig, previewTokens: Object.fromEntries(Object.entries(previewTokens).map(([theme, data]) => [theme, data.tokens])), presentationTokens: Object.fromEntries(Object.entries(previewTokens).map(([theme, data]) => [theme, data.presentationTokens])) })
+      const normalizedSavedConfig = normalizePaletteConfig(savedConfig)
+      if (!normalizedSavedConfig) throw new Error(`Invalid materialized saved config: ${harmonyMode}`)
+      const generatedTokens = Object.fromEntries((['light', 'dark'] as const).map((theme) => [theme, palettePreviewTokens(generated[theme]!, normalizedConfig, theme)]))
+      const savedPreviewTokens = Object.fromEntries((['light', 'dark'] as const).map((theme) => [
+        theme,
+        palettePreviewTokens(generateBuilderPreview(normalizedSavedConfig, theme), normalizedSavedConfig, theme),
+      ]))
+      for (const theme of ['light', 'dark'] as const) {
+        expect(savedPreviewTokens[theme]!.tokens, `${harmonyMode} saved ${theme} tokens reproduce seed 7`).toEqual(generatedTokens[theme]!.tokens)
+      }
+      scenarios.push({
+        id: `${harmonyMode}-v2-seed7-materialized`,
+        config: base,
+        generationConfig: normalizedConfig,
+        normalizedConfig: normalizedSavedConfig,
+        engineVersion: 2,
+        harmonyMode,
+        seed: 7,
+        savedConfig,
+        generatedSeedTokens: Object.fromEntries(Object.entries(generatedTokens).map(([theme, data]) => [theme, data.tokens])),
+        previewTokens: Object.fromEntries(Object.entries(savedPreviewTokens).map(([theme, data]) => [theme, data.tokens])),
+        presentationTokens: Object.fromEntries(Object.entries(savedPreviewTokens).map(([theme, data]) => [theme, data.presentationTokens])),
+      })
     }
     const v1OverrideConfig = {
       ...createDefaultConfig(),
@@ -71,7 +161,7 @@ describe('Builder preview parity artifact', () => {
     if (!normalizedV1OverrideConfig) throw new Error('Invalid V1 override diagnostic config')
     const v1OverrideTokens = Object.fromEntries((['light', 'dark'] as const).map((theme) => {
       const palette = generateBuilderPreview(normalizedV1OverrideConfig, theme)
-      return [theme, palettePreviewTokens(palette)]
+      return [theme, palettePreviewTokens(palette, normalizedV1OverrideConfig, theme)]
     }))
     scenarios.push({
       id: 'analogous-v1-override-probe',
@@ -86,6 +176,6 @@ describe('Builder preview parity artifact', () => {
     })
     mkdirSync(dirname(FRONTEND_PARITY_ARTIFACT), { recursive: true })
     writeFileSync(FRONTEND_PARITY_ARTIFACT, `${JSON.stringify({ schemaVersion: 1, scenarios }, null, 2)}\n`)
-    expect(scenarios).toHaveLength(19)
+    expect(scenarios).toHaveLength(31)
   })
 })

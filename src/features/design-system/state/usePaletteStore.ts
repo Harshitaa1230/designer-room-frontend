@@ -93,6 +93,7 @@ const OVERRIDE_KEYS = new Set<string>([
   ...SCALE_ROLES.flatMap((role) => [`${role}.base`, ...SHADES.map((shade) => `${role}.${shade}`)]),
   ...SEMANTIC_NAMES.map((name) => `semantic.${name}.base`),
 ])
+const V2_AUXILIARY_OVERRIDE_KEYS = new Set(['background.base', 'surface.base'])
 const LOCK_KEYS = new Set<string>([
   ...SCALE_ROLES,
   'semantic',
@@ -152,7 +153,7 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
   const overrides: Record<string, string> = {}
   if (candidate.overrides && typeof candidate.overrides === 'object') {
     for (const [key, color] of Object.entries(candidate.overrides)) {
-      if (!OVERRIDE_KEYS.has(key)) continue
+      if (!OVERRIDE_KEYS.has(key) && !(engineVersion === 2 && V2_AUXILIARY_OVERRIDE_KEYS.has(key))) continue
       const normalized = normalizeColor(color)
       if (normalized) overrides[key] = normalized
     }

@@ -57,6 +57,23 @@ describe('usePaletteStore', () => {
     expect(Object.keys(usePaletteStore.getState().config.overrides)).toHaveLength(0)
   })
 
+  it('preserves auxiliary scalar overrides for V2 and filters them from V1 configs', () => {
+    const base = createDefaultConfig()
+    const v2 = normalizePaletteConfig({
+      ...base,
+      overrides: { 'background.base': '#123456', 'surface.base': '#234567' },
+    })
+    expect(v2?.overrides).toEqual({ 'background.base': '#123456', 'surface.base': '#234567' })
+
+    const v1 = normalizePaletteConfig({
+      ...base,
+      engineVersion: 1,
+      extensions: { colorEngineVersion: 1 },
+      overrides: { 'background.base': '#123456', 'surface.base': '#234567' },
+    })
+    expect(v1?.overrides).toEqual({})
+  })
+
   it('keeps locked colors when regenerating unlocked colors', () => {
     const store = usePaletteStore.getState()
     store.setBaseColor('primary', '#ff6a00')
