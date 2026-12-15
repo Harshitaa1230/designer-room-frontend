@@ -18,7 +18,6 @@ type StarterTab = 'presets' | 'brief' | 'variations' | 'image'
 type Mood = 'calm' | 'confident' | 'vibrant' | 'warm'
 type UseCase = 'dashboard' | 'ecommerce' | 'mobile app'
 type Industry = 'software' | 'commerce' | 'finance' | 'wellness' | 'media'
-type AccessibilityPreference = 'standard' | 'high contrast' | 'color blind aware'
 
 const TABS: { id: StarterTab; label: string }[] = [
   { id: 'presets', label: 'Use cases' }, { id: 'brief', label: 'Brief' },
@@ -44,20 +43,18 @@ function makeStarterConfig(
   mood: Mood,
   useCase: UseCase,
   industry: Industry,
-  accessibility: AccessibilityPreference,
 ): PaletteConfig {
   const config = createDefaultConfig()
   const baseHue = normalizeHue(MOOD_HUES[mood] + INDUSTRY_SHIFT[industry])
-  const lightness = accessibility === 'high contrast' ? 0.48 : mood === 'calm' ? 0.62 : 0.56
-  const chroma = accessibility === 'color blind aware' ? 0.14 : mood === 'vibrant' ? 0.22 : 0.17
+  const primary = oklchInfo(config.baseColors.primary)
   return {
     ...config,
-    baseColors: { primary: hexFromOklch(lightness, chroma, baseHue), secondary: null, accent: null },
-    harmonyMode: accessibility === 'color blind aware' ? 'split-complementary' : CASE_HARMONY[useCase],
+    baseColors: { primary: hexFromOklch(primary.l, primary.c, baseHue), secondary: null, accent: null },
+    harmonyMode: CASE_HARMONY[useCase],
     neutralTint: mood === 'warm' ? 'warm' : mood === 'calm' ? 'cool' : 'neutral',
     extensions: {
       ...(config.extensions ?? {}),
-      onboardingBrief: { mood, useCase, industry, accessibility },
+      onboardingBrief: { mood, useCase, industry },
     },
   }
 }
@@ -183,7 +180,6 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
   const [mood, setMood] = useState<Mood>('calm')
   const [useCase, setUseCase] = useState<UseCase>('dashboard')
   const [industry, setIndustry] = useState<Industry>('software')
-  const [accessibility, setAccessibility] = useState<AccessibilityPreference>('standard')
   const [imageColors, setImageColors] = useState<string[]>([])
   const [selectedImageColor, setSelectedImageColor] = useState<string | null>(null)
   const [imageError, setImageError] = useState<string | null>(null)
@@ -193,7 +189,7 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
   const presetsQuery = useQuery({ queryKey: ['design-system-presets'], queryFn: listPresets, enabled: open, retry: false })
 
   const presets = presetsQuery.data?.length ? presetsQuery.data : builtInPresets()
-  const briefConfig = useMemo(() => makeStarterConfig(mood, useCase, industry, accessibility), [mood, useCase, industry, accessibility])
+  const briefConfig = useMemo(() => makeStarterConfig(mood, useCase, industry), [mood, useCase, industry])
   const variations = useMemo(() => makeVariations(currentConfig), [currentConfig])
 
   useEffect(() => {
@@ -264,12 +260,11 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
                 <label className="block text-xs font-medium">Mood<select value={mood} onChange={(event) => setMood(event.target.value as Mood)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm"><option value="calm">Calm</option><option value="confident">Confident</option><option value="vibrant">Vibrant</option><option value="warm">Warm</option></select></label>
                 <label className="block text-xs font-medium">Use case<select value={useCase} onChange={(event) => setUseCase(event.target.value as UseCase)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm">{USE_CASES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
                 <label className="block text-xs font-medium">Industry<select value={industry} onChange={(event) => setIndustry(event.target.value as Industry)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm">{INDUSTRIES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-                <label className="block text-xs font-medium">Accessibility preference<select value={accessibility} onChange={(event) => setAccessibility(event.target.value as AccessibilityPreference)} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[var(--neutral-deep-black)] px-3 py-2.5 text-sm"><option value="standard">Standard</option><option value="high contrast">Higher contrast</option><option value="color blind aware">Color-vision aware</option></select></label>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
                 <div className="mb-3 flex items-center gap-2 text-xs font-medium"><Sparkles className="size-3.5 text-orange-300" aria-hidden="true" />Suggested palette</div>
                 <ColorStrip colors={sampleColors(briefConfig)} />
-                <p className="mt-3 text-xs leading-relaxed text-white/65">A {mood} {useCase} palette for {industry}, using {briefConfig.harmonyMode} harmony. {accessibility === 'high contrast' ? 'Uses a deeper, more restrained primary color.' : accessibility === 'color blind aware' ? 'Uses split-complementary hues; verify status pairs in the vision preview.' : 'Adjust the palette and inspect contrast in the interface preview.'}</p>
+                <p className="mt-3 text-xs leading-relaxed text-white/65">A {mood} {useCase} palette for {industry}, using {briefConfig.harmonyMode} harmony. Adjust the palette and inspect contrast in the interface preview.</p>
                 <button type="button" onClick={() => { onApply(briefConfig); onClose() }} className={`${SUBTLE_BUTTON_CLASS} mt-4 w-full justify-center`}><Check className="size-3.5" aria-hidden="true" />Apply suggestion</button>
               </div>
             </div>
