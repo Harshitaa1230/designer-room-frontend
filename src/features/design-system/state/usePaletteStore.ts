@@ -133,10 +133,11 @@ export function createDesignersRoomDefaultConfig(): PaletteConfig {
 }
 
 function resolveEngineVersion(candidate: Partial<PaletteConfig>): EngineVersion {
-  if (candidate.engineVersion === 1 || candidate.engineVersion === 2) return candidate.engineVersion
+  const topLevel = candidate.engineVersion
   const extensionVersion = candidate.extensions?.colorEngineVersion
+  if (topLevel === 1 || topLevel === 2) return topLevel
   if (extensionVersion === 1 || extensionVersion === 2) return extensionVersion
-  return 2
+  return 1
 }
 
 export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
