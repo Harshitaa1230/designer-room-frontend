@@ -21,8 +21,7 @@ export function generateBuilderPreview(config: PaletteConfig, mode: PaletteMode 
   const overrides = { ...extensionOverrides, ...config.overrides }
   const generationOverrides = { ...overrides }
   for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) {
-    const baseKey = `${role}.base`
-    if (config.overrides[baseKey] === undefined) delete generationOverrides[baseKey]
+    delete generationOverrides[`${role}.base`]
   }
   const palette = generatePalette({ ...config, overrides: generationOverrides }, seed, mode)
   return {

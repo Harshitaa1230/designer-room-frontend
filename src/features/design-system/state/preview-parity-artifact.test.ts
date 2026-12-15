@@ -103,6 +103,59 @@ describe('Builder preview parity artifact', () => {
         presentationTokens: Object.fromEntries(Object.entries(themePalettes).map(([theme, data]) => [theme, data.presentationTokens])),
       })
 
+      const combinedOverrideConfig = {
+        ...createDefaultConfig(),
+        engineVersion: 2 as const,
+        harmonyMode,
+        overrides: {
+          'primary.base': '#123456',
+          'semantic.success.base': '#234567',
+          'background.base': '#345678',
+          'surface.base': '#456789',
+        },
+        extensions: {
+          colorEngineVersion: 2,
+          themeOverrides: {
+            light: {
+              'primary.base': '#abcdef',
+              'secondary.base': '#bcdefa',
+              'accent.base': '#cdefab',
+              'neutral.base': '#defabc',
+              'semantic.success.base': '#efabcd',
+              'semantic.warning.base': '#fabcde',
+              'background.base': '#abcdee',
+              'surface.base': '#bcdeef',
+            },
+            dark: {
+              'primary.base': '#aabbcc',
+              'secondary.base': '#bbccaa',
+              'accent.base': '#ccaabb',
+              'neutral.base': '#ddaacc',
+              'semantic.success.base': '#eebbcc',
+              'semantic.warning.base': '#ffccbb',
+              'background.base': '#ccddee',
+              'surface.base': '#ddeeff',
+            },
+          },
+        },
+      }
+      const normalizedCombinedConfig = normalizePaletteConfig(combinedOverrideConfig)
+      if (!normalizedCombinedConfig) throw new Error(`Invalid combined override parity config: ${harmonyMode}`)
+      const combinedPalettes = Object.fromEntries((['light', 'dark'] as const).map((theme) => [
+        theme,
+        palettePreviewTokens(generateBuilderPreview(normalizedCombinedConfig, theme), normalizedCombinedConfig, theme),
+      ]))
+      scenarios.push({
+        id: `${harmonyMode}-v2-combined-overrides`,
+        config: combinedOverrideConfig,
+        normalizedConfig: normalizedCombinedConfig,
+        engineVersion: 2,
+        harmonyMode,
+        seed: 0,
+        previewTokens: Object.fromEntries(Object.entries(combinedPalettes).map(([theme, data]) => [theme, data.tokens])),
+        presentationTokens: Object.fromEntries(Object.entries(combinedPalettes).map(([theme, data]) => [theme, data.presentationTokens])),
+      })
+
       const base = { ...createDefaultConfig(), engineVersion: 2 as const, harmonyMode, extensions: { colorEngineVersion: 2 } }
       const generated = Object.fromEntries((['light', 'dark'] as const).map((theme) => [theme, generateBuilderPreview(base, theme, 7)]))
       const themeOverrides = Object.fromEntries((['light', 'dark'] as const).map((theme) => {
@@ -176,6 +229,6 @@ describe('Builder preview parity artifact', () => {
     })
     mkdirSync(dirname(FRONTEND_PARITY_ARTIFACT), { recursive: true })
     writeFileSync(FRONTEND_PARITY_ARTIFACT, `${JSON.stringify({ schemaVersion: 1, scenarios }, null, 2)}\n`)
-    expect(scenarios).toHaveLength(31)
+    expect(scenarios).toHaveLength(37)
   })
 })

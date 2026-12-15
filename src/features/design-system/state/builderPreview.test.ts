@@ -81,4 +81,52 @@ describe('generateBuilderPreview', () => {
 
     expect(generateBuilderPreview(config, 'light')).toEqual(generatePalette(config, 0, 'light'))
   })
+
+  it('treats V2 role base overrides as aliases for global, light, dark, and combined cases', () => {
+    const roles = ['primary', 'secondary', 'accent', 'neutral'] as const
+    const baseValues = {
+      'primary.base': '#111111',
+      'secondary.base': '#222222',
+      'accent.base': '#333333',
+      'neutral.base': '#444444',
+    }
+    const baselineConfig = v2Config()
+    const globalConfig = v2Config(baseValues)
+    const lightOnlyConfig = v2Config({}, { light: baseValues })
+    const darkOnlyConfig = v2Config({}, { dark: baseValues })
+    const combinedConfig = v2Config(
+      { ...baseValues, 'semantic.success.base': '#555555', 'background.base': '#666666', 'surface.base': '#777777' },
+      {
+        light: { ...baseValues, 'primary.base': '#888888', 'semantic.success.base': '#999999', 'semantic.warning.base': '#aaaaaa', 'background.base': '#bbbbbb', 'surface.base': '#cccccc' },
+        dark: { ...baseValues, 'primary.base': '#dddddd', 'semantic.success.base': '#eeeeee', 'semantic.warning.base': '#f0f0f0', 'background.base': '#f1f1f1', 'surface.base': '#f2f2f2' },
+      },
+    )
+
+    const scenarios = [
+      { config: globalConfig, baseFor: () => baseValues },
+      { config: lightOnlyConfig, baseFor: (theme: 'light' | 'dark') => theme === 'light' ? baseValues : null },
+      { config: darkOnlyConfig, baseFor: (theme: 'light' | 'dark') => theme === 'dark' ? baseValues : null },
+      { config: combinedConfig, baseFor: () => ({ ...baseValues, 'primary.base': '#111111' }) },
+    ] as const
+
+    for (const theme of ['light', 'dark'] as const) {
+      const baseline = generateBuilderPreview(baselineConfig, theme)
+      for (const scenario of scenarios) {
+        const actual = generateBuilderPreview(scenario.config, theme)
+        const expectedBases = scenario.baseFor(theme)
+        const tokens = paletteTokens(actual, scenario.config, theme)
+        for (const role of roles) {
+          expect(actual[role]).toEqual(baseline[role])
+          expect(tokens[`color.${role}.base`]).toBe(expectedBases?.[`${role}.base`] ?? baseline[role][500])
+        }
+      }
+
+      const combined = generateBuilderPreview(combinedConfig, theme)
+      const combinedTokens = paletteTokens(combined, combinedConfig, theme)
+      expect(combined.semantic.success).toBe('#555555')
+      expect(combined.semantic.warning).toBe(theme === 'light' ? '#aaaaaa' : '#f0f0f0')
+      expect(combinedTokens['color.background']).toBe('#666666')
+      expect(combinedTokens['color.surface']).toBe('#777777')
+    }
+  })
 })
