@@ -11,6 +11,7 @@ import type { PreviewMode } from '@/features/design-system/state/usePaletteStore
 
 type VisionMode = 'normal' | 'protan' | 'deutan' | 'tritan'
 type ThemeMode = PreviewMode | 'both'
+type DisplaySpace = 'srgb' | 'p3'
 
 const SURFACE = 'rounded-xl border p-3'
 const CHART_COLORS = [
@@ -44,58 +45,54 @@ function simulatedPalette(palette: GeneratedPalette, vision: VisionMode): Genera
   }
 }
 
-function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: PreviewMode }) {
+function ThemeSample({ palette, mode, space, semanticDiagnostics }: { palette: GeneratedPalette; mode: PreviewMode; space: DisplaySpace; semanticDiagnostics: ReturnType<typeof diagnoseSemanticDistinction> }) {
   const dark = mode === 'dark'
-  const background = dark ? palette.neutral[950] : palette.neutral[50]
-  const surface = dark ? palette.neutral[900] : palette.neutral[100]
-  const inset = dark ? palette.neutral[800] : palette.neutral[200]
+  const display = (token: string, fallback: string) => space === 'p3' ? palette.wideGamut?.[token] ?? fallback : fallback
+  const background = display('--background', dark ? palette.neutral[950] : palette.neutral[50])
+  const surface = display('--surface', dark ? palette.neutral[900] : palette.neutral[100])
+  const inset = display(`--neutral-${dark ? 800 : 200}`, dark ? palette.neutral[800] : palette.neutral[200])
   const text = readableTextColor(background, palette.neutral[50], palette.neutral[950])
-  const secondaryText = dark ? palette.neutral[300] : palette.neutral[700]
-  const border = dark ? palette.neutral[700] : palette.neutral[300]
-  const primary = palette.primary[600]
+  const secondaryText = display(`--neutral-${dark ? 300 : 700}`, dark ? palette.neutral[300] : palette.neutral[700])
+  const border = display(`--neutral-${dark ? 700 : 300}`, dark ? palette.neutral[700] : palette.neutral[300])
+  const primary = display('--primary-600', palette.primary[600])
+  const secondary = display('--secondary-600', palette.secondary[600])
   const buttonText = readableTextColor(primary, '#ffffff', '#111111')
-  const neutralPath = (color: string) => {
+  const secondaryButtonText = readableTextColor(secondary, '#ffffff', '#111111')
+  const neutralPath = (color: string): string | null => {
     const shade = Object.entries(palette.neutral).find(([, value]) => value.toLowerCase() === color.toLowerCase())?.[0]
-    return shade ? `roles.neutral.${shade}` : `literal.${color}`
+    return shade ? `roles.neutral.${shade}` : null
   }
-  const labelSource = (color: string) => color === '#ffffff' ? 'literal.white' : 'literal.ink'
-  const semanticTokens = [
-    ['text.primary', text], ['text.secondary', secondaryText],
-    ['surface.canvas', background], ['surface.raised', surface], ['surface.inset', inset],
-    ['border.default', border], ['focus.ring', palette.primary[500]], ['action.primary', primary],
-    ['status.success', palette.semantic.success], ['status.warning', palette.semantic.warning],
-    ['status.error', palette.semantic.error], ['status.info', palette.semantic.info],
-  ] as const
+  const literal = (color: string) => `Literal ${color.toUpperCase()}`
+  const semanticColor = (name: keyof GeneratedPalette['semantic']) => display(`--semantic-${name}`, palette.semantic[name])
+  const semanticLabel = (name: keyof GeneratedPalette['semantic']) => readableTextColor(semanticColor(name), '#ffffff', '#111111')
   const pairs = [
-    { label: 'Text / canvas', foreground: text, foregroundToken: neutralPath(text), background, backgroundToken: neutralPath(background) },
-    { label: 'Text / surface', foreground: text, foregroundToken: neutralPath(text), background: surface, backgroundToken: neutralPath(surface) },
-    { label: 'Secondary / surface', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: surface, backgroundToken: neutralPath(surface) },
-    { label: 'Input text / inset', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: inset, backgroundToken: neutralPath(inset) },
-    { label: 'Button label / primary', foreground: buttonText, foregroundToken: labelSource(buttonText), background: primary, backgroundToken: 'roles.primary.600', requirement: 'aa-normal-text' as const },
-    { label: 'Focus ring / surface', foreground: palette.primary[500], foregroundToken: 'roles.primary.500', background: surface, backgroundToken: neutralPath(surface), requirement: 'non-text' as const },
-    { label: 'Input border / inset', foreground: primary, foregroundToken: 'roles.primary.600', background: inset, backgroundToken: neutralPath(inset), requirement: 'non-text' as const },
-    { label: 'Error message / surface', foreground: palette.semantic.error, foregroundToken: 'semantic.error', background: surface, backgroundToken: neutralPath(surface), requirement: 'aa-normal-text' as const },
-    ...([
-      ['Success', palette.semantic.success], ['Warning', palette.semantic.warning],
-      ['Error', palette.semantic.error], ['Info', palette.semantic.info],
-    ] as const).map(([label, color]) => ({
-      label: `${label} label / status`,
-      foreground: readableTextColor(color, '#ffffff', '#111111'),
-      foregroundToken: labelSource(readableTextColor(color, '#ffffff', '#111111')),
-      background: color,
-      backgroundToken: `semantic.${label.toLowerCase()}`,
-      requirement: 'aa-normal-text' as const,
-    })),
+    { label: 'Primary text / canvas', foreground: text, foregroundToken: neutralPath(text), background, backgroundToken: 'tokens.background' },
+    { label: 'Secondary text / canvas', foreground: secondaryText, foregroundToken: `roles.neutral.${dark ? 300 : 700}`, background, backgroundToken: 'tokens.background' },
+    { label: 'Primary text / raised surface', foreground: text, foregroundToken: neutralPath(text), background: surface, backgroundToken: 'tokens.surface' },
+    { label: 'Secondary text / inset input', foreground: secondaryText, foregroundToken: `roles.neutral.${dark ? 300 : 700}`, background: inset, backgroundToken: `roles.neutral.${dark ? 800 : 200}` },
+    { label: 'Primary button label / primary button', foreground: buttonText, foregroundToken: null, foregroundLiteral: literal(buttonText), background: primary, backgroundToken: 'roles.primary.600' },
+    { label: 'Secondary button label / secondary button', foreground: secondaryButtonText, foregroundToken: null, foregroundLiteral: literal(secondaryButtonText), background: secondary, backgroundToken: 'roles.secondary.600' },
+    { label: 'Focus ring / raised surface', foreground: display('--primary-500', palette.primary[500]), foregroundToken: 'roles.primary.500', background: surface, backgroundToken: 'tokens.surface', requirement: 'non-text' as const },
+    { label: 'Input border / inset input', foreground: primary, foregroundToken: 'roles.primary.600', background: inset, backgroundToken: `roles.neutral.${dark ? 800 : 200}`, requirement: 'non-text' as const },
+    { label: 'Error message / raised surface', foreground: semanticColor('error'), foregroundToken: 'semantic.error', background: surface, backgroundToken: 'tokens.surface' },
+    ...(['success', 'warning', 'error', 'info'] as const).flatMap((name) => [
+      { label: `${name} label / status`, foreground: semanticLabel(name), foregroundToken: null, foregroundLiteral: literal(semanticLabel(name)), background: semanticColor(name), backgroundToken: `semantic.${name}` },
+      { label: `${name} status / raised surface`, foreground: semanticColor(name), foregroundToken: `semantic.${name}`, background: surface, backgroundToken: 'tokens.surface', requirement: 'non-text' as const },
+    ]),
+    { label: 'Disabled button / inactive control', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: surface, backgroundToken: 'tokens.surface', requirement: 'inactive-component' as const },
   ]
   const diagnostics = diagnoseContrastPairs(pairs.map((pair) => ({
     id: pair.label,
     theme: mode,
     foregroundToken: pair.foregroundToken,
+    foregroundLiteral: 'foregroundLiteral' in pair ? pair.foregroundLiteral : undefined,
     foreground: pair.foreground,
     backgroundToken: pair.backgroundToken,
+    backgroundLiteral: pair.backgroundToken === null ? literal(pair.background) : undefined,
     background: pair.background,
     requirement: pair.requirement ?? 'aa-normal-text',
   })))
+  const flaggedSemanticPairs = semanticDiagnostics.filter(({ status }) => status === 'warning' || status === 'fail')
 
   return (
     <section className="min-w-0 flex-1 rounded-xl border p-3" style={{ background, borderColor: border, color: text }} aria-label={`${mode} interface preview`}>
@@ -110,33 +107,36 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
             <p className="text-xs font-semibold" style={{ color: text }}>Workspace settings</p>
             <p className="mt-1 text-[11px]" style={{ color: secondaryText }}>Manage your project and team.</p>
           </div>
-          <button type="button" className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-[filter,box-shadow] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2" style={{ background: primary, color: buttonText, outlineColor: primary, '--tw-ring-color': palette.primary[500], '--tw-ring-offset-color': surface } as CSSProperties}>
+          <button type="button" className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-[filter,box-shadow] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2" style={{ background: primary, color: buttonText, outlineColor: primary, '--tw-ring-color': display('--primary-500', palette.primary[500]), '--tw-ring-offset-color': surface } as CSSProperties}>
             Save changes
           </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="rounded-lg px-2.5 py-1.5 text-[11px] font-medium" style={{ background: secondary, color: secondaryButtonText }}>Cancel</button>
+          {(['success', 'warning', 'error', 'info'] as const).map((name) => <span key={name} className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: semanticColor(name), color: semanticLabel(name) }}>{name[0]!.toUpperCase() + name.slice(1)}</span>)}
         </div>
 
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1 rounded-lg border px-2.5 py-2 text-[11px]" style={{ background: inset, borderColor: primary, color: secondaryText, boxShadow: `0 0 0 2px ${primary}55` }}>
             Focused input · email@example.com
           </div>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.success, color: readableTextColor(palette.semantic.success, '#ffffff', '#111111') }}>Success</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled className="rounded-lg border px-2.5 py-1.5 text-[10px] font-medium opacity-50" style={{ background: surface, borderColor: border, color: secondaryText }}>Disabled</button>
-          <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-medium opacity-80" style={{ background: primary, color: buttonText }}>
+          <button type="button" disabled className="rounded-lg border px-2.5 py-1.5 text-[10px] font-medium" style={{ background: surface, borderColor: border, color: secondaryText }}>Disabled</button>
+          <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-medium" style={{ background: primary, color: buttonText }}>
             <span className="size-2 animate-spin rounded-full border border-current border-r-transparent" aria-hidden="true" />Saving
           </button>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.warning, color: readableTextColor(palette.semantic.warning, '#ffffff', '#111111') }}>Warning</span>
         </div>
 
         <div className="rounded-lg border px-2.5 py-2" style={{ background: surface, borderColor: palette.semantic.error }}>
           <p className="text-[10px] font-medium" style={{ color: text }}>Email address</p>
-          <p className="mt-1 text-[10px]" style={{ color: palette.semantic.error }}>Enter a valid email address.</p>
+          <p className="mt-1 text-[10px]" style={{ color: semanticColor('error') }}>Enter a valid email address.</p>
         </div>
 
         <div role="img" aria-label="Sample data chart using six palette colors" className="flex h-14 items-end gap-1.5 rounded-lg border p-2" style={{ background: surface, borderColor: border }}>
-          {[palette.primary[500], palette.secondary[500], palette.accent[500], palette.semantic.success, palette.semantic.warning, palette.semantic.info].map((color, index) => (
+          {[display('--primary-500', palette.primary[500]), display('--secondary-500', palette.secondary[500]), display('--accent-500', palette.accent[500]), semanticColor('success'), semanticColor('warning'), semanticColor('info')].map((color, index) => (
             <div key={`${color}-${index}`} className="min-w-0 flex-1 rounded-t-sm" style={{ height: `${30 + ((index * 23) % 55)}%`, background: color }} title={`Series ${index + 1}: ${color.toUpperCase()}`} />
           ))}
         </div>
@@ -149,8 +149,8 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
           return (
             <p key={pair.label} className="flex flex-wrap items-center justify-between gap-x-2 text-[10px]" style={{ color: secondaryText }}>
               <span>{pair.label}</span>
-              <span title={`${result.foregroundToken} on ${result.backgroundToken}`} className={result.status === 'pass' ? 'text-emerald-500' : result.status === 'invalid' ? 'text-red-400' : 'text-amber-500'}>
-                {result.value === null ? result.explanation : `${result.value.toFixed(1)}:1 ${result.requirement} ${result.status === 'pass' ? 'pass' : `· try ${suggestion.toUpperCase()}`}`}
+              <span title={`${result.foregroundToken ?? result.foregroundLiteral} on ${result.backgroundToken ?? result.backgroundLiteral}`} className={result.status === 'pass' ? 'text-emerald-500' : result.status === 'invalid' || result.status === 'fail' ? 'text-red-400' : 'text-amber-500'}>
+                {result.value === null ? result.explanation : `${result.value.toFixed(1)}:1 ${result.requirement} ${result.status === 'pass' ? 'pass' : result.status === 'not-applicable' ? 'not applicable (inactive)' : `fail · try ${suggestion.toUpperCase()}`}`}
               </span>
             </p>
           )
@@ -159,7 +159,9 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
 
       <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-2.5" style={{ borderColor: border }} aria-label="Chart color tokens">
         {CHART_COLORS.map(([label, colorFor]) => {
-          const color = colorFor(palette)
+          const chartToken = `--${label.toLowerCase()}-${label === 'Primary' || label === 'Secondary' || label === 'Accent' ? '500' : ''}`
+          const token = label === 'Primary' || label === 'Secondary' || label === 'Accent' ? chartToken : `--semantic-${label.toLowerCase()}`
+          const color = display(token, colorFor(palette))
           return (
           <span key={label} className="inline-flex items-center gap-1 text-[10px]" style={{ color: secondaryText }}>
             <span className="size-2 rounded-sm" style={{ background: color }} aria-hidden="true" />{label}
@@ -168,37 +170,33 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
         })}
       </div>
 
-      <details className="mt-2 border-t pt-2" style={{ borderColor: border }}>
-        <summary className="cursor-pointer text-[10px] font-medium" style={{ color: secondaryText }}>Semantic role mapping</summary>
-        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3">
-          {semanticTokens.map(([token, color]) => (
-            <span key={token} className="flex min-w-0 items-center gap-1.5 text-[10px]" style={{ color: secondaryText }}>
-              <span className="size-2 shrink-0 rounded-sm" style={{ background: color }} aria-hidden="true" />
-              <span className="truncate">{token}</span><code className="ml-auto shrink-0 font-mono">{color.toUpperCase()}</code>
-            </span>
-          ))}
-        </div>
-      </details>
+      {flaggedSemanticPairs.length > 0 && <p className="mt-2 text-[10px] text-amber-300" role="status">{mode} semantic colors may be difficult to distinguish: {flaggedSemanticPairs.map(({ first, second, deltaE }) => `${first}/${second} ΔE ${deltaE?.toFixed(2)}`).join('; ')}. Pair color with labels, patterns, or icons.</p>}
     </section>
   )
 }
 
-export function InterfacePreview({ palette }: { palette: GeneratedPalette }) {
+export function InterfacePreview({ palettes }: { palettes: Record<PreviewMode, GeneratedPalette> }) {
   const [theme, setTheme] = useState<ThemeMode>('both')
   const [vision, setVision] = useState<VisionMode>('normal')
-  const semanticDiagnostics = diagnoseSemanticDistinction(palette.semantic)
+  const [space, setSpace] = useState<DisplaySpace>('srgb')
+  const semanticDiagnostics: Record<PreviewMode, ReturnType<typeof diagnoseSemanticDistinction>> = {
+    light: diagnoseSemanticDistinction(palettes.light.semantic, 'light'),
+    dark: diagnoseSemanticDistinction(palettes.dark.semantic, 'dark'),
+  }
   const mode = vision === 'normal' ? null : VISION_TYPE[vision]
-  const colorVisionDiagnostics = mode ? diagnoseColorVisionPairs([
-    { firstToken: 'semantic.success', firstColor: palette.semantic.success, secondToken: 'semantic.error', secondColor: palette.semantic.error },
-    { firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.success', secondColor: palette.semantic.success },
-    { firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.error', secondColor: palette.semantic.error },
-    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.success', secondColor: palette.semantic.success },
-    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.warning', secondColor: palette.semantic.warning },
-    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.error', secondColor: palette.semantic.error },
-    { firstToken: 'roles.primary.600', firstColor: palette.primary[600], secondToken: 'roles.secondary.600', secondColor: palette.secondary[600] },
-  ], mode) : []
-  const previewPalette = simulatedPalette(palette, vision)
-  const flaggedSemanticPairs = semanticDiagnostics.filter(({ status }) => status === 'warning' || status === 'fail')
+  const colorVisionDiagnostics = mode ? (['light', 'dark'] as const).flatMap((themeMode) => {
+    const palette = palettes[themeMode]
+    return diagnoseColorVisionPairs([
+      { theme: themeMode, firstToken: 'semantic.success', firstColor: palette.semantic.success, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+      { theme: themeMode, firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.success', secondColor: palette.semantic.success },
+      { theme: themeMode, firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+      { theme: themeMode, firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.success', secondColor: palette.semantic.success },
+      { theme: themeMode, firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.warning', secondColor: palette.semantic.warning },
+      { theme: themeMode, firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+      { theme: themeMode, firstToken: 'roles.primary.600', firstColor: palette.primary[600], secondToken: 'roles.secondary.600', secondColor: palette.secondary[600] },
+    ], mode)
+  }) : []
+  const previewPalettes = { light: simulatedPalette(palettes.light, vision), dark: simulatedPalette(palettes.dark, vision) }
   const flaggedVisionPairs = colorVisionDiagnostics.filter(({ status }) => status === 'warning' || status === 'fail')
 
   return (
@@ -217,24 +215,23 @@ export function InterfacePreview({ palette }: { palette: GeneratedPalette }) {
           <select id="vision-simulation" value={vision} onChange={(event) => setVision(event.target.value as VisionMode)} className="rounded-lg border border-white/15 bg-neutral-900 px-2 py-1.5 text-xs text-white">
             <option value="normal">Normal vision</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option>
           </select>
+          <label className="sr-only" htmlFor="preview-color-space">Preview color space</label>
+          <select id="preview-color-space" value={space} onChange={(event) => setSpace(event.target.value as DisplaySpace)} className="rounded-lg border border-white/15 bg-neutral-900 px-2 py-1.5 text-xs text-white">
+            <option value="srgb">sRGB</option><option value="p3">Display P3</option>
+          </select>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row">
         {(theme === 'both' ? ['light', 'dark'] : [theme]).map((themeMode) => (
-          <ThemeSample key={themeMode} palette={previewPalette} mode={themeMode as PreviewMode} />
+          <ThemeSample key={themeMode} palette={previewPalettes[themeMode as PreviewMode]} mode={themeMode as PreviewMode} space={space} semanticDiagnostics={semanticDiagnostics[themeMode as PreviewMode]} />
         ))}
       </div>
-      {flaggedSemanticPairs.length > 0 && (
-        <p className="mt-2 text-[11px] text-amber-300" role="status">
-          Semantic colors may be difficult to distinguish ({flaggedSemanticPairs.map(({ first, second, deltaE }) => `${first}/${second}: ΔE ${deltaE?.toFixed(2)}`).join('; ')}). Pair color with labels, patterns, or icons.
-        </p>
-      )}
       {mode && (
         <div className="mt-2 space-y-1 text-[11px]" aria-label="Color vision simulation diagnostics">
           <p className="text-white/60">{vision} simulation preview using an established model; this is indicative, not a compliance guarantee.</p>
           {flaggedVisionPairs.length > 0 ? (
-          <p className="text-amber-300" role="status">Potentially similar after simulation: {flaggedVisionPairs.map(({ firstToken, secondToken, deltaE }) => `${firstToken} / ${secondToken} (ΔE ${deltaE?.toFixed(2) ?? 'n/a'})`).join('; ')}. Use labels, patterns, or icons as additional cues.</p>
+          <p className="text-amber-300" role="status">Potentially similar after simulation: {flaggedVisionPairs.map(({ theme: pairTheme, firstToken, secondToken, deltaE }) => `${pairTheme} ${firstToken} / ${secondToken} (ΔE ${deltaE?.toFixed(2) ?? 'n/a'})`).join('; ')}. Use labels, patterns, or icons as additional cues.</p>
           ) : <p className="text-white/60">Selected semantic and interactive pairs remain distinguishable in this preview.</p>}
         </div>
       )}

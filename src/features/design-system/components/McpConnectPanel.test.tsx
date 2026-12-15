@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/features/design-system/api/mcp', () => ({
+  listMcpOAuthGrants: vi.fn().mockResolvedValue([]),
+  revokeMcpOAuthGrant: vi.fn(),
   listMcpTokens: vi.fn(),
   createMcpToken: vi.fn(),
   revokeMcpToken: vi.fn(),

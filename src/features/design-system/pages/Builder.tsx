@@ -127,6 +127,11 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
     () => generateBuilderPreview(config, previewMode === 'dark' ? 'dark' : 'light'),
     [config, previewMode],
   )
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
+  const diagnosticPalettes = useMemo(() => diagnosticsOpen ? {
+    light: generateBuilderPreview(config, 'light'),
+    dark: generateBuilderPreview(config, 'dark'),
+  } : null, [config, diagnosticsOpen])
   const idParam = searchParams.get('id')
 
   useAutosave({ enabled: !readOnly && status === 'authed', systemId })
@@ -356,9 +361,9 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
         showMcpConnect={!readOnly}
         handoff={{ ensureSaved: saveCurrent }}
       />
-      <details className="mx-3 mb-3 rounded-xl border border-white/10 bg-black/10 p-2">
+      <details className="mx-3 mb-3 rounded-xl border border-white/10 bg-black/10 p-2" onToggle={(event) => setDiagnosticsOpen(event.currentTarget.open)}>
         <summary className="cursor-pointer text-xs font-medium">Contrast and color vision diagnostics</summary>
-        <InterfacePreview palette={palette} />
+        {diagnosticPalettes && <InterfacePreview palettes={diagnosticPalettes} />}
       </details>
     </>
   )

@@ -16,7 +16,7 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Where Design\s*Meets Engineering/i,
+        name: 'Design Meets Engineering.',
       }),
     ).toBeInTheDocument()
   })
@@ -32,15 +32,9 @@ describe('HomePage', () => {
     expect(screen.queryByText(/studio walkthrough/i)).not.toBeInTheDocument()
   })
 
-  it('renders the studio suggestion links', () => {
+  it('renders the design studio ticker', () => {
     renderHome()
-    const studios = screen.getByRole('navigation', { name: /explore designers room studios/i })
-    expect(studios).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Craftroom' })).toHaveAttribute('href', '/craftroom')
-    expect(screen.getByRole('link', { name: 'Gradient Studio' })).toHaveAttribute('href', '/gradient')
-    expect(screen.getByRole('link', { name: 'Icons' })).toHaveAttribute(
-      'href',
-      '/craftroom?studio=icons',
-    )
+    expect(screen.getByLabelText('Design studios')).toBeInTheDocument()
+    expect(screen.getAllByText('Color Studio').length).toBeGreaterThan(0)
   })
 })

@@ -17,6 +17,27 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+// jsdom does not provide IntersectionObserver; mounted cards should behave as
+// visible so page tests exercise the same content as an in-view browser.
+class TestIntersectionObserver implements IntersectionObserver {
+  readonly root = null
+  readonly rootMargin = '0px'
+  readonly scrollMargin = '0px'
+  readonly thresholds: readonly number[] = []
+  private readonly callback: IntersectionObserverCallback
+
+  constructor(callback: IntersectionObserverCallback) { this.callback = callback }
+
+  observe(target: Element) {
+    this.callback([{ target, isIntersecting: true, intersectionRatio: 1 } as IntersectionObserverEntry], this)
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords(): IntersectionObserverEntry[] { return [] }
+}
+
+Object.defineProperty(globalThis, 'IntersectionObserver', { writable: true, value: TestIntersectionObserver })
+
 vi.mock('@firecms/neat', () => ({
   NeatGradient: class {
     yOffset = 0

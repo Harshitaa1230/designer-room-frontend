@@ -16,16 +16,22 @@ const config: PaletteConfig = {
 }
 
 describe('InterfacePreview diagnostics', () => {
+  const palettes = { light: generatePalette(config, 0, 'light'), dark: generatePalette(config, 0, 'dark') }
+
   it('shows shared contrast checks and semantic distinction results for both themes', () => {
-    render(<InterfacePreview palette={generatePalette(config)} />)
+    render(<InterfacePreview palettes={palettes} />)
 
     expect(screen.getByRole('region', { name: 'light interface preview' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'dark interface preview' })).toBeInTheDocument()
     expect(screen.getAllByLabelText('Contrast checks for rendered component pairs')).toHaveLength(2)
+    expect(screen.getAllByText('Secondary text / canvas')).toHaveLength(2)
+    expect(screen.getAllByText('Secondary button label / secondary button')).toHaveLength(2)
+    expect(screen.getAllByText(/not applicable \(inactive\)/)).toHaveLength(2)
+    expect(screen.queryByText('text.primary')).not.toBeInTheDocument()
   })
 
   it('renders engine-generated CVD colors instead of applying local display matrices', () => {
-    render(<InterfacePreview palette={generatePalette(config)} />)
+    render(<InterfacePreview palettes={palettes} />)
     const before = (screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement).style.background
 
     fireEvent.change(screen.getByLabelText('Color vision simulation'), { target: { value: 'protan' } })
@@ -33,5 +39,25 @@ describe('InterfacePreview diagnostics', () => {
     const after = (screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement).style.background
     expect(after).not.toBe(before)
     expect(screen.getByText(/indicative, not a compliance guarantee/)).toBeInTheDocument()
+  })
+
+  it('identifies the affected theme in color-vision warnings', () => {
+    const similarConfig: PaletteConfig = {
+      ...config,
+      overrides: Object.fromEntries((['success', 'warning', 'error', 'info'] as const).map((name) => [`semantic.${name}.base`, '#808080'])),
+    }
+    render(<InterfacePreview palettes={{ light: generatePalette(similarConfig, 0, 'light'), dark: generatePalette(similarConfig, 0, 'dark') }} />)
+    fireEvent.change(screen.getByLabelText('Color vision simulation'), { target: { value: 'protan' } })
+    expect(screen.getByText(/light semantic.success/)).toBeInTheDocument()
+    expect(screen.getByText(/dark semantic.success/)).toBeInTheDocument()
+  })
+
+  it('previews independent P3 theme colors without mutating either generated palette', () => {
+    const before = structuredClone(palettes)
+    render(<InterfacePreview palettes={palettes} />)
+    fireEvent.change(screen.getByLabelText('Preview color space'), { target: { value: 'p3' } })
+    const button = screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement
+    expect(button.style.background).toMatch(/^color\(display-p3 /)
+    expect(palettes).toEqual(before)
   })
 })
