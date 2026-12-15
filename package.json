@@ -19,7 +19,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@dr/color-engine": "github:Yash7256/dr-color-engine#083170b0da68303d118ba7e6046aa35cdfa7a3a5",
+    "@dr/color-engine": "github:Yash7256/dr-color-engine#2d9552d917364ead5571a94aaf96d133e3a4026f",
     "@firecms/neat": "^1.1.0",
     "@hookform/resolvers": "^5.9.1",
     "@tanstack/react-query": "^5.104.1",
