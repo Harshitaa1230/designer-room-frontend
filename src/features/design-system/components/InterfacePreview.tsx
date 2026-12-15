@@ -1,21 +1,16 @@
 import { useState, type CSSProperties } from 'react'
 import {
-  contrastCheck,
-  deltaEOkLab,
+  diagnoseColorVisionPairs,
+  diagnoseContrastPairs,
+  diagnoseSemanticDistinction,
   readableTextColor,
-  semanticDeficiencyDeltaE,
+  simulateColorVision,
   type GeneratedPalette,
 } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
 
 type VisionMode = 'normal' | 'protan' | 'deutan' | 'tritan'
 type ThemeMode = PreviewMode | 'both'
-
-const VISION_FILTERS: Record<Exclude<VisionMode, 'normal'>, string> = {
-  protan: '0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0',
-  deutan: '0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0',
-  tritan: '1.255528 -0.076749 -0.178779 0 -0.078411 0.930809 0.147602 0 0.004733 0.691367 0.303900 0 0 0 0 0 0 0 1 0',
-}
 
 const SURFACE = 'rounded-xl border p-3'
 const CHART_COLORS = [
@@ -28,17 +23,25 @@ const CHART_COLORS = [
   ['Info', (palette: GeneratedPalette) => palette.semantic.info],
 ] as const
 
-function simulateColor(hex: string, vision: VisionMode): string {
-  if (vision === 'normal') return hex
-  const color = hex.replace('#', '')
-  const rgb = [0, 2, 4].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16) / 255)
-  const matrix = VISION_FILTERS[vision].split(/\s+/).map(Number)
-  const simulated = [0, 1, 2].map((row) => {
-    const index = row * 5
-    const value = matrix[index] * rgb[0] + matrix[index + 1] * rgb[1] + matrix[index + 2] * rgb[2] + matrix[index + 4]
-    return Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, '0')
-  })
-  return `#${simulated.join('')}`
+const VISION_TYPE = { protan: 'protanopia', deutan: 'deuteranopia', tritan: 'tritanopia' } as const
+
+function simulatedPalette(palette: GeneratedPalette, vision: VisionMode): GeneratedPalette {
+  if (vision === 'normal') return palette
+  const convert = (color: string) => simulateColorVision(color, VISION_TYPE[vision])
+  const scale = (colors: GeneratedPalette['primary']): GeneratedPalette['primary'] =>
+    Object.fromEntries(Object.entries(colors).map(([shade, color]) => [shade, convert(color)])) as GeneratedPalette['primary']
+  const textOn = Object.fromEntries(Object.entries(palette.textOn).map(([role, colors]) => [role, scale(colors)])) as GeneratedPalette['textOn']
+  return {
+    ...palette,
+    primary: scale(palette.primary),
+    secondary: scale(palette.secondary),
+    accent: scale(palette.accent),
+    neutral: scale(palette.neutral),
+    semantic: Object.fromEntries(Object.entries(palette.semantic).map(([name, color]) => [name, convert(color)])) as GeneratedPalette['semantic'],
+    textOn,
+    meta: { ...palette.meta, background: convert(palette.meta.background), surface: convert(palette.meta.surface) },
+    wideGamut: undefined,
+  }
 }
 
 function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: PreviewMode }) {
@@ -50,7 +53,12 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
   const secondaryText = dark ? palette.neutral[300] : palette.neutral[700]
   const border = dark ? palette.neutral[700] : palette.neutral[300]
   const primary = palette.primary[600]
-  const buttonText = readableTextColor(primary, 'var(--neutral-white)', 'var(--neutral-black)')
+  const buttonText = readableTextColor(primary, '#ffffff', '#111111')
+  const neutralPath = (color: string) => {
+    const shade = Object.entries(palette.neutral).find(([, value]) => value.toLowerCase() === color.toLowerCase())?.[0]
+    return shade ? `roles.neutral.${shade}` : `literal.${color}`
+  }
+  const labelSource = (color: string) => color === '#ffffff' ? 'literal.white' : 'literal.ink'
   const semanticTokens = [
     ['text.primary', text], ['text.secondary', secondaryText],
     ['surface.canvas', background], ['surface.raised', surface], ['surface.inset', inset],
@@ -59,20 +67,35 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
     ['status.error', palette.semantic.error], ['status.info', palette.semantic.info],
   ] as const
   const pairs = [
-    { label: 'Text / canvas', foreground: text, background },
-    { label: 'Secondary / surface', foreground: secondaryText, background: surface },
-    { label: 'Button label / primary', foreground: buttonText, background: primary },
-    { label: 'Focus ring / surface', foreground: palette.primary[500], background: surface },
+    { label: 'Text / canvas', foreground: text, foregroundToken: neutralPath(text), background, backgroundToken: neutralPath(background) },
+    { label: 'Text / surface', foreground: text, foregroundToken: neutralPath(text), background: surface, backgroundToken: neutralPath(surface) },
+    { label: 'Secondary / surface', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: surface, backgroundToken: neutralPath(surface) },
+    { label: 'Input text / inset', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: inset, backgroundToken: neutralPath(inset) },
+    { label: 'Button label / primary', foreground: buttonText, foregroundToken: labelSource(buttonText), background: primary, backgroundToken: 'roles.primary.600', requirement: 'aa-normal-text' as const },
+    { label: 'Focus ring / surface', foreground: palette.primary[500], foregroundToken: 'roles.primary.500', background: surface, backgroundToken: neutralPath(surface), requirement: 'non-text' as const },
+    { label: 'Input border / inset', foreground: primary, foregroundToken: 'roles.primary.600', background: inset, backgroundToken: neutralPath(inset), requirement: 'non-text' as const },
+    { label: 'Error message / surface', foreground: palette.semantic.error, foregroundToken: 'semantic.error', background: surface, backgroundToken: neutralPath(surface), requirement: 'aa-normal-text' as const },
     ...([
       ['Success', palette.semantic.success], ['Warning', palette.semantic.warning],
       ['Error', palette.semantic.error], ['Info', palette.semantic.info],
     ] as const).map(([label, color]) => ({
       label: `${label} label / status`,
-      foreground: readableTextColor(color, 'var(--neutral-white)', 'var(--neutral-black)'),
+      foreground: readableTextColor(color, '#ffffff', '#111111'),
+      foregroundToken: labelSource(readableTextColor(color, '#ffffff', '#111111')),
       background: color,
+      backgroundToken: `semantic.${label.toLowerCase()}`,
+      requirement: 'aa-normal-text' as const,
     })),
   ]
-  const pass = (foreground: string, bg: string) => contrastCheck('Preview pair', foreground, bg)
+  const diagnostics = diagnoseContrastPairs(pairs.map((pair) => ({
+    id: pair.label,
+    theme: mode,
+    foregroundToken: pair.foregroundToken,
+    foreground: pair.foreground,
+    backgroundToken: pair.backgroundToken,
+    background: pair.background,
+    requirement: pair.requirement ?? 'aa-normal-text',
+  })))
 
   return (
     <section className="min-w-0 flex-1 rounded-xl border p-3" style={{ background, borderColor: border, color: text }} aria-label={`${mode} interface preview`}>
@@ -96,7 +119,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
           <div className="min-w-0 flex-1 rounded-lg border px-2.5 py-2 text-[11px]" style={{ background: inset, borderColor: primary, color: secondaryText, boxShadow: `0 0 0 2px ${primary}55` }}>
             Focused input · email@example.com
           </div>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.success, color: readableTextColor(palette.semantic.success, 'var(--neutral-white)', 'var(--neutral-black)') }}>Success</span>
+          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.success, color: readableTextColor(palette.semantic.success, '#ffffff', '#111111') }}>Success</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +127,7 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
           <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-medium opacity-80" style={{ background: primary, color: buttonText }}>
             <span className="size-2 animate-spin rounded-full border border-current border-r-transparent" aria-hidden="true" />Saving
           </button>
-          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.warning, color: readableTextColor(palette.semantic.warning, 'var(--neutral-white)', 'var(--neutral-black)') }}>Warning</span>
+          <span className="rounded-full px-2 py-1 text-[10px] font-medium" style={{ background: palette.semantic.warning, color: readableTextColor(palette.semantic.warning, '#ffffff', '#111111') }}>Warning</span>
         </div>
 
         <div className="rounded-lg border px-2.5 py-2" style={{ background: surface, borderColor: palette.semantic.error }}>
@@ -121,13 +144,13 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
 
       <div className="mt-3 space-y-1.5" aria-label="Contrast checks for rendered component pairs">
         {pairs.map((pair) => {
-          const result = pass(pair.foreground, pair.background)
+          const result = diagnostics.find((diagnostic) => diagnostic.id === pair.label)!
           const suggestion = readableTextColor(pair.background, palette.neutral[50], palette.neutral[950])
           return (
             <p key={pair.label} className="flex flex-wrap items-center justify-between gap-x-2 text-[10px]" style={{ color: secondaryText }}>
               <span>{pair.label}</span>
-              <span className={result.passesAA ? 'text-emerald-500' : 'text-amber-500'}>
-                {result.ratio.toFixed(1)}:1 {result.passesAA ? 'AA pass' : `· try ${suggestion.toUpperCase()}`}
+              <span title={`${result.foregroundToken} on ${result.backgroundToken}`} className={result.status === 'pass' ? 'text-emerald-500' : result.status === 'invalid' ? 'text-red-400' : 'text-amber-500'}>
+                {result.value === null ? result.explanation : `${result.value.toFixed(1)}:1 ${result.requirement} ${result.status === 'pass' ? 'pass' : `· try ${suggestion.toUpperCase()}`}`}
               </span>
             </p>
           )
@@ -163,20 +186,20 @@ function ThemeSample({ palette, mode }: { palette: GeneratedPalette; mode: Previ
 export function InterfacePreview({ palette }: { palette: GeneratedPalette }) {
   const [theme, setTheme] = useState<ThemeMode>('both')
   const [vision, setVision] = useState<VisionMode>('normal')
-  const separation = semanticDeficiencyDeltaE(palette.semantic.success, palette.semantic.error)
-  const currentSeparation = vision === 'protan'
-    ? separation.protan
-    : vision === 'deutan'
-      ? separation.deuter
-      : vision === 'tritan'
-        ? deltaEOkLab(simulateColor(palette.semantic.success, vision), simulateColor(palette.semantic.error, vision))
-        : null
-  const simulatedChartColors = CHART_COLORS.map(([, colorFor]) => simulateColor(colorFor(palette), vision))
-  const chartSeparation = simulatedChartColors.reduce((minimum, color, index) => {
-    const nearest = simulatedChartColors.slice(index + 1).reduce((distance, next) => Math.min(distance, deltaEOkLab(color, next)), Infinity)
-    return Math.min(minimum, nearest)
-  }, Infinity)
-  const separationWarning = (currentSeparation !== null && currentSeparation < 0.09) || (vision !== 'normal' && chartSeparation < 0.09)
+  const semanticDiagnostics = diagnoseSemanticDistinction(palette.semantic)
+  const mode = vision === 'normal' ? null : VISION_TYPE[vision]
+  const colorVisionDiagnostics = mode ? diagnoseColorVisionPairs([
+    { firstToken: 'semantic.success', firstColor: palette.semantic.success, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+    { firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.success', secondColor: palette.semantic.success },
+    { firstToken: 'semantic.warning', firstColor: palette.semantic.warning, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.success', secondColor: palette.semantic.success },
+    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.warning', secondColor: palette.semantic.warning },
+    { firstToken: 'semantic.info', firstColor: palette.semantic.info, secondToken: 'semantic.error', secondColor: palette.semantic.error },
+    { firstToken: 'roles.primary.600', firstColor: palette.primary[600], secondToken: 'roles.secondary.600', secondColor: palette.secondary[600] },
+  ], mode) : []
+  const previewPalette = simulatedPalette(palette, vision)
+  const flaggedSemanticPairs = semanticDiagnostics.filter(({ status }) => status === 'warning' || status === 'fail')
+  const flaggedVisionPairs = colorVisionDiagnostics.filter(({ status }) => status === 'warning' || status === 'fail')
 
   return (
     <section className="mt-4 rounded-2xl border border-white/10 bg-black/15 p-3 sm:p-4" aria-labelledby="interface-preview-title">
@@ -197,24 +220,23 @@ export function InterfacePreview({ palette }: { palette: GeneratedPalette }) {
         </div>
       </div>
 
-      <svg className="absolute size-0" aria-hidden="true" focusable="false">
-        <defs>
-          {Object.entries(VISION_FILTERS).map(([name, matrix]) => (
-            <filter key={name} id={`craftroom-${name}`} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={matrix} /></filter>
-          ))}
-        </defs>
-      </svg>
-      <div className="flex flex-col gap-3 lg:flex-row" style={vision === 'normal' ? undefined : { filter: `url(#craftroom-${vision})` }}>
-        {(theme === 'both' ? ['light', 'dark'] : [theme]).map((mode) => (
-          <ThemeSample key={mode} palette={palette} mode={mode as PreviewMode} />
+      <div className="flex flex-col gap-3 lg:flex-row">
+        {(theme === 'both' ? ['light', 'dark'] : [theme]).map((themeMode) => (
+          <ThemeSample key={themeMode} palette={previewPalette} mode={themeMode as PreviewMode} />
         ))}
       </div>
-      {vision !== 'normal' && currentSeparation !== null && (
-        <p className={`mt-2 text-[11px] ${separationWarning ? 'text-amber-300' : 'text-white/60'}`} role={separationWarning ? 'status' : undefined}>
-          {currentSeparation === null ? 'Select a color-vision simulation to inspect distinguishability.' : `Success/error separation: ΔE ${currentSeparation.toFixed(2)}. `}
-          {`Closest chart colors: ΔE ${chartSeparation.toFixed(2)}. `}
-          {separationWarning ? 'Some colors may be difficult to tell apart; pair color with labels, patterns, or icons.' : 'Color pairs remain distinguishable in this preview.'}
+      {flaggedSemanticPairs.length > 0 && (
+        <p className="mt-2 text-[11px] text-amber-300" role="status">
+          Semantic colors may be difficult to distinguish ({flaggedSemanticPairs.map(({ first, second, deltaE }) => `${first}/${second}: ΔE ${deltaE?.toFixed(2)}`).join('; ')}). Pair color with labels, patterns, or icons.
         </p>
+      )}
+      {mode && (
+        <div className="mt-2 space-y-1 text-[11px]" aria-label="Color vision simulation diagnostics">
+          <p className="text-white/60">{vision} simulation preview using an established model; this is indicative, not a compliance guarantee.</p>
+          {flaggedVisionPairs.length > 0 ? (
+          <p className="text-amber-300" role="status">Potentially similar after simulation: {flaggedVisionPairs.map(({ firstToken, secondToken, deltaE }) => `${firstToken} / ${secondToken} (ΔE ${deltaE?.toFixed(2) ?? 'n/a'})`).join('; ')}. Use labels, patterns, or icons as additional cues.</p>
+          ) : <p className="text-white/60">Selected semantic and interactive pairs remain distinguishable in this preview.</p>}
+        </div>
       )}
     </section>
   )

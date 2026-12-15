@@ -31,6 +31,7 @@ import {
 } from '@/features/design-system/state/usePaletteStore'
 import { TopBar } from '@/features/design-system/components/TopBar'
 import { LeftPanel, type EditorTab } from '@/features/design-system/components/LeftPanel'
+import { InterfacePreview } from '@/features/design-system/components/InterfacePreview'
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
 import { ExportModal } from '@/features/design-system/components/ExportModal'
 import { PaletteStarter } from '@/features/design-system/components/PaletteStarter'
@@ -339,21 +340,27 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   }
 
   const controls = (
-    <LeftPanel
-      config={config}
-      palette={palette}
-      selected={selected}
-      activeTab={colorEditorMode}
-      onActiveTabChange={setColorEditorMode}
-      readOnly={readOnly}
-      onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
-      onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
-      onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
-      onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
-      onSelect={selectColor}
-      showMcpConnect={!readOnly}
-      handoff={{ ensureSaved: saveCurrent }}
-    />
+    <>
+      <LeftPanel
+        config={config}
+        palette={palette}
+        selected={selected}
+        activeTab={colorEditorMode}
+        onActiveTabChange={setColorEditorMode}
+        readOnly={readOnly}
+        onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
+        onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
+        onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
+        onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
+        onSelect={selectColor}
+        showMcpConnect={!readOnly}
+        handoff={{ ensureSaved: saveCurrent }}
+      />
+      <details className="mx-3 mb-3 rounded-xl border border-white/10 bg-black/10 p-2">
+        <summary className="cursor-pointer text-xs font-medium">Contrast and color vision diagnostics</summary>
+        <InterfacePreview palette={palette} />
+      </details>
+    </>
   )
 
   return (
