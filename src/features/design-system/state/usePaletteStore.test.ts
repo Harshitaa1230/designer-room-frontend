@@ -70,13 +70,14 @@ describe('usePaletteStore', () => {
     expect(after.accent[600]).not.toBe(before.accent[600])
   })
 
-  it('defaults new and unversioned palettes to v2 while retaining explicit v1', () => {
+  it('defaults new palettes to v2 and preserves legacy unversioned palettes as v1', () => {
     expect(usePaletteStore.getState().config.engineVersion).toBe(2)
+    expect(createDefaultConfig().engineVersion).toBe(2)
 
     const unversioned = createDefaultConfig()
     delete unversioned.engineVersion
     const normalized = normalizePaletteConfig(unversioned)
-    expect(normalized?.engineVersion).toBe(2)
+    expect(normalized?.engineVersion).toBe(1)
 
     usePaletteStore.getState().loadSystem({
       id: 'unversioned',
@@ -88,7 +89,8 @@ describe('usePaletteStore', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     })
-    expect(usePaletteStore.getState().config.engineVersion).toBe(2)
+    expect(usePaletteStore.getState().config.engineVersion).toBe(1)
+    expect(generatePalette(usePaletteStore.getState().config).engineVersion).toBe(1)
 
     const explicitV1 = { ...unversioned, engineVersion: 1 as const }
     usePaletteStore.getState().loadSystem({
@@ -106,6 +108,15 @@ describe('usePaletteStore', () => {
     usePaletteStore.getState().upgradeToV2()
     expect(usePaletteStore.getState().config.engineVersion).toBe(2)
     expect(generatePalette(usePaletteStore.getState().config).engineVersion).toBe(2)
+  })
+
+  it('rejects invalid or conflicting engine-version metadata', () => {
+    const base = createDefaultConfig()
+    expect(normalizePaletteConfig({ ...base, engineVersion: 1, extensions: { colorEngineVersion: 2 } })).toBeNull()
+    expect(normalizePaletteConfig({ ...base, engineVersion: 3 } as never)).toBeNull()
+    expect(normalizePaletteConfig({ ...base, engineVersion: undefined, extensions: { colorEngineVersion: 0 } })).toBeNull()
+    expect(normalizePaletteConfig({ ...base, engineVersion: undefined, extensions: { colorEngineVersion: 1 } })?.engineVersion).toBe(1)
+    expect(normalizePaletteConfig({ ...base, engineVersion: undefined, extensions: { colorEngineVersion: 2 } })?.engineVersion).toBe(2)
   })
 
   it('normalizes imported configs to the documented shape', () => {

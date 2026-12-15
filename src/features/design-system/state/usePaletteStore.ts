@@ -135,9 +135,10 @@ export function createDesignersRoomDefaultConfig(): PaletteConfig {
 function resolveEngineVersion(candidate: Partial<PaletteConfig>): EngineVersion {
   const topLevel = candidate.engineVersion
   const extensionVersion = candidate.extensions?.colorEngineVersion
-  if (topLevel === 1 || topLevel === 2) return topLevel
-  if (extensionVersion === 1 || extensionVersion === 2) return extensionVersion
-  return 1
+  if (topLevel !== undefined && topLevel !== 1 && topLevel !== 2) throw new Error('Unsupported engineVersion')
+  if (extensionVersion !== undefined && extensionVersion !== 1 && extensionVersion !== 2) throw new Error('Unsupported extensions.colorEngineVersion')
+  if (topLevel !== undefined && extensionVersion !== undefined && topLevel !== extensionVersion) throw new Error('Conflicting engine versions')
+  return topLevel ?? extensionVersion ?? 1
 }
 
 export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
@@ -145,6 +146,8 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
   const candidate = value as Partial<PaletteConfig>
   if (candidate.schemaVersion !== 1 || !candidate.baseColors?.primary) return null
   if (!HARMONY_MODES.includes(candidate.harmonyMode as HarmonyMode)) return null
+  let engineVersion: EngineVersion
+  try { engineVersion = resolveEngineVersion(candidate) } catch { return null }
   const fallback = createDefaultConfig()
   const overrides: Record<string, string> = {}
   if (candidate.overrides && typeof candidate.overrides === 'object') {
@@ -157,7 +160,7 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
 
   return {
     schemaVersion: 1,
-    engineVersion: resolveEngineVersion(candidate),
+    engineVersion,
     baseColors: {
       primary: normalizeColor(candidate.baseColors.primary) ?? fallback.baseColors.primary,
       secondary: candidate.baseColors.secondary ? normalizeColor(candidate.baseColors.secondary) : null,
