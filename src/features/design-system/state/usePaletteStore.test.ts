@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { generatePalette, isRoleLocked } from '@dr/color-engine'
+import { deriveBasesV2, generatePalette, isRoleLocked } from '@dr/color-engine'
 import {
   createDefaultConfig,
   normalizePaletteConfig,
@@ -160,6 +160,36 @@ describe('usePaletteStore', () => {
       const normalized = normalizePaletteConfig(config)
       expect(normalized?.harmonyMode, mode).toBe(mode)
     }
+  })
+
+  it('preserves an explicitly selected role base when the harmony mode changes', () => {
+    usePaletteStore.getState().setBaseColor('secondary', '#0ea5e9')
+    usePaletteStore.getState().setHarmonyMode('tetradic')
+
+    const config = usePaletteStore.getState().config
+    expect(config.harmonyMode).toBe('tetradic')
+    expect(config.baseColors).toEqual({
+      primary: createDefaultConfig().baseColors.primary,
+      secondary: '#0ea5e9',
+      accent: null,
+    })
+
+    const bases = deriveBasesV2(config, 0)
+    const reseeded = deriveBasesV2(config, 3)
+    expect(bases.secondary).toBe('#0ea5e9')
+    expect(reseeded.secondary).toBe('#0ea5e9')
+    expect(reseeded.accent).not.toBe(bases.accent)
+  })
+
+  it('derives the unselected secondary or accent when only the other base is explicit', () => {
+    usePaletteStore.getState().setBaseColor('secondary', '#0ea5e9')
+    usePaletteStore.getState().setHarmonyMode('split-complementary')
+
+    const config = usePaletteStore.getState().config
+    const bases = deriveBasesV2(config)
+    expect(bases.secondary).toBe('#0ea5e9')
+    expect(config.baseColors.accent).toBeNull()
+    expect(bases.accent).not.toBe('#0ea5e9')
   })
 
   it.each(['analogous', 'complementary', 'triadic', 'split-complementary', 'tetradic', 'monochrome'] as const)(

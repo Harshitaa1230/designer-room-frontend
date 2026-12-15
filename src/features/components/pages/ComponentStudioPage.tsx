@@ -8,7 +8,6 @@ import {
 } from '@/core/components'
 import type { BaseComponentSpec, ComponentKind, ComponentState, ResolveContext, StyleBlock } from '@/core/components'
 import { usePaletteStore } from '@/features/design-system/state/usePaletteStore'
-import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import { useLayoutStore } from '@/features/layout/state/useLayoutStore'
 import { useEffectsStore } from '@/features/effects/state/useEffectsStore'
 import { useTypographyStore } from '@/features/typography/state/useTypographyStore'
@@ -82,8 +81,7 @@ export function ComponentStudioPage({ embedded = false }: { embedded?: boolean }
   const [view, setView] = useState<'inspector' | 'export'>('inspector')
   const [format, setFormat] = useState<ExportFormat>('react')
   const [copied, setCopied] = useState(false)
-  const resolvedPaletteConfig = useMemo(() => resolveHarmonyConfig(paletteConfig), [paletteConfig])
-  const palette = useMemo(() => generatePalette(resolvedPaletteConfig), [resolvedPaletteConfig])
+  const palette = useMemo(() => generatePalette(paletteConfig), [paletteConfig])
   const tokens = useMemo<Record<string, string | number>>(() => ({
     ...paletteTokens({ primary: palette.primary, secondary: palette.secondary, accent: palette.accent, neutral: palette.neutral }),
     ...layoutTokens(layoutConfig), ...effectTokens(effectConfig), ...typographyTokens(typeConfig),

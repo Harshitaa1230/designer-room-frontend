@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy, X } from 'lucide-react'
 import { generatePalette, paletteTokens, type PaletteConfig } from '@dr/color-engine'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
-import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 
 type PromptStyle = 'apply' | 'generate' | 'audit'
@@ -14,12 +13,11 @@ const PROMPT_STYLES: { id: PromptStyle; label: string }[] = [
 ]
 
 function makePrompt(style: PromptStyle, config: PaletteConfig, mode: PreviewMode): string {
-  const harmonyConfig = resolveHarmonyConfig(config)
-  const themes: PreviewMode[] = harmonyConfig.themeModes.light && harmonyConfig.themeModes.dark
+  const themes: PreviewMode[] = config.themeModes.light && config.themeModes.dark
     ? ['light', 'dark']
-    : harmonyConfig.themeModes.light ? ['light'] : ['dark']
+    : config.themeModes.light ? ['light'] : ['dark']
   const tokens = themes.map((theme) => {
-    const palette = generatePalette(harmonyConfig, 0, theme)
+    const palette = generatePalette(config, 0, theme)
     const values = paletteTokens(palette).map(({ name, value }) => `${name}: ${value.toUpperCase()}`).join('\n')
     return `${theme.toUpperCase()} THEME TOKENS\n${values}`
   }).join('\n\n')

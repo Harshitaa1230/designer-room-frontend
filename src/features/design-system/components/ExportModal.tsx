@@ -13,7 +13,6 @@ import type { DesignSystem } from '@/features/design-system/api/designSystems'
 import { Spinner } from '@/components/LoadingState'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import type { PreviewMode } from '@/features/design-system/state/usePaletteStore'
-import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import navbarLogo from '@/assets/logo.svg?raw'
 
 interface ExportModalProps {
@@ -178,7 +177,6 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   const isPng = activeFormat === 'png'
   const isPdf = activeFormat === 'pdf'
   const isBinaryFormat = isPng || isPdf
-  const harmonyConfig = useMemo(() => resolveHarmonyConfig(config), [config])
 
   useEffect(() => {
     if (!open) return
@@ -191,7 +189,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
     queryKey: ['design-system-export', systemId, activeFormat, config, name, mode, pngLayout],
     queryFn: async () => {
       if (isPng) {
-        const content = await createPalettePng(harmonyConfig, name, mode, pngLayout)
+        const content = await createPalettePng(config, name, mode, pngLayout)
         return { format: 'png' as const, filename: filenameFor(name, 'png'), content }
       }
 
@@ -206,14 +204,14 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
   const localResult = useMemo(() => {
     if (isBinaryFormat) return null
     try {
-      const palette = generatePalette(harmonyConfig, 0, mode)
+      const palette = generatePalette(config, 0, mode)
       const content = exportPalette(palette, activeFormat as EngineExportFormat)
       const figmaDocument = activeFormat === 'figma'
         ? {
             version: 1,
             variables: Object.fromEntries((['light', 'dark'] as const)
-              .filter((theme) => harmonyConfig.themeModes[theme])
-              .map((theme) => [theme, Object.fromEntries(paletteTokens(generatePalette(harmonyConfig, 0, theme))
+              .filter((theme) => config.themeModes[theme])
+              .map((theme) => [theme, Object.fromEntries(paletteTokens(generatePalette(config, 0, theme))
                 .filter((token) => /^--(?:primary|secondary|accent|neutral)-(?:50|100|200|300|400|500|600|700|800|900|950)$/.test(token.name) || /^--semantic-(?:success|warning|error|info)$/.test(token.name))
                 .map((token) => [
                 token.name.replace(/^--/, '').replace(/-/g, '.'),
@@ -239,7 +237,7 @@ export function ExportModal({ open, systemId, allowRemoteExports, config, name, 
         error: error instanceof Error ? error.message : 'Could not prepare this export.',
       }
     }
-  }, [activeFormat, harmonyConfig, isBinaryFormat, name, mode])
+  }, [activeFormat, config, isBinaryFormat, name, mode])
 
   if (!open) return null
 

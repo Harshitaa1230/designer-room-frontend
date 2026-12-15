@@ -106,6 +106,13 @@ describe('LeftPanel harmony control', () => {
     const savedConfig = usePaletteStore.getState().config
     expect(savedConfig.harmonyMode).toBe(mode)
     const generated = generatePalette(savedConfig)
+    const analogous = generatePalette({ ...savedConfig, harmonyMode: 'analogous' })
+    if (mode !== 'analogous') {
+      expect([generated.secondary[500], generated.accent[500]]).not.toEqual([
+        analogous.secondary[500],
+        analogous.accent[500],
+      ])
+    }
     for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) {
       for (const shade of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const) {
         expect(generated[role][shade]).toMatch(/^#[0-9a-f]{6}$/i)

@@ -28,7 +28,6 @@ import {
   type PaletteSaveSnapshot,
   type PreviewMode,
 } from '@/features/design-system/state/usePaletteStore'
-import { resolveHarmonyConfig } from '@/features/design-system/state/harmony'
 import { TopBar } from '@/features/design-system/components/TopBar'
 import { LeftPanel, type EditorTab } from '@/features/design-system/components/LeftPanel'
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
@@ -122,10 +121,9 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const saveTaskRef = useRef<Promise<DesignSystem | null> | null>(null)
   const importFileRef = useRef<HTMLInputElement>(null)
 
-  const paletteConfig = useMemo(() => resolveHarmonyConfig(config), [config])
   const palette = useMemo(
-    () => generatePalette(paletteConfig, 0, previewMode === 'dark' ? 'dark' : 'light'),
-    [paletteConfig, previewMode],
+    () => generatePalette(config, 0, previewMode === 'dark' ? 'dark' : 'light'),
+    [config, previewMode],
   )
   const idParam = searchParams.get('id')
 
@@ -341,7 +339,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
 
   const controls = (
     <LeftPanel
-      config={paletteConfig}
+      config={config}
       palette={palette}
       selected={selected}
       activeTab={colorEditorMode}
@@ -473,7 +471,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
             </section>
             <section className={`${PANEL_CLASS} min-h-[34rem]`} aria-label="Live preview">
               <PreviewCard
-                config={paletteConfig}
+                config={config}
                 palette={palette}
                 name={name}
                 selected={selected}
@@ -489,7 +487,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
             <Panel defaultSize="80%" minSize="60%">
               <div className={`${PANEL_CLASS} h-full rounded-none border-r-0`}>
                 <PreviewCard
-                  config={paletteConfig}
+                  config={config}
                   palette={palette}
                   name={name}
                   selected={selected}

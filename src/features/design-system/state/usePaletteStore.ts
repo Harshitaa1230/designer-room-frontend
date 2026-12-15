@@ -383,16 +383,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   setHarmonyMode: (mode) => {
     const config = get().config
     if (config.harmonyMode === mode) return
-    // A harmony change must regenerate the derived roles in Automatic mode.
-    // Explicit secondary/accent bases would otherwise keep the old harmony.
-    get().commitConfig(
-      {
-        ...config,
-        harmonyMode: mode,
-        baseColors: { ...config.baseColors, secondary: null, accent: null },
-      },
-      'harmony',
-    )
+    get().commitConfig({ ...config, harmonyMode: mode }, 'harmony')
   },
 
   setAutomaticBaseColor: (color) => {
