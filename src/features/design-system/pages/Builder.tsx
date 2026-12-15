@@ -4,7 +4,8 @@ import { CRAFTROOM_EXPORT_EVENT } from '@/components/Navbar'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { Cable, Menu, PanelRight, Sparkles, Upload } from 'lucide-react'
-import { generatePalette, type ColorRole, type ColorSelection } from '@dr/color-engine'
+import { type ColorRole, type ColorSelection } from '@dr/color-engine'
+import { generateBuilderPreview } from '@/features/design-system/state/builderPreview'
 import {
   createDesignSystem,
   designSystemError,
@@ -122,7 +123,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
   const importFileRef = useRef<HTMLInputElement>(null)
 
   const palette = useMemo(
-    () => generatePalette(config, 0, previewMode === 'dark' ? 'dark' : 'light'),
+    () => generateBuilderPreview(config, previewMode === 'dark' ? 'dark' : 'light'),
     [config, previewMode],
   )
   const idParam = searchParams.get('id')
