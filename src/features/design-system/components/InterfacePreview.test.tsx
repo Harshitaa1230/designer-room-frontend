@@ -33,8 +33,9 @@ describe('InterfacePreview diagnostics', () => {
   it('renders engine-generated CVD colors instead of applying local display matrices', () => {
     render(<InterfacePreview palettes={palettes} />)
     const before = (screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement).style.background
-
+    fireEvent.change(screen.getByLabelText('Preview color space'), { target: { value: 'p3' } })
     fireEvent.change(screen.getByLabelText('Color vision simulation'), { target: { value: 'protan' } })
+    expect((screen.getByLabelText('Preview color space') as HTMLSelectElement).value).toBe('srgb')
 
     const after = (screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement).style.background
     expect(after).not.toBe(before)
@@ -59,5 +60,13 @@ describe('InterfacePreview diagnostics', () => {
     const button = screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement
     expect(button.style.background).toMatch(/^color\(display-p3 /)
     expect(palettes).toEqual(before)
+  })
+
+  it('does not label legacy palettes as Display P3', () => {
+    const legacyConfig = { ...config, engineVersion: 1 as const }
+    const legacy = { light: generatePalette(legacyConfig, 0, 'light'), dark: generatePalette(legacyConfig, 0, 'dark') }
+    render(<InterfacePreview palettes={legacy} />)
+    expect(screen.getByRole('option', { name: 'Display P3' })).toBeDisabled()
+    expect(screen.getByText(/unavailable for this legacy palette/)).toBeInTheDocument()
   })
 })

@@ -183,6 +183,7 @@ export function InterfacePreview({ palettes }: { palettes: Record<PreviewMode, G
     light: diagnoseSemanticDistinction(palettes.light.semantic, 'light'),
     dark: diagnoseSemanticDistinction(palettes.dark.semantic, 'dark'),
   }
+  const p3Available = Boolean(palettes.light.wideGamut && palettes.dark.wideGamut)
   const mode = vision === 'normal' ? null : VISION_TYPE[vision]
   const colorVisionDiagnostics = mode ? (['light', 'dark'] as const).flatMap((themeMode) => {
     const palette = palettes[themeMode]
@@ -212,15 +213,16 @@ export function InterfacePreview({ palettes }: { palettes: Record<PreviewMode, G
             <option value="both">Light + dark</option><option value="light">Light</option><option value="dark">Dark</option>
           </select>
           <label className="sr-only" htmlFor="vision-simulation">Color vision simulation</label>
-          <select id="vision-simulation" value={vision} onChange={(event) => setVision(event.target.value as VisionMode)} className="rounded-lg border border-white/15 bg-neutral-900 px-2 py-1.5 text-xs text-white">
+          <select id="vision-simulation" value={vision} onChange={(event) => { const selected = event.target.value as VisionMode; setVision(selected); if (selected !== 'normal') setSpace('srgb') }} className="rounded-lg border border-white/15 bg-neutral-900 px-2 py-1.5 text-xs text-white">
             <option value="normal">Normal vision</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option>
           </select>
           <label className="sr-only" htmlFor="preview-color-space">Preview color space</label>
           <select id="preview-color-space" value={space} onChange={(event) => setSpace(event.target.value as DisplaySpace)} className="rounded-lg border border-white/15 bg-neutral-900 px-2 py-1.5 text-xs text-white">
-            <option value="srgb">sRGB</option><option value="p3">Display P3</option>
+            <option value="srgb">sRGB</option><option value="p3" disabled={!p3Available || vision !== 'normal'}>Display P3</option>
           </select>
         </div>
       </div>
+      {(!p3Available || vision !== 'normal') && <p className="mb-2 text-[10px] text-white/50">{vision !== 'normal' ? 'Color-vision simulation uses sRGB output.' : 'Display P3 is unavailable for this legacy palette; sRGB remains selected.'}</p>}
 
       <div className="flex flex-col gap-3 lg:flex-row">
         {(theme === 'both' ? ['light', 'dark'] : [theme]).map((themeMode) => (
