@@ -59,6 +59,8 @@ describe('InterfacePreview diagnostics', () => {
     fireEvent.change(screen.getByLabelText('Preview color space'), { target: { value: 'p3' } })
     const button = screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement
     expect(button.style.background).toMatch(/^color\(display-p3 /)
+    const disabledRow = screen.getAllByText('Disabled button / inactive control')[0].parentElement
+    expect(disabledRow?.querySelector('[title]')?.getAttribute('title')).toContain('roles.neutral.700')
     expect(palettes).toEqual(before)
   })
 

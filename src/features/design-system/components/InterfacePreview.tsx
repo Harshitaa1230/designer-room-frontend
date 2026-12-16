@@ -79,7 +79,7 @@ function ThemeSample({ palette, mode, space, semanticDiagnostics }: { palette: G
       { label: `${name} label / status`, foreground: semanticLabel(name), foregroundToken: null, foregroundLiteral: literal(semanticLabel(name)), background: semanticColor(name), backgroundToken: `semantic.${name}` },
       { label: `${name} status / raised surface`, foreground: semanticColor(name), foregroundToken: `semantic.${name}`, background: surface, backgroundToken: 'tokens.surface', requirement: 'non-text' as const },
     ]),
-    { label: 'Disabled button / inactive control', foreground: secondaryText, foregroundToken: neutralPath(secondaryText), background: surface, backgroundToken: 'tokens.surface', requirement: 'inactive-component' as const },
+    { label: 'Disabled button / inactive control', foreground: secondaryText, foregroundToken: `roles.neutral.${dark ? 300 : 700}`, background: surface, backgroundToken: 'tokens.surface', requirement: 'inactive-component' as const },
   ]
   const diagnostics = diagnoseContrastPairs(pairs.map((pair) => ({
     id: pair.label,
