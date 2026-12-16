@@ -183,12 +183,14 @@
 .hero-pen-orb {
   position: absolute;
   z-index: 3;
-  top: calc(1 * var(--u));
+  top: 0;
+  bottom: 0;
   left: calc(317 * var(--u));
   display: grid;
   place-items: center;
-  width: calc(62 * var(--u));
-  height: calc(62 * var(--u));
+  width: min(calc(62 * var(--u)), var(--pill-h));
+  height: min(calc(62 * var(--u)), var(--pill-h));
+  margin-block: auto;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.14), 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, 0.7);
@@ -196,8 +198,9 @@
 
 .hero-pen-orb svg,
 .hero-pen-orb img {
-  width: 66%;
-  height: 66%;
+  width: 62%;
+  height: 62%;
+  display: block;
   transform: rotate(-35deg);
 }
 
@@ -705,7 +708,7 @@
 
   .hero-top-extension { left: 0; width: 100%; }
   .hero-pen-orb { top: 0; left: calc(100% - 56px); width: 48px; height: 48px; }
-  .hero-pen-orb img { width: 80%; height: 80%; }
+  .hero-pen-orb img { width: 72%; height: 72%; }
 
   .hero-academy-pill {
     left: 0;

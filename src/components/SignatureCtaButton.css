@@ -1,0 +1,96 @@
+/* Signature Split CTA — a flat near-black pill with a crisp white arrow disc. */
+.signature-cta {
+  --signature-cta-bg: #171717;
+  --signature-cta-bg-hover: #2b2b2b;
+  --signature-cta-fg: #ffffff;
+  --signature-cta-height: 54px;
+  --signature-cta-disc: 40px;
+
+  display: inline-flex;
+  height: var(--signature-cta-height);
+  max-width: 100%;
+  align-items: center;
+  gap: 13px;
+  padding: 0 7px 0 23px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--signature-cta-bg);
+  color: var(--signature-cta-fg);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.signature-cta--text-only {
+  padding-inline: 23px;
+}
+
+.signature-cta:hover {
+  background: var(--signature-cta-bg-hover);
+}
+
+.signature-cta:active {
+  transform: scale(0.97);
+}
+
+.signature-cta:focus-visible {
+  outline: 2px solid var(--focus-ring, #ff5a00);
+  outline-offset: 3px;
+}
+
+.signature-cta__label {
+  display: block;
+}
+
+.signature-cta__disc {
+  display: grid;
+  width: var(--signature-cta-disc);
+  height: var(--signature-cta-disc);
+  flex: 0 0 var(--signature-cta-disc);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--signature-cta-fg);
+  color: var(--signature-cta-bg);
+}
+
+.signature-cta__arrow {
+  display: block;
+  width: 18px;
+  height: 18px;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.signature-cta:hover .signature-cta__arrow {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 639px) {
+  .signature-cta {
+    --signature-cta-disc: 38px;
+    gap: 10px;
+    padding-left: 18px;
+    font-size: 14px;
+  }
+
+  .signature-cta--text-only {
+    padding-inline: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-cta,
+  .signature-cta__arrow {
+    transition: none;
+  }
+
+  .signature-cta:active,
+  .signature-cta:hover .signature-cta__arrow {
+    transform: none;
+  }
+}

@@ -1,0 +1,57 @@
+/* Screen-level bottom blur fade: two masked backdrop-blur layers ramp the
+   softness downward, then a matching tint blends into the page background. */
+.screen-bottom-fade {
+  --screen-fade-height: clamp(112px, 17vh, 208px);
+  --screen-fade-tint: color-mix(in srgb, var(--neutral-background) 92%, transparent);
+
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--screen-fade-height);
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+
+.screen-bottom-fade::before,
+.screen-bottom-fade::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.screen-bottom-fade::before {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 72%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 72%);
+}
+
+.screen-bottom-fade::after {
+  background: linear-gradient(to bottom, transparent 0%, var(--screen-fade-tint) 100%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 22%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 22%, #000 100%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .screen-bottom-fade::before { display: none; }
+
+  .screen-bottom-fade::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .screen-bottom-fade { --screen-fade-height: clamp(88px, 13vh, 144px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-bottom-fade { transition: none; }
+}
