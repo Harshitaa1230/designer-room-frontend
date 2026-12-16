@@ -1,6 +1,6 @@
-﻿.home-faq {
+ .home-faq {
   padding: clamp(48px, 6vw, 96px) clamp(20px, 5vw, 76px);
-  background: var(--neutral-white);
+  background: var(--neutral-background);
   color: #14171f;
 }
 .home-faq__inner {

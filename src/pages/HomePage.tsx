@@ -17,7 +17,7 @@ export function HomePage() {
         jsonLd={homepageJsonLd(`${SITE_URL}/`)}
       />
 
-      <div className="bg-[var(--neutral-white)]">
+      <div className="bg-[var(--neutral-background)]">
         <Hero />
       </div>
       <PlatformHighlightsSection />
