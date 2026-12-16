@@ -61,8 +61,9 @@ describe('InterfacePreview diagnostics', () => {
     expect(button.style.background).toMatch(/^color\(display-p3 /)
     const focusedInput = screen.getAllByText('Focused input · email@example.com')[0] as HTMLDivElement
     expect(focusedInput.style.boxShadow).toContain('color-mix(in oklab, color(display-p3')
-    expect(screen.getAllByText(/sRGB approximation.*do not establish P3 or WCAG conformance/)).toHaveLength(2)
-    expect(screen.queryByText(/aa-normal-text pass/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(/P3 color pairs are marked as estimates.*do not establish P3 or WCAG conformance/)).toHaveLength(2)
+    expect(screen.getAllByText(/estimated · sRGB approximation \(P3 input\)/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/\d+:1 .* (?:pass|fail)/)).not.toBeInTheDocument()
     const disabledRow = screen.getAllByText('Disabled button / inactive control')[0].parentElement
     expect(disabledRow?.querySelector('[title]')?.getAttribute('title')).toContain('roles.neutral.700')
     expect(palettes).toEqual(before)
@@ -72,7 +73,7 @@ describe('InterfacePreview diagnostics', () => {
     render(<InterfacePreview palettes={palettes} />)
     const focusedInput = screen.getAllByText('Focused input · email@example.com')[0] as HTMLDivElement
     expect(focusedInput.style.boxShadow).toContain('color-mix(in oklab, #')
-    expect(screen.queryByText(/sRGB approximation for these Display P3 colors/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/P3 color pairs are marked as estimates/)).not.toBeInTheDocument()
     expect(screen.getAllByText(/aa-normal-text (pass|fail)/).length).toBeGreaterThan(0)
   })
 

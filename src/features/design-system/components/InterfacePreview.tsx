@@ -143,15 +143,19 @@ function ThemeSample({ palette, mode, space, semanticDiagnostics }: { palette: G
       </div>
 
       <div className="mt-3 space-y-1.5" aria-label="Contrast checks for rendered component pairs">
-        {space === 'p3' && <p className="text-[10px] text-amber-400" role="note">Contrast values use an sRGB approximation for these Display P3 colors. They are indicative and do not establish P3 or WCAG conformance.</p>}
+        {space === 'p3' && <p className="text-[10px] text-amber-400" role="note">P3 color pairs are marked as estimates using an sRGB approximation. Their ratios do not establish P3 or WCAG conformance.</p>}
         {pairs.map((pair) => {
           const result = diagnostics.find((diagnostic) => diagnostic.id === pair.label)!
           const suggestion = readableTextColor(pair.background, palette.neutral[50], palette.neutral[950])
+          const p3Pair = [result.foreground, result.background].some((color) => color?.trim().toLowerCase().startsWith('color(display-p3 '))
+          const isEstimated = 'verificationState' in result
+            ? result.verificationState === 'estimated'
+            : p3Pair
           return (
             <p key={pair.label} className="flex flex-wrap items-center justify-between gap-x-2 text-[10px]" style={{ color: secondaryText }}>
               <span>{pair.label}</span>
-              <span title={`${result.foregroundToken ?? result.foregroundLiteral} on ${result.backgroundToken ?? result.backgroundLiteral}`} className={space === 'p3' ? 'text-amber-500' : result.status === 'pass' ? 'text-emerald-500' : result.status === 'invalid' || result.status === 'fail' ? 'text-red-400' : 'text-amber-500'}>
-                {result.value === null ? result.explanation : space === 'p3' ? `${result.value.toFixed(1)}:1 sRGB approximation` : `${result.value.toFixed(1)}:1 ${result.requirement} ${result.status === 'pass' ? 'pass' : result.status === 'not-applicable' ? 'not applicable (inactive)' : `fail · try ${suggestion.toUpperCase()}`}`}
+              <span title={`${result.foregroundToken ?? result.foregroundLiteral} on ${result.backgroundToken ?? result.backgroundLiteral}`} className={isEstimated ? 'text-amber-500' : result.status === 'pass' ? 'text-emerald-500' : result.status === 'invalid' || result.status === 'fail' ? 'text-red-400' : 'text-amber-500'}>
+                {result.value === null ? result.explanation : isEstimated ? `${result.value.toFixed(1)}:1 estimated · sRGB approximation (P3 input)${result.status === 'not-applicable' ? ' · inactive reference' : ''}` : `${result.value.toFixed(1)}:1 ${result.requirement} ${result.status === 'pass' ? 'pass' : result.status === 'not-applicable' ? 'not applicable (inactive)' : `fail · try ${suggestion.toUpperCase()}`}`}
               </span>
             </p>
           )
