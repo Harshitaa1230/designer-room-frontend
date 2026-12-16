@@ -25,8 +25,8 @@ export const Navbar = () => {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-30 bg-[var(--neutral-background)]/80 backdrop-blur-[12px] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        scrolled ? 'pt-8' : 'pt-6',
+        'fixed inset-x-0 top-0 z-30 transition-[padding,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        scrolled ? 'bg-transparent pt-8' : 'bg-[var(--neutral-background)]/90 pt-6 backdrop-blur-[12px]',
       )}
     >
       <nav
@@ -34,8 +34,8 @@ export const Navbar = () => {
           'mx-auto flex items-center justify-between border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,border-radius]',
           'border-[var(--neutral-border)]',
           scrolled
-            ? 'max-w-4xl rounded-full bg-[var(--neutral-white)]/95 px-4 py-2 shadow-lg sm:px-5 sm:py-2.5'
-            : 'max-w-full rounded-none border-x-transparent border-t-transparent bg-[var(--neutral-background)]/70 px-4 py-3 shadow-none sm:px-0 sm:py-3.5',
+            ? 'max-w-4xl rounded-full border-[var(--neutral-border)]/70 bg-[var(--neutral-background)]/65 px-4 py-2 shadow-[0_10px_36px_rgba(20,23,31,0.14)] backdrop-blur-xl backdrop-saturate-150 sm:px-5 sm:py-2.5'
+            : 'max-w-full rounded-none border-x-transparent border-t-transparent bg-transparent px-4 py-3 shadow-none sm:px-0 sm:py-3.5',
         )}
       >
         {/* Brand */}

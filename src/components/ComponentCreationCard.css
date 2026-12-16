@@ -56,16 +56,6 @@
   color: var(--ink);
   font-family: 'Sora', 'Manrope', system-ui, sans-serif;
 }
-.component-stage::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background-image: radial-gradient(circle, #D9D2C8 1.2px, transparent 1.6px);
-  background-size: calc(var(--u) * 16) calc(var(--u) * 16);
-  content: '';
-  mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
-  pointer-events: none;
-}
 .component-stage__content { position: absolute; z-index: 1; inset: 0; }
 .component-stage.is-paused *, .component-stage.is-static * { animation-play-state: paused !important; }
 
@@ -219,7 +209,7 @@
 .component-card-content { position: absolute; inset: 0; color: var(--ink); text-align: left; opacity: 0; animation: component-card-content-in 1ms steps(1, end) 800ms forwards; }
 @keyframes component-card-content-in { to { opacity: 1; } }
 .component-card-image, .component-card-content > b, .component-card-line, .component-card-button { position: absolute; left: calc(var(--u) * 12); opacity: 0; transform: translateY(calc(var(--u) * 12)); }
-.component-card-image { top: calc(var(--u) * 12); display: grid; width: calc(100% - var(--u) * 24); height: calc(var(--u) * 80); place-items: center; border-radius: calc(var(--u) * 12); background: linear-gradient(135deg, var(--c100), #ffc399); animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 800ms forwards; }
+.component-card-image { top: calc(var(--u) * 12); display: grid; width: calc(100% - var(--u) * 24); height: calc(var(--u) * 80); place-items: center; border-radius: calc(var(--u) * 12); background: var(--c100); animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 800ms forwards; }
 .component-card-image svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
 .component-card-content > b { top: calc(var(--u) * 100); font-size: calc(var(--u) * 15); font-weight: 600; white-space: nowrap; animation: component-card-item 300ms cubic-bezier(.22, 1, .36, 1) 950ms forwards; }
 .component-card-line { height: calc(var(--u) * 7); border-radius: 99px; background: #ece7e0; }
