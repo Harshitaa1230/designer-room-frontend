@@ -59,9 +59,21 @@ describe('InterfacePreview diagnostics', () => {
     fireEvent.change(screen.getByLabelText('Preview color space'), { target: { value: 'p3' } })
     const button = screen.getAllByRole('button', { name: 'Save changes' })[0] as HTMLButtonElement
     expect(button.style.background).toMatch(/^color\(display-p3 /)
+    const focusedInput = screen.getAllByText('Focused input · email@example.com')[0] as HTMLDivElement
+    expect(focusedInput.style.boxShadow).toContain('color-mix(in oklab, color(display-p3')
+    expect(screen.getAllByText(/sRGB approximation.*do not establish P3 or WCAG conformance/)).toHaveLength(2)
+    expect(screen.queryByText(/aa-normal-text pass/)).not.toBeInTheDocument()
     const disabledRow = screen.getAllByText('Disabled button / inactive control')[0].parentElement
     expect(disabledRow?.querySelector('[title]')?.getAttribute('title')).toContain('roles.neutral.700')
     expect(palettes).toEqual(before)
+  })
+
+  it('uses an alpha-capable focus ring and explicit sRGB contrast label in sRGB mode', () => {
+    render(<InterfacePreview palettes={palettes} />)
+    const focusedInput = screen.getAllByText('Focused input · email@example.com')[0] as HTMLDivElement
+    expect(focusedInput.style.boxShadow).toContain('color-mix(in oklab, #')
+    expect(screen.queryByText(/sRGB approximation for these Display P3 colors/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(/aa-normal-text (pass|fail)/).length).toBeGreaterThan(0)
   })
 
   it('does not label legacy palettes as Display P3', () => {
