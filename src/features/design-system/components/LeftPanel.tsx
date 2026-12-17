@@ -17,7 +17,6 @@ import {
 } from '@dr/color-engine'
 import { ColorPicker } from '@/features/design-system/components/ColorPicker'
 import { McpConnectPanel } from '@/features/design-system/components/McpConnectPanel'
-import { MiniTimeline } from '@/features/design-system/components/MiniTimeline'
 import type { DesignSystem } from '@/features/design-system/api/designSystems'
 
 export type EditorTab = 'automatic' | 'manual'
@@ -81,6 +80,7 @@ export function LeftPanel({
   activeTab: controlledActiveTab,
   onActiveTabChange,
   readOnly,
+  onBaseColorChange,
   onHarmonyChange,
   onRoleColorChange,
   onOverrideChange,
@@ -88,6 +88,8 @@ export function LeftPanel({
   showMcpConnect = false,
   handoff,
 }: LeftPanelProps) {
+  void selected
+  void onOverrideChange
   const [localActiveTab, setLocalActiveTab] = useState<EditorTab>('automatic')
   const activeTab = controlledActiveTab ?? localActiveTab
   const setActiveTab = onActiveTabChange ?? setLocalActiveTab
@@ -190,29 +192,23 @@ export function LeftPanel({
     }
   }
 
+  const selectTab = (next: EditorTab) => {
+    setActiveTab(next)
+  }
+
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
       const next = activeTab === 'automatic' ? 'manual' : 'automatic'
-      setActiveTab(next)
+      selectTab(next)
       document.getElementById(`${next}-tab`)?.focus()
       return
     }
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
       const next = event.key === 'Home' ? 'automatic' : 'manual'
-      setActiveTab(next)
+      selectTab(next)
       document.getElementById(`${next}-tab`)?.focus()
-    }
-  }
-
-  const copyHex = async () => {
-    try {
-      await navigator.clipboard.writeText(selectedColor.toUpperCase())
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1200)
-    } catch {
-      // Clipboard may be unavailable; ignore.
     }
   }
 
@@ -228,24 +224,24 @@ export function LeftPanel({
     return palette.neutral[500]
   }
 
-  const selectedColor = selected.role.startsWith('semantic.')
-    ? palette.semantic[selected.role.slice('semantic.'.length) as keyof typeof palette.semantic]
-    : selected.shade !== undefined
-      ? palette[selected.role as (typeof SCALE_ROLES)[number]][selected.shade]
-      : manualColorFor(selected.role as ColorRole)
-  const selectedKey = `${selected.role}.${selected.shade ?? 'base'}`
-  const displayedHex = hexDraft?.source === selectedKey ? hexDraft.value : selectedColor
-  const hexInvalid = displayedHex.trim().length > 0 && !normalizeColor(displayedHex)
+  const primaryColor = config.baseColors.primary
+  const primaryKey = 'automatic-primary'
+  const displayedPrimaryHex = hexDraft?.source === primaryKey ? hexDraft.value : primaryColor
+  const primaryHexInvalid = displayedPrimaryHex.trim().length > 0 && !normalizeColor(displayedPrimaryHex)
 
-  const commitSelectedColor = (color: string) => {
+  const commitPrimaryColor = (color: string) => {
     const normalized = normalizeColor(color)
     if (!normalized) return
-    if (selected.role.startsWith('semantic.')) {
-      onOverrideChange(`${selected.role}.base`, normalized)
-    } else if (selected.shade !== undefined) {
-      onOverrideChange(`${selected.role}.${selected.shade}`, normalized)
-    } else {
-      onRoleColorChange(selected.role as ColorRole, normalized)
+    onBaseColorChange(normalized)
+  }
+
+  const copyPrimaryHex = async () => {
+    try {
+      await navigator.clipboard.writeText(primaryColor.toUpperCase())
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1200)
+    } catch {
+      // Clipboard may be unavailable; ignore.
     }
   }
 
@@ -260,7 +256,7 @@ export function LeftPanel({
             aria-selected={activeTab === 'automatic'}
             aria-controls="automatic-panel"
             tabIndex={activeTab === 'automatic' ? 0 : -1}
-            onClick={() => setActiveTab('automatic')}
+            onClick={() => selectTab('automatic')}
             className="design-mode-tab"
           >
             <span>Automatic</span>
@@ -272,7 +268,7 @@ export function LeftPanel({
             aria-selected={activeTab === 'manual'}
             aria-controls="manual-panel"
             tabIndex={activeTab === 'manual' ? 0 : -1}
-            onClick={() => setActiveTab('manual')}
+            onClick={() => selectTab('manual')}
             className="design-mode-tab"
           >
             <span>Manual</span>
@@ -284,44 +280,78 @@ export function LeftPanel({
         {activeTab === 'automatic' && <>
           <section className="design-section">
             <div className="design-section__header">
-              <h2>{titleCase(selected.role.startsWith('semantic.') ? selected.role.slice('semantic.'.length) : selected.role)} color</h2>
+              <h2>Primary color</h2>
             </div>
+            <p className="mb-3 text-[11px] leading-relaxed text-white/60">
+              Pick a primary color or choose a shade from its scale. Secondary, accent, neutral, and semantic colors are generated from the selected harmony style.
+            </p>
             <div className="design-base-color">
               <ColorPicker
-                color={selectedColor}
+                color={primaryColor}
                 readOnly={readOnly}
-                onChange={commitSelectedColor}
-                label={selectedKey}
+                onChange={commitPrimaryColor}
+                label="primary-base"
               />
               <div className="design-field design-field--grow">
-                <div className={`design-hex-field ${hexInvalid ? 'is-invalid' : ''}`}>
+                <div className={`design-hex-field ${primaryHexInvalid ? 'is-invalid' : ''}`}>
                   <span className="design-hex-field__format" aria-hidden="true">HEX</span>
                   <input
                     id="automatic-hex"
-                    value={displayedHex}
+                    value={displayedPrimaryHex}
                     onChange={(event) => {
                       const next = event.target.value
-                      setHexDraft({ source: selectedKey, value: next })
-                      commitSelectedColor(next)
+                      setHexDraft({ source: primaryKey, value: next })
+                      commitPrimaryColor(next)
                     }}
                     onBlur={() => setHexDraft(null)}
                     disabled={readOnly}
-                    aria-label="Selected color HEX value"
-                    aria-invalid={hexInvalid}
+                    aria-label="Primary color HEX value"
+                    aria-invalid={primaryHexInvalid}
                     spellCheck={false}
                     className="design-hex-field__input design-mono"
                     placeholder="var(--brand-primary)"
                   />
                   <button
                     type="button"
-                    onClick={() => void copyHex()}
+                    onClick={() => void copyPrimaryHex()}
                     className="design-hex-field__action"
-                    aria-label="Copy hex color"
+                    aria-label="Copy primary hex color"
                     title={copied ? 'Copied' : 'Copy hex'}
                   >
                     {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                   </button>
                 </div>
+              </div>
+            </div>
+            <div className="mt-3">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-medium text-white/65">Primary shade</span>
+                <span className="text-[9px] text-white/40">Select a shade from the current family</span>
+              </div>
+              <div className="grid grid-cols-11 gap-1" role="group" aria-label="Choose a primary shade">
+                {SHADE_STEPS.map((shade) => {
+                  const shadeColor = palette.primary[shade]
+                  const isSelectedShade = selected.role === 'primary' && selected.shade === shade
+                  return (
+                    <button
+                      key={shade}
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => onSelect({ role: 'primary', shade })}
+                      aria-label={`Select primary ${shade} (${shadeColor})`}
+                      aria-pressed={isSelectedShade}
+                      title={`Primary ${shade} · ${shadeColor.toUpperCase()}`}
+                      className={`flex min-w-0 flex-col items-center gap-0.5 rounded-md border p-0.5 ${
+                        isSelectedShade
+                          ? 'border-orange-400/70 bg-orange-500/10'
+                          : 'border-white/10 bg-white/[0.02] hover:border-white/30'
+                      }`}
+                    >
+                      <span className="h-5 w-full rounded-sm" style={{ backgroundColor: shadeColor }} aria-hidden="true" />
+                      <span className="text-[8px] leading-none text-white/55">{shade}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </section>
@@ -396,7 +426,36 @@ export function LeftPanel({
             </div>
           </section>
 
-          <MiniTimeline palette={palette} selected={selected} onSelect={onSelect} />
+          <section className="design-section">
+            <div className="design-section__header">
+              <h2>Generated colors</h2>
+              <span className="design-section__meta">Auto</span>
+            </div>
+            <p className="mb-3 text-[10px] leading-relaxed text-white/55">
+              These update automatically from the primary color and harmony. Switch to Manual to edit individual colors.
+            </p>
+            <div className="design-manual-list" aria-label="Automatically generated colors">
+              {[
+                { label: 'Primary', color: palette.primary[500], token: 'PRIMARY.500' },
+                { label: 'Secondary', color: palette.secondary[500], token: 'SECONDARY.500' },
+                { label: 'Accent', color: palette.accent[500], token: 'ACCENT.500' },
+                { label: 'Neutral', color: palette.neutral[500], token: 'NEUTRAL.500' },
+                { label: 'Success', color: palette.semantic.success, token: 'SEMANTIC.SUCCESS' },
+                { label: 'Warning', color: palette.semantic.warning, token: 'SEMANTIC.WARNING' },
+                { label: 'Error', color: palette.semantic.error, token: 'SEMANTIC.ERROR' },
+                { label: 'Info', color: palette.semantic.info, token: 'SEMANTIC.INFO' },
+              ].map((item) => (
+                <div key={item.label} className="design-manual-row">
+                  <span className="inline-block size-8 shrink-0 rounded-md border border-white/10" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  <div className="design-manual-row__body">
+                    <span className="design-manual-row__name">{item.label}</span>
+                    <span className="design-manual-row__token">{item.token}</span>
+                  </div>
+                  <span className="design-manual-row__hex design-mono">{item.color.toUpperCase()}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         </>}
       </div>
       <div id="manual-panel" role="tabpanel" aria-labelledby="manual-tab" tabIndex={0} hidden={activeTab !== 'manual'} className="design-controls__panel">

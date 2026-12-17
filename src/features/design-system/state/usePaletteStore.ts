@@ -37,6 +37,7 @@ interface PersistedPalette {
   visibility: Visibility
   dirty: boolean
   savedName: string
+  generationHistory: PaletteConfig[]
 }
 
 interface PaletteState extends PersistedPalette {
@@ -51,7 +52,6 @@ interface PaletteState extends PersistedPalette {
   history: PaletteConfig[]
   future: PaletteConfig[]
   regenerationSeed: number
-  generationHistory: PaletteConfig[]
   lastMergeKey: string | null
   lastCommitAt: number
 
@@ -61,6 +61,7 @@ interface PaletteState extends PersistedPalette {
   setVisibility: (visibility: Visibility) => void
   commitConfig: (config: PaletteConfig, mergeKey?: string) => void
   setHarmonyMode: (mode: HarmonyMode) => void
+  setAutomaticHarmonyMode: (mode: HarmonyMode) => void
   setAutomaticBaseColor: (color: string) => void
   setBaseColor: (role: ColorRole, color: string) => void
   setOverrideForKey: (key: string, color: string, mergeKey?: string) => void
@@ -68,6 +69,8 @@ interface PaletteState extends PersistedPalette {
   toggleLock: (role: ColorRole | TrackRole) => void
   regenerate: () => void
   generateRandomPalette: () => void
+  applyGeneratedConfig: (config: PaletteConfig) => void
+  restoreGeneration: (index: number) => void
   undo: () => void
   redo: () => void
   loadSystem: (system: DesignSystem) => void
@@ -89,6 +92,7 @@ const HARMONY_MODES: HarmonyMode[] = [
   'monochrome',
 ]
 const VISIBILITIES: Visibility[] = ['private', 'public', 'unlisted']
+const MAX_GENERATION_HISTORY = 8
 const OVERRIDE_KEYS = new Set<string>([
   ...SCALE_ROLES.flatMap((role) => [`${role}.base`, ...SHADES.map((shade) => `${role}.${shade}`)]),
   ...SEMANTIC_NAMES.map((name) => `semantic.${name}.base`),
@@ -106,11 +110,24 @@ function generationSeedFrom(config: PaletteConfig): number {
   return typeof seed === 'number' && Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff ? seed : 0
 }
 
+function clearMaterializedThemeOverrides(config: PaletteConfig): PaletteConfig {
+  if (!config.extensions || !Object.prototype.hasOwnProperty.call(config.extensions, 'themeOverrides')) return config
+  const extensions = { ...config.extensions }
+  delete extensions.themeOverrides
+  return { ...config, extensions: Object.keys(extensions).length ? extensions : undefined }
+}
+
 function withGenerationSeed(config: PaletteConfig, seed: number): PaletteConfig {
   return {
     ...config,
     extensions: { ...(config.extensions ?? {}), [GENERATION_SEED_KEY]: seed >>> 0 },
   }
+}
+
+function addToGenerationHistory(config: PaletteConfig, history: PaletteConfig[]): PaletteConfig[] {
+  const fingerprint = JSON.stringify(config)
+  return [config, ...history.filter((entry) => JSON.stringify(entry) !== fingerprint)]
+    .slice(0, MAX_GENERATION_HISTORY)
 }
 
 function themeBaseColor(): string {
@@ -321,6 +338,12 @@ function readPersisted(): PersistedPalette | null {
       savedName: typeof parsed.savedName === 'string'
         ? parsed.savedName
         : (typeof parsed.name === 'string' ? parsed.name : 'Untitled palette'),
+      generationHistory: Array.isArray(parsed.generationHistory)
+        ? parsed.generationHistory
+            .map(normalizePaletteConfig)
+            .filter((entry): entry is PaletteConfig => entry !== null)
+            .slice(0, MAX_GENERATION_HISTORY)
+        : [],
     }
   } catch {
     return null
@@ -340,6 +363,7 @@ function persist(state: PersistedPalette): void {
         visibility: state.visibility,
         dirty: state.dirty,
         savedName: state.savedName,
+        generationHistory: state.generationHistory,
       }),
     )
   } catch {
@@ -367,7 +391,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   history: [],
   future: [],
   regenerationSeed: initial ? generationSeedFrom(initial.config) : 0,
-  generationHistory: [],
+  generationHistory: initial?.generationHistory ?? [],
   lastMergeKey: null,
   lastCommitAt: 0,
 
@@ -410,10 +434,24 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     get().commitConfig({ ...config, harmonyMode: mode }, 'harmony')
   },
 
+  setAutomaticHarmonyMode: (mode) => {
+    const config = clearMaterializedThemeOverrides(get().config)
+    get().commitConfig(
+      {
+        ...config,
+        harmonyMode: mode,
+        baseColors: { primary: config.baseColors.primary, secondary: null, accent: null },
+        overrides: {},
+        locks: [],
+      },
+      'automatic-harmony',
+    )
+  },
+
   setAutomaticBaseColor: (color) => {
     const normalized = normalizeColor(color)
     if (!normalized) return
-    const config = get().config
+    const config = clearMaterializedThemeOverrides(get().config)
     get().commitConfig(
       {
         ...config,
@@ -449,7 +487,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     const state = get()
     const seed = (state.regenerationSeed + 1) >>> 0
     const next = withGenerationSeed(regenerateUnlocked(state.config, seed), seed)
-    state.commitConfig(next)
+    state.applyGeneratedConfig(next)
   },
 
   generateRandomPalette: () => {
@@ -458,9 +496,20 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       history: [state.config, ...state.generationHistory].slice(0, 30),
     })
     const config = withGenerationSeed(result.config, result.seed)
-    set({
-      generationHistory: [result.config, ...state.generationHistory].slice(0, 30),
-    })
+    state.applyGeneratedConfig(config)
+  },
+
+  applyGeneratedConfig: (config) => {
+    const state = get()
+    set({ generationHistory: addToGenerationHistory(state.config, state.generationHistory) })
+    state.commitConfig(config)
+  },
+
+  restoreGeneration: (index) => {
+    const state = get()
+    const config = state.generationHistory[index]
+    if (!config) return
+    set({ generationHistory: addToGenerationHistory(state.config, state.generationHistory.filter((_, entryIndex) => entryIndex !== index)) })
     state.commitConfig(config)
   },
 
@@ -509,6 +558,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       return {
         name: system.name,
         config,
+        generationHistory: [],
         regenerationSeed: generationSeedFrom(config),
         systemId: system.id,
         slug: system.slug,
@@ -579,6 +629,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       saveStatus: 'Unsaved',
       errorMessage: null,
       regenerationSeed: 0,
+      generationHistory: [],
       lastMergeKey: null,
       lastCommitAt: 0,
     })),
@@ -600,6 +651,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       saveStatus: 'Unsaved',
       errorMessage: null,
       regenerationSeed: 0,
+      generationHistory: [],
       lastMergeKey: null,
       lastCommitAt: 0,
     })),
@@ -615,6 +667,7 @@ if (typeof window !== 'undefined') {
       state.visibility !== previous.visibility ||
       state.dirty !== previous.dirty ||
       state.savedName !== previous.savedName
+      || state.generationHistory !== previous.generationHistory
     ) {
       persist(state)
     }

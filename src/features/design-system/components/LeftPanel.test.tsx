@@ -78,6 +78,41 @@ describe('LeftPanel harmony control', () => {
     expect(onHarmonyChange).toHaveBeenCalledWith('triadic')
   })
 
+  it('edits only the primary color in Automatic mode and lists generated colors', () => {
+    const onBaseColorChange = vi.fn()
+    const onSelect = vi.fn()
+    const palette = generatePalette(config)
+    render(
+      <LeftPanel
+        config={config}
+        palette={palette}
+        selected={{ role: 'primary', shade: 600 }}
+        readOnly={false}
+        onBaseColorChange={onBaseColorChange}
+        onHarmonyChange={vi.fn()}
+        onRoleColorChange={vi.fn()}
+        onOverrideChange={vi.fn()}
+        onSelect={onSelect}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Primary color' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Primary color HEX value')).toHaveValue('#ff0000')
+    expect(screen.getByRole('heading', { name: 'Generated colors' })).toBeInTheDocument()
+    for (const label of ['Secondary', 'Accent', 'Neutral', 'Success', 'Warning', 'Error', 'Info']) {
+      expect(screen.getByText(label)).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /Generate palette/ })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Primary color HEX value'), { target: { value: '#00ff00' } })
+    expect(onBaseColorChange).toHaveBeenCalledWith('#00ff00')
+
+    const configBeforeShadeClick = usePaletteStore.getState().config
+    fireEvent.click(screen.getByRole('button', { name: /Select primary 600/ }))
+    expect(onSelect).toHaveBeenCalledWith({ role: 'primary', shade: 600 })
+    expect(usePaletteStore.getState().config).toBe(configBeforeShadeClick)
+  })
+
   it.each([
     ['Analogous', 'analogous'],
     ['Complementary', 'complementary'],
@@ -93,7 +128,7 @@ describe('LeftPanel harmony control', () => {
         selected={{ role: 'primary', shade: 600 }}
         readOnly={false}
         onBaseColorChange={vi.fn()}
-        onHarmonyChange={(nextMode) => usePaletteStore.getState().setHarmonyMode(nextMode)}
+        onHarmonyChange={(nextMode) => usePaletteStore.getState().setAutomaticHarmonyMode(nextMode)}
         onRoleColorChange={vi.fn()}
         onOverrideChange={vi.fn()}
         onSelect={vi.fn()}

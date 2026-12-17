@@ -49,6 +49,30 @@ describe('usePaletteStore', () => {
     expect(palette).toEqual(expected)
   })
 
+  it('regenerates the automatic palette from the primary color and the chosen harmony', () => {
+    const store = usePaletteStore.getState()
+    store.setBaseColor('primary', '#ff6a00')
+    store.setBaseColor('secondary', '#0ea5e9')
+    store.setOverrideForKey('accent.500', '#123456')
+    store.toggleLock('neutral')
+
+    usePaletteStore.getState().setAutomaticHarmonyMode('triadic')
+
+    const config = usePaletteStore.getState().config
+    const palette = generatePalette(config)
+    const expected = generatePalette({
+      ...createDefaultConfig(),
+      baseColors: { primary: '#ff6a00', secondary: null, accent: null },
+      harmonyMode: 'triadic',
+    })
+
+    expect(config.harmonyMode).toBe('triadic')
+    expect(config.baseColors).toEqual({ primary: '#ff6a00', secondary: null, accent: null })
+    expect(config.overrides).toEqual({})
+    expect(config.locks).toEqual([])
+    expect(palette).toEqual(expected)
+  })
+
   it('does not mark a role edited just because it is locked', () => {
     const store = usePaletteStore.getState()
     store.toggleLock('neutral')
