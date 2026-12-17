@@ -117,6 +117,23 @@ describe('design systems API', () => {
     expect(toBackendConfig(v2Config)).toEqual(backendConfig)
   })
 
+  it('keeps the regeneration counter and theme overrides in the backend config round trip', async () => {
+    const persisted: PaletteConfig = {
+      ...config,
+      engineVersion: 2,
+      extensions: {
+        colorEngineVersion: 2,
+        generationSeed: 19,
+        themeOverrides: { dark: { 'primary.500': '#123456' } },
+      },
+    }
+    const backendConfig = toBackendConfig(persisted)
+
+    expect(backendConfig).not.toHaveProperty('engineVersion')
+    expect(backendConfig.extensions).toEqual(persisted.extensions)
+    expect(fromBackendConfig(backendConfig)).toEqual(persisted)
+  })
+
   it('exposes exactly the four documented export formats', () => {
     expect(EXPORT_FORMATS).toEqual(['css', 'tailwind-v4', 'dtcg', 'figma', 'png', 'pdf'])
   })
