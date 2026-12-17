@@ -9,17 +9,19 @@ import {
   type HarmonyMode,
   type PaletteConfig,
 } from '@dr/color-engine'
-import { createDefaultConfig } from '@/features/design-system/state/usePaletteStore'
+import { createDefaultConfig, usePaletteStore } from '@/features/design-system/state/usePaletteStore'
 import { listPresets, type DesignSystemPreset } from '@/features/design-system/api/designSystems'
 import { Spinner } from '@/components/LoadingState'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
+import { IntelligentGenerationPanel } from '@/features/design-system/components/IntelligentGenerationPanel'
 
-type StarterTab = 'presets' | 'brief' | 'variations' | 'image'
+type StarterTab = 'options' | 'presets' | 'brief' | 'variations' | 'image'
 type Mood = 'calm' | 'confident' | 'vibrant' | 'warm'
 type UseCase = 'dashboard' | 'ecommerce' | 'mobile app'
 type Industry = 'software' | 'commerce' | 'finance' | 'wellness' | 'media'
 
 const TABS: { id: StarterTab; label: string }[] = [
+  { id: 'options', label: 'Generate options' },
   { id: 'presets', label: 'Use cases' }, { id: 'brief', label: 'Brief' },
   { id: 'variations', label: 'Variations' }, { id: 'image', label: 'Image or logo' },
 ]
@@ -34,6 +36,8 @@ const INDUSTRIES: Industry[] = ['software', 'commerce', 'finance', 'wellness', '
 
 interface PaletteStarterProps {
   open: boolean
+  inline?: boolean
+  mode?: 'light' | 'dark'
   currentConfig: PaletteConfig
   onApply: (config: PaletteConfig) => void
   onClose: () => void
@@ -175,8 +179,8 @@ function makeVariations(config: PaletteConfig) {
   }))
 }
 
-export function PaletteStarter({ open, currentConfig, onApply, onClose }: PaletteStarterProps) {
-  const [tab, setTab] = useState<StarterTab>('presets')
+export function PaletteStarter({ open, inline = false, mode = 'light', currentConfig, onApply, onClose }: PaletteStarterProps) {
+  const [tab, setTab] = useState<StarterTab>('options')
   const [mood, setMood] = useState<Mood>('calm')
   const [useCase, setUseCase] = useState<UseCase>('dashboard')
   const [industry, setIndustry] = useState<Industry>('software')
@@ -186,14 +190,15 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
   const dialogRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
-  const presetsQuery = useQuery({ queryKey: ['design-system-presets'], queryFn: listPresets, enabled: open, retry: false })
+  const presetsQuery = useQuery({ queryKey: ['design-system-presets'], queryFn: listPresets, enabled: open || inline, retry: false })
+  const generationHistory = usePaletteStore((state) => state.generationHistory)
 
   const presets = presetsQuery.data?.length ? presetsQuery.data : builtInPresets()
   const briefConfig = useMemo(() => makeStarterConfig(mood, useCase, industry), [mood, useCase, industry])
   const variations = useMemo(() => makeVariations(currentConfig), [currentConfig])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || inline) return
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     closeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
@@ -204,21 +209,25 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
       document.removeEventListener('keydown', onKeyDown)
       previousFocusRef.current?.focus()
     }
-  }, [open, onClose])
+  }, [open, inline, onClose])
 
-  if (!open) return null
+  if (!open && !inline) return null
+
+  const applyConfig = (config: PaletteConfig) => {
+    onApply(config)
+    if (!inline) onClose()
+  }
 
   const applyImageColor = () => {
     if (!selectedImageColor) return
     const overrides = { ...currentConfig.overrides }
     delete overrides['primary.base']
-    onApply({ ...currentConfig, baseColors: { ...currentConfig.baseColors, primary: selectedImageColor }, overrides })
-    onClose()
+    applyConfig({ ...currentConfig, baseColors: { ...currentConfig.baseColors, primary: selectedImageColor }, overrides })
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="presentation" onClick={onClose}>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="palette-starter-title" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => {
+    <div className={inline ? 'w-full' : 'fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm'} role={inline ? undefined : 'presentation'} onClick={inline ? undefined : onClose}>
+      <section ref={dialogRef} role={inline ? 'region' : 'dialog'} aria-modal={inline ? undefined : true} aria-labelledby="palette-starter-title" onClick={inline ? undefined : (event) => event.stopPropagation()} onKeyDown={inline ? undefined : (event) => {
         if (event.key !== 'Tab') return
         const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])')
         if (!focusable?.length) return
@@ -226,17 +235,35 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
         const last = focusable[focusable.length - 1]
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
-      }} className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[var(--neutral-black)] text-[var(--heading-primary)] shadow-2xl">
-        <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <div><h2 id="palette-starter-title" className="text-sm font-semibold">Start a palette</h2><p className="mt-1 text-xs text-white/60">Explore ideas first. Nothing changes until you apply one.</p></div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close palette starter" className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"><X className="size-4" aria-hidden="true" /></button>
+      }} className={inline
+        ? 'w-full rounded-xl border border-white/10 bg-black/10 p-3 text-[var(--heading-primary)] sm:p-4'
+        : 'flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[var(--neutral-black)] text-[var(--heading-primary)] shadow-2xl'}>
+        <header className={`flex items-center justify-between gap-3 ${inline ? 'mb-3' : 'border-b border-white/10 px-5 py-4'}`}>
+          <div><h2 id="palette-starter-title" className="text-sm font-semibold">{inline ? 'Automatic palette studio' : 'Start a palette'}</h2><p className="mt-1 text-xs text-white/60">Choose a generation approach, compare options, or start from a visual reference.</p></div>
+          {!inline && <button ref={closeRef} type="button" onClick={onClose} aria-label="Close palette starter" className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"><X className="size-4" aria-hidden="true" /></button>}
         </header>
 
-        <nav className="flex gap-1 overflow-x-auto border-b border-white/10 px-4 py-2" aria-label="Palette starting points">
+        {generationHistory.length > 0 && (
+          <section className="mb-3 rounded-lg border border-white/10 bg-white/[0.02] p-2" aria-label="Recent generated palettes">
+            <div className="mb-2 flex items-center justify-between"><h3 className="text-[10px] font-semibold text-white/75">Recent generations</h3><span className="text-[10px] text-white/40">Saved on this device</span></div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {generationHistory.map((entry, index) => (
+                <div key={`${entry.baseColors.primary}-${entry.harmonyMode}-${index}`} className="w-28 shrink-0 rounded-md border border-white/10 bg-black/10 p-1.5">
+                  <ColorStrip colors={sampleColors(entry)} />
+                  <p className="mt-1 truncate text-[9px] text-white/55">{entry.baseColors.primary.toUpperCase()} · {entry.harmonyMode}</p>
+                  <button type="button" onClick={() => usePaletteStore.getState().restoreGeneration(index)} className="mt-1 text-[10px] font-medium text-orange-200 hover:text-white">Restore</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <nav className={`flex gap-1 overflow-x-auto ${inline ? 'rounded-lg border border-white/10 bg-black/10 p-1' : 'border-b border-white/10 px-4 py-2'}`} aria-label="Automatic palette tools">
           {TABS.map((item) => <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium ${tab === item.id ? 'bg-orange-500/15 text-orange-300' : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>{item.label}</button>)}
         </nav>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <div className={inline ? 'pt-3' : 'min-h-0 flex-1 overflow-y-auto p-5'}>
+          {tab === 'options' && <IntelligentGenerationPanel config={currentConfig} mode={mode} onApply={applyConfig} />}
           {tab === 'presets' && (
             <div>
               <p className="mb-3 text-xs text-white/65">Choose a starting point for a product type. You can change every color afterward.</p>
@@ -247,7 +274,7 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
                   <article key={preset.id} className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
                     <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-medium">{preset.name}</h3><span className="rounded-full bg-white/5 px-2 py-1 text-[10px] text-white/60">{useCaseTag(preset)}</span></div>
                     <ColorStrip colors={sampleColors(preset.config)} />
-                    <button type="button" onClick={() => { onApply(preset.config); onClose() }} className={`${SUBTLE_BUTTON_CLASS} mt-3 w-full justify-center`}><Check className="size-3.5" aria-hidden="true" />Apply preset</button>
+                    <button type="button" onClick={() => applyConfig(preset.config)} className={`${SUBTLE_BUTTON_CLASS} mt-3 w-full justify-center`}><Check className="size-3.5" aria-hidden="true" />Apply preset</button>
                   </article>
                 ))}
               </div>
@@ -265,7 +292,7 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
                 <div className="mb-3 flex items-center gap-2 text-xs font-medium"><Sparkles className="size-3.5 text-orange-300" aria-hidden="true" />Suggested palette</div>
                 <ColorStrip colors={sampleColors(briefConfig)} />
                 <p className="mt-3 text-xs leading-relaxed text-white/65">A {mood} {useCase} palette for {industry}, using {briefConfig.harmonyMode} harmony. Adjust the palette and inspect contrast in the interface preview.</p>
-                <button type="button" onClick={() => { onApply(briefConfig); onClose() }} className={`${SUBTLE_BUTTON_CLASS} mt-4 w-full justify-center`}><Check className="size-3.5" aria-hidden="true" />Apply suggestion</button>
+                <button type="button" onClick={() => applyConfig(briefConfig)} className={`${SUBTLE_BUTTON_CLASS} mt-4 w-full justify-center`}><Check className="size-3.5" aria-hidden="true" />Apply suggestion</button>
               </div>
             </div>
           )}
@@ -279,7 +306,7 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
                     <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-medium">{variation.name}</h3><span className="font-mono text-[10px] text-white/55">{variation.config.baseColors.primary.toUpperCase()}</span></div>
                     <ColorStrip colors={sampleColors(variation.config)} />
                     <p className="mt-2 text-[11px] leading-relaxed text-white/60">{variation.explanation}</p>
-                    <button type="button" onClick={() => { onApply(variation.config); onClose() }} className={`${SUBTLE_BUTTON_CLASS} mt-3 w-full justify-center`}>Use variation</button>
+                    <button type="button" onClick={() => applyConfig(variation.config)} className={`${SUBTLE_BUTTON_CLASS} mt-3 w-full justify-center`}>Use variation</button>
                   </article>
                 ))}
               </div>
@@ -319,10 +346,10 @@ export function PaletteStarter({ open, currentConfig, onApply, onClose }: Palett
           )}
         </div>
 
-        <footer className="flex items-center justify-between border-t border-white/10 px-5 py-3">
+        {!inline && <footer className="flex items-center justify-between border-t border-white/10 px-5 py-3">
           <span className="text-[11px] text-white/45">Your current palette stays editable.</span>
           <button type="button" onClick={onClose} className={SUBTLE_BUTTON_CLASS}>Done</button>
-        </footer>
+        </footer>}
       </section>
     </div>
   )

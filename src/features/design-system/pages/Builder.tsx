@@ -354,7 +354,7 @@ export function Builder({ readOnly = false, embedded = false, initialSystem = nu
         onActiveTabChange={setColorEditorMode}
         readOnly={readOnly}
         onBaseColorChange={(color) => usePaletteStore.getState().setAutomaticBaseColor(color)}
-        onHarmonyChange={(mode) => usePaletteStore.getState().setHarmonyMode(mode)}
+        onHarmonyChange={(mode) => usePaletteStore.getState().setAutomaticHarmonyMode(mode)}
         onRoleColorChange={(role: ColorRole, color) => usePaletteStore.getState().setBaseColor(role, color)}
         onOverrideChange={(key, color) => usePaletteStore.getState().setOverrideForKey(key, color)}
         onSelect={selectColor}

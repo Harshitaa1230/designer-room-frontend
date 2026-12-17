@@ -2,6 +2,7 @@
 import { WorkflowSection } from '@/components/WorkflowSection'
 import { PlatformHighlightsSection } from '@/components/PlatformHighlightsSection'
 import { HomeFaqSection } from '@/components/HomeFaqSection'
+import { ScreenBottomFade } from '@/components/ScreenBottomFade'
 import { Seo } from '@/components/Seo'
 import { HOME_DESCRIPTION, HOME_OG_IMAGE, HOME_OG_IMAGE_ALT, HOME_TITLE, SITE_URL, homepageJsonLd } from '@/components/seo-data'
 import '@/components/Footer.css'
@@ -37,6 +38,7 @@ export function HomePage() {
           </a>
         </div>
       </section>
+      <ScreenBottomFade />
     </div>
   )
 }
