@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import golden from '@dr/color-engine/fixtures/production-assurance.golden.json' with { type: 'json' }
 import type { PaletteConfig } from '@dr/color-engine'
 import { paletteTokens } from '@/core/components/adapters/palette'
 import { generateBuilderPreview } from './builderPreview'
@@ -17,6 +16,11 @@ type GoldenCase = {
   materializedConfig?: PaletteConfig
   seed: number
   expected: Record<'light' | 'dark', Record<string, string>>
+}
+
+const golden = JSON.parse(readFileSync(sharedFixturePath, 'utf8')) as {
+  schemaVersion: number
+  cases: GoldenCase[]
 }
 
 function canonicalPreview(config: PaletteConfig, mode: 'light' | 'dark') {
@@ -45,7 +49,7 @@ describe('frontend preview against the engine-owned production assurance fixture
   })
 
   it('maps canonical V1 and V2 light/dark tokens without missing or extra paths', () => {
-    const cases = (golden as { cases: GoldenCase[] }).cases
+    const cases = golden.cases
     const checkable = cases.filter((scenario) => {
       const config = scenario.materializedConfig ?? scenario.config
       const version = config.engineVersion ?? config.extensions?.['colorEngineVersion']
