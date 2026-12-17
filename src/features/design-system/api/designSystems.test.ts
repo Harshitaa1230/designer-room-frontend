@@ -138,4 +138,13 @@ describe('design systems API', () => {
       'Invalid palette override. (primary.1000) [PALETTE_INVALID_OVERRIDE] Use a supported token path and a valid HEX value.',
     )
   })
+
+  it('keeps unknown server exceptions private while preserving actionable diagnostic fields', () => {
+    expect(designSystemError({ response: { status: 500, data: { message: 'secret path /srv/private.ts' } } }, 'Generation failed.'))
+      .toBe('Generation failed.')
+    expect(designSystemError({ response: { status: 400, data: { diagnostic: {
+      code: 'PALETTE_CANDIDATES_REJECTED', message: 'No palette option met the contrast constraint.',
+      tokenPath: 'semantic.error', suggestedAction: 'Reduce the minimum contrast requirement.',
+    } } } }, 'Fallback')).toContain('(semantic.error) [PALETTE_CANDIDATES_REJECTED] Reduce the minimum contrast requirement.')
+  })
 })

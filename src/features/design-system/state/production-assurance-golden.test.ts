@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import golden from '@dr/color-engine/fixtures/production-assurance.golden.json' with { type: 'json' }
 import type { PaletteConfig } from '@dr/color-engine'
-import golden from './fixtures/production-assurance.golden.json'
 import { paletteTokens } from '@/core/components/adapters/palette'
 import { generateBuilderPreview } from './builderPreview'
 import { normalizePaletteConfig } from './usePaletteStore'
 
 const fixtureSha256 = 'efc0849a3dc05d9aaa4a4aa0aa3ca2694013c7c8d1896232825db28af3513b51'
+const sharedFixturePath = fileURLToPath(import.meta.resolve('@dr/color-engine/fixtures/production-assurance.golden.json'))
 
 type GoldenCase = {
   id: string
@@ -36,19 +37,19 @@ function canonicalPreview(config: PaletteConfig, mode: 'light' | 'dark') {
   return tokens
 }
 
-describe('frontend preview against the production assurance fixture v1', () => {
-  it('keeps its versioned fixture copy byte-identical to the engine artifact', () => {
-    const raw = readFileSync(resolve(process.cwd(), 'src/features/design-system/state/fixtures/production-assurance.golden.json'))
+describe('frontend preview against the engine-owned production assurance fixture', () => {
+  it('loads the pinned engine fixture and verifies its integrity', () => {
+    const raw = readFileSync(sharedFixturePath)
     expect(createHash('sha256').update(raw).digest('hex')).toBe(fixtureSha256)
     expect(golden.schemaVersion).toBe(1)
   })
 
-  it('maps canonical V2 light/dark tokens without missing or extra paths', () => {
+  it('maps canonical V1 and V2 light/dark tokens without missing or extra paths', () => {
     const cases = (golden as { cases: GoldenCase[] }).cases
     const checkable = cases.filter((scenario) => {
       const config = scenario.materializedConfig ?? scenario.config
       const version = config.engineVersion ?? config.extensions?.['colorEngineVersion']
-      return version === 2 && (scenario.seed === 0 || scenario.materializedConfig !== undefined)
+      return version === 1 || version === 2 && (scenario.seed === 0 || scenario.materializedConfig !== undefined)
     })
     expect(checkable.length).toBeGreaterThan(0)
     for (const scenario of checkable) {

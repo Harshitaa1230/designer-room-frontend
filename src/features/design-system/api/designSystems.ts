@@ -267,5 +267,6 @@ export function designSystemError(error: unknown, fallback: string): string {
   if (status === 404) return 'This palette could not be found.'
   if (status === 429) return 'Too many requests — please try again shortly.'
   if (status === 422) return messageOf(error, 'Please check the palette details and try again.')
+  if (status !== undefined && status >= 500) return fallback
   return messageOf(error, fallback)
 }
