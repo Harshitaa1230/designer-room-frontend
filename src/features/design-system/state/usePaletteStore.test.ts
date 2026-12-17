@@ -87,6 +87,44 @@ describe('usePaletteStore', () => {
     expect(after.accent[600]).not.toBe(before.accent[600])
   })
 
+  it('persists the regeneration sequence and canonical output through a save/reload cycle', () => {
+    usePaletteStore.getState().setBaseColor('primary', '#ff6a00')
+    usePaletteStore.getState().toggleLock('primary')
+    usePaletteStore.getState().setOverrideForKey('accent.500', '#123456')
+    usePaletteStore.getState().regenerate()
+
+    const savedConfig = usePaletteStore.getState().config
+    const savedTokens = generatePalette(savedConfig)
+    expect(savedConfig.extensions?.generationSeed).toBe(1)
+    expect(savedConfig.overrides['accent.500']).toBe('#123456')
+
+    usePaletteStore.getState().loadSystem({
+      id: 'round-trip',
+      name: 'Round trip',
+      config: savedConfig,
+      visibility: 'private',
+      slug: 'round-trip',
+      forkedFromId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+
+    expect(usePaletteStore.getState().regenerationSeed).toBe(1)
+    expect(generatePalette(usePaletteStore.getState().config)).toEqual(savedTokens)
+    usePaletteStore.getState().regenerate()
+    expect(usePaletteStore.getState().config.extensions?.generationSeed).toBe(2)
+    expect(usePaletteStore.getState().config.locks).toContain('primary')
+    expect(usePaletteStore.getState().config.overrides['accent.500']).toBe('#123456')
+  })
+
+  it('drops malformed persisted generation seeds without rejecting otherwise valid palettes', () => {
+    const normalized = normalizePaletteConfig({
+      ...createDefaultConfig(),
+      extensions: { generationSeed: 'bad-seed', colorEngineVersion: 2 },
+    })
+    expect(normalized?.extensions).toEqual({ colorEngineVersion: 2 })
+  })
+
   it('defaults new palettes to v2 and preserves legacy unversioned palettes as v1', () => {
     expect(usePaletteStore.getState().config.engineVersion).toBe(2)
     expect(createDefaultConfig().engineVersion).toBe(2)

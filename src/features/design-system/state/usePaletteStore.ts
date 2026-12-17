@@ -99,6 +99,19 @@ const LOCK_KEYS = new Set<string>([
   'semantic',
   ...SEMANTIC_NAMES.map((name) => `semantic.${name}`),
 ])
+const GENERATION_SEED_KEY = 'generationSeed'
+
+function generationSeedFrom(config: PaletteConfig): number {
+  const seed = config.extensions?.[GENERATION_SEED_KEY]
+  return typeof seed === 'number' && Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff ? seed : 0
+}
+
+function withGenerationSeed(config: PaletteConfig, seed: number): PaletteConfig {
+  return {
+    ...config,
+    extensions: { ...(config.extensions ?? {}), [GENERATION_SEED_KEY]: seed >>> 0 },
+  }
+}
 
 function themeBaseColor(): string {
   if (typeof window === 'undefined') return '#28231E'
@@ -180,10 +193,15 @@ export function normalizePaletteConfig(value: unknown): PaletteConfig | null {
       candidate.neutralTint === 'cool' || candidate.neutralTint === 'neutral' || candidate.neutralTint === 'warm'
         ? candidate.neutralTint
         : fallback.neutralTint,
-    extensions:
-      candidate.extensions && typeof candidate.extensions === 'object'
-        ? { ...candidate.extensions }
-        : undefined,
+    extensions: (() => {
+      if (!candidate.extensions || typeof candidate.extensions !== 'object' || Array.isArray(candidate.extensions)) return undefined
+      const extensions = { ...candidate.extensions }
+      const seed = extensions[GENERATION_SEED_KEY]
+      if (seed !== undefined && (typeof seed !== 'number' || !Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)) {
+        delete extensions[GENERATION_SEED_KEY]
+      }
+      return extensions
+    })(),
   }
 }
 
@@ -348,7 +366,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
   errorMessage: persistedReadError,
   history: [],
   future: [],
-  regenerationSeed: 0,
+  regenerationSeed: initial ? generationSeedFrom(initial.config) : 0,
   generationHistory: [],
   lastMergeKey: null,
   lastCommitAt: 0,
@@ -374,6 +392,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       Boolean(mergeKey) && mergeKey === state.lastMergeKey && now - state.lastCommitAt < 700 && state.history.length > 0
     set({
       config,
+      regenerationSeed: generationSeedFrom(config),
       history: merge ? state.history : [...state.history, state.config].slice(-100),
       future: [],
       lastMergeKey: mergeKey ?? null,
@@ -428,9 +447,8 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
 
   regenerate: () => {
     const state = get()
-    const seed = state.regenerationSeed + 1
-    const next = regenerateUnlocked(state.config, seed)
-    set({ regenerationSeed: seed })
+    const seed = (state.regenerationSeed + 1) >>> 0
+    const next = withGenerationSeed(regenerateUnlocked(state.config, seed), seed)
     state.commitConfig(next)
   },
 
@@ -439,11 +457,11 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     const result = generateRandomPaletteConfig({
       history: [state.config, ...state.generationHistory].slice(0, 30),
     })
+    const config = withGenerationSeed(result.config, result.seed)
     set({
-      regenerationSeed: result.seed,
       generationHistory: [result.config, ...state.generationHistory].slice(0, 30),
     })
-    state.commitConfig(result.config)
+    state.commitConfig(config)
   },
 
   undo: () => {
@@ -452,6 +470,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     const previous = state.history[state.history.length - 1]
     set({
       config: previous,
+      regenerationSeed: generationSeedFrom(previous),
       history: state.history.slice(0, -1),
       future: [state.config, ...state.future],
       dirty: true,
@@ -467,6 +486,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
     const [next, ...remaining] = state.future
     set({
       config: next,
+      regenerationSeed: generationSeedFrom(next),
       history: [...state.history, state.config],
       future: remaining,
       dirty: true,
@@ -489,6 +509,7 @@ export const usePaletteStore = create<PaletteState>((set, get) => ({
       return {
         name: system.name,
         config,
+        regenerationSeed: generationSeedFrom(config),
         systemId: system.id,
         slug: system.slug,
         visibility: system.visibility,
