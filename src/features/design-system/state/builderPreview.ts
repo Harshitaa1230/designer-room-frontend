@@ -23,7 +23,11 @@ export function generateBuilderPreview(config: PaletteConfig, mode: PaletteMode 
   for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) {
     delete generationOverrides[`${role}.base`]
   }
-  const palette = generatePalette({ ...config, overrides: generationOverrides }, seed, mode)
+  // Theme overrides are applied below as aliases. Keep them out of the engine
+  // input so versions that understand themeOverrides do not apply them twice.
+  const extensions = { ...config.extensions }
+  delete extensions['themeOverrides']
+  const palette = generatePalette({ ...config, extensions, overrides: generationOverrides }, seed, mode)
   return {
     ...palette,
     meta: {

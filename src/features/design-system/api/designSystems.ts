@@ -247,6 +247,21 @@ export async function exportDesignSystem(id: string, format: ExportFormat): Prom
 }
 
 export function designSystemError(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null) {
+    const response = 'response' in error ? (error as { response?: { data?: unknown } }).response : undefined
+    const data = response?.data
+    if (typeof data === 'object' && data !== null && 'diagnostic' in data) {
+      const diagnostic = (data as { diagnostic?: unknown }).diagnostic
+      if (typeof diagnostic === 'object' && diagnostic !== null) {
+        const details = diagnostic as { message?: unknown; suggestedAction?: unknown; tokenPath?: unknown; code?: unknown }
+        const message = typeof details.message === 'string' ? details.message : fallback
+        const action = typeof details.suggestedAction === 'string' ? details.suggestedAction : ''
+        const token = typeof details.tokenPath === 'string' ? ` (${details.tokenPath})` : ''
+        const code = typeof details.code === 'string' ? ` [${details.code}]` : ''
+        return [message + token + code, action].filter(Boolean).join(' ')
+      }
+    }
+  }
   const status = statusOf(error)
   if (status === 403) return 'You do not have access to this palette.'
   if (status === 404) return 'This palette could not be found.'

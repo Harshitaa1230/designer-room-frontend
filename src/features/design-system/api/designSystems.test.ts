@@ -16,6 +16,7 @@ import { apiClient } from '@/lib/api'
 import {
   EXPORT_FORMATS,
   createDesignSystem,
+  designSystemError,
   deleteDesignSystem,
   exportDesignSystem,
   fromBackendConfig,
@@ -118,5 +119,23 @@ describe('design systems API', () => {
 
   it('exposes exactly the four documented export formats', () => {
     expect(EXPORT_FORMATS).toEqual(['css', 'tailwind-v4', 'dtcg', 'figma', 'png', 'pdf'])
+  })
+
+  it('surfaces actionable structured palette diagnostics from the API', () => {
+    const error = {
+      response: {
+        data: {
+          diagnostic: {
+            code: 'PALETTE_INVALID_OVERRIDE',
+            message: 'Invalid palette override.',
+            tokenPath: 'primary.1000',
+            suggestedAction: 'Use a supported token path and a valid HEX value.',
+          },
+        },
+      },
+    }
+    expect(designSystemError(error, 'Fallback')).toBe(
+      'Invalid palette override. (primary.1000) [PALETTE_INVALID_OVERRIDE] Use a supported token path and a valid HEX value.',
+    )
   })
 })

@@ -21,6 +21,20 @@ function v2Config(overrides: Record<string, string> = {}, themeOverrides?: Recor
   }
 }
 
+function withoutRoleBaseOverrides(config: PaletteConfig): PaletteConfig {
+  const overrides = { ...config.overrides }
+  for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) delete overrides[`${role}.base`]
+  const extensionOverrides = config.extensions?.['themeOverrides']
+  if (!extensionOverrides || typeof extensionOverrides !== 'object' || Array.isArray(extensionOverrides)) return { ...config, overrides }
+  const themes = { ...(extensionOverrides as Record<string, Record<string, string>>) }
+  for (const theme of ['light', 'dark']) {
+    if (!themes[theme]) continue
+    themes[theme] = { ...themes[theme] }
+    for (const role of ['primary', 'secondary', 'accent', 'neutral'] as const) delete themes[theme][`${role}.base`]
+  }
+  return { ...config, overrides, extensions: { ...config.extensions, themeOverrides: themes } }
+}
+
 describe('generateBuilderPreview', () => {
   it('applies theme-specific V2 overrides while global overrides keep precedence', () => {
     const config = v2Config(
@@ -90,7 +104,6 @@ describe('generateBuilderPreview', () => {
       'accent.base': '#333333',
       'neutral.base': '#444444',
     }
-    const baselineConfig = v2Config()
     const globalConfig = v2Config(baseValues)
     const lightOnlyConfig = v2Config({}, { light: baseValues })
     const darkOnlyConfig = v2Config({}, { dark: baseValues })
@@ -110,9 +123,12 @@ describe('generateBuilderPreview', () => {
     ] as const
 
     for (const theme of ['light', 'dark'] as const) {
-      const baseline = generateBuilderPreview(baselineConfig, theme)
       for (const scenario of scenarios) {
         const actual = generateBuilderPreview(scenario.config, theme)
+        // Non-base settings such as a background override can legitimately
+        // reshape scales through their contrast constraints, so compare each
+        // case with the same config after removing only scalar role aliases.
+        const baseline = generateBuilderPreview(withoutRoleBaseOverrides(scenario.config), theme)
         const expectedBases = scenario.baseFor(theme)
         const tokens = paletteTokens(actual, scenario.config, theme)
         for (const role of roles) {
