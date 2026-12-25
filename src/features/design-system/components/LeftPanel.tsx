@@ -1,8 +1,9 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import { ChevronDown, Copy, Sparkles } from 'lucide-react'
 import { SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
 import { ColorPicker } from '@/features/design-system/components/ColorPicker'
-import { SAMPLE_PRIMARY, SAMPLE_SHADES } from '@/features/design-system/mock'
+import { useColorStore } from '@/features/design-system/state/useColorStore'
+import { buildPalette } from '@/lib/palette/palette'
 
 export type EditorTab = 'automatic' | 'manual'
 
@@ -19,6 +20,15 @@ const MANUAL_ROLES = [
 
 export function LeftPanel() {
   const [activeTab, setActiveTab] = useState<EditorTab>('automatic')
+  const primary = useColorStore((s) => s.primary)
+  const setPrimary = useColorStore((s) => s.setPrimary)
+  const palette = useMemo(() => buildPalette(primary), [primary])
+  const [draft, setDraft] = useState<string | null>(null)
+
+  const commitDraft = () => {
+    if (draft) setPrimary(draft)
+    setDraft(null)
+  }
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -78,7 +88,9 @@ export function LeftPanel() {
             </p>
             <div className="design-base-color">
               <ColorPicker
-                color={SAMPLE_PRIMARY}
+                color={primary}
+                readOnly={false}
+                onChange={setPrimary}
                 label="primary-base"
               />
               <div className="design-field design-field--grow">
@@ -86,8 +98,16 @@ export function LeftPanel() {
                   <span className="design-hex-field__format" aria-hidden="true">HEX</span>
                   <input
                     id="automatic-hex"
-                    value={SAMPLE_PRIMARY}
-                    readOnly
+                    value={draft ?? primary}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      setDraft(value)
+                      if (/^#[0-9a-fA-F]{6}$/.test(value)) setPrimary(value)
+                    }}
+                    onBlur={commitDraft}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') commitDraft()
+                    }}
                     aria-label="Primary color HEX value"
                     spellCheck={false}
                     className="design-hex-field__input design-mono"
@@ -111,8 +131,8 @@ export function LeftPanel() {
                 <span className="text-[9px] text-white/40">Select a shade from the current family</span>
               </div>
               <div className="grid grid-cols-11 gap-1" role="group" aria-label="Choose a primary shade">
-                {SAMPLE_SHADES.map(({ shade, hex }) => {
-                  const isSelectedShade = shade === 500
+                {palette.shades.map(({ shade, hex }) => {
+                  const isSelectedShade = shade === palette.assignedShade
                   return (
                     <button
                       key={shade}
@@ -129,6 +149,7 @@ export function LeftPanel() {
                     >
                       <span className="h-5 w-full rounded-sm" style={{ backgroundColor: hex }} aria-hidden="true" />
                       <span className="text-[8px] leading-none text-white/55">{shade}</span>
+                      {shade === palette.assignedShade && <span className="text-[8px] leading-none text-orange-300">Primary</span>}
                     </button>
                   )
                 })}
@@ -206,6 +227,8 @@ export function LeftPanel() {
                 <div key={item.label} className="design-manual-row">
                   <ColorPicker
                     color={item.color}
+                    readOnly
+                    onChange={setPrimary}
                     label={`${item.label.toLowerCase()} base`}
                     size="sm"
                   />

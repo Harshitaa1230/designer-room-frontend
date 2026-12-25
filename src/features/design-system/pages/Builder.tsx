@@ -6,8 +6,10 @@ import { InterfacePreview } from '@/features/design-system/components/InterfaceP
 import { PreviewCard } from '@/features/design-system/components/PreviewCard'
 import { Seo } from '@/components/Seo'
 import { PANEL_CLASS, SUBTLE_BUTTON_CLASS } from '@/features/design-system/components/ui'
+import { usePaletteSync } from '@/features/design-system/hooks/usePaletteSync'
 
 export function Builder({ embedded = false }: { embedded?: boolean }) {
+  usePaletteSync()
   const controlsRef = usePanelRef()
 
   const controls = (
