@@ -18,5 +18,8 @@ describe('Builder', () => {
 
     expect(screen.getByTestId('primary-pill')).toHaveTextContent('Primary · #0000FF')
     expect(screen.getByRole('button', { name: 'Select primary 700 (#0000FF)' })).toHaveTextContent('Primary')
+    expect(screen.getAllByText('#0000FF').length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('Primary: #0000FF')).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Semantic:/)).not.toBeInTheDocument()
   })
 })
