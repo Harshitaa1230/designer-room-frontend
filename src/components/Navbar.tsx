@@ -22,10 +22,7 @@ import {
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '@/assets/logo.svg'
 import { SignatureCtaButton } from '@/components/SignatureCtaButton'
-import { useAuthStore } from '@/store/auth'
 import './Navbar.css'
-
-export const CRAFTROOM_EXPORT_EVENT = 'craftroom:open-export'
 
 const CRAFTROOM_STUDIOS = [
   {
@@ -97,12 +94,10 @@ function scrollToHeroTop() {
 }
 
 export const Navbar = () => {
-  const authStatus = useAuthStore((state) => state.status)
   const location = useLocation()
   const isCraftroom = location.pathname.startsWith('/craftroom')
   const studioParam = new URLSearchParams(location.search).get('studio')
   const activeStudio = isCraftroom ? studioParam || 'color' : null
-  const showExport = isCraftroom && (!studioParam || studioParam === 'color')
 
   const routeKey = `${location.pathname}${location.search}${location.hash}`
   const [openMenu, setOpenMenu] = useState<{ kind: 'craftroom' | 'mobile'; routeKey: string } | null>(
@@ -331,27 +326,13 @@ export const Navbar = () => {
               ))}
             </div>
 
-            {/* RIGHT SECTION: Signature Split CTA (+ My palettes when authed / mobile menu trigger) */}
+            {/* RIGHT SECTION: Signature Split CTA (+ mobile menu trigger) */}
             <div className="dr-navbar-right-group">
-              {authStatus === 'authed' ? (
-                <Link to="/design-systems" onClick={closeMenus} className="dr-navbar-palettes-link">
-                  My palettes
-                </Link>
-              ) : null}
-
-              {showExport ? (
-                <SignatureCtaButton
-                  label="Export"
-                  className="dr-navbar-cta"
-                  onClick={() => window.dispatchEvent(new Event(CRAFTROOM_EXPORT_EVENT))}
-                />
-              ) : (
-                <SignatureCtaButton
-                  label="Try it now"
-                  href="/login?redirect=%2Fcraftroom"
-                  className="dr-navbar-cta"
-                />
-              )}
+              <SignatureCtaButton
+                label="Try it now"
+                href="/login?redirect=%2Fcraftroom"
+                className="dr-navbar-cta"
+              />
 
               <button
                 ref={mobileToggleRef}
@@ -428,16 +409,6 @@ export const Navbar = () => {
                   </button>
                 ))}
 
-                {authStatus === 'authed' ? (
-                  <Link
-                    to="/design-systems"
-                    onClick={closeMenus}
-                    className="dr-navbar-mobile-link"
-                  >
-                    <span>My palettes</span>
-                    <ArrowUpRight size={15} strokeWidth={1.8} className="text-[var(--body-tertiary)]" aria-hidden="true" />
-                  </Link>
-                ) : null}
               </div>
             </div>
           ) : null}

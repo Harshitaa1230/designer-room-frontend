@@ -114,7 +114,6 @@ const homeBody = `
       <h2>Bring Your Design and Engineering Workflow Together</h2>
       <p>Use Designers Room to connect design systems, reusable components, and frontend development in one workflow.</p>
       <p><a href="/craftroom">Explore the design workspace</a></p>
-      <p><a href="/design-systems">Build and manage design systems</a></p>
       <p><a href="/gradient">Explore gradient tools</a></p>
       <p><a href="/login">Get started with Designers Room</a></p>
     </section>
@@ -134,7 +133,6 @@ const routes = [
     htmlBody: homeBody,
     links: [
       { href: '/craftroom', label: 'Explore the design workspace' },
-      { href: '/design-systems', label: 'Build and manage design systems' },
       { href: '/gradient', label: 'Explore gradient tools' },
       { href: '/login', label: 'Get started with Designers Room' },
     ],
@@ -156,15 +154,6 @@ const routes = [
     ogImageAlt: 'Designers Room Craftroom color system builder',
     heading: 'Craftroom',
     body: 'Open the Designers Room workspace to build your color system.',
-    robots: 'noindex, nofollow',
-    links: [{ href: '/', label: 'Back to Designers Room' }],
-  },
-  {
-    path: '/design-systems',
-    title: `My design systems — ${SITE_NAME}`,
-    description: 'Open, share, and export the design systems you have saved in Designers Room.',
-    heading: 'My design systems',
-    body: 'Sign in to open your saved design systems.',
     robots: 'noindex, nofollow',
     links: [{ href: '/', label: 'Back to Designers Room' }],
   },
