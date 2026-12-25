@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { SAMPLE_PRIMARY } from '@/features/design-system/mock'
+import { useColorStore } from '@/features/design-system/state/useColorStore'
+import { readableTextColor } from '@/lib/palette/palette'
 
 const SURFACE = 'rounded-xl border p-3'
 
@@ -94,8 +96,18 @@ function ThemeSample({ mode }: { mode: 'light' | 'dark' }) {
 }
 
 export function InterfacePreview() {
+  const primary = useColorStore((state) => state.primary)
+  const pillText = readableTextColor(primary)
+
   return (
     <section className="mt-4 rounded-2xl border border-white/10 bg-black/15 p-3 sm:p-4" aria-labelledby="interface-preview-title">
+      <span
+        data-testid="primary-pill"
+        className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+        style={{ background: primary, color: pillText }}
+      >
+        Primary · {primary}
+      </span>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="interface-preview-title" className="text-sm font-semibold">Interface preview</h2>
