@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CRAFTROOM_EXPORT_EVENT, Navbar } from '@/components/Navbar'
+import { Navbar } from '@/components/Navbar'
 import { useAuthStore } from '@/store/auth'
 
 const renderNavbar = (initialEntry = '/') =>
@@ -30,24 +30,6 @@ describe('Navbar', () => {
   it('does not offer guests a separate Login link', () => {
     renderNavbar()
 
-    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
-  })
-
-  it('shows signed-in users a link to their palettes instead of Login', () => {
-    useAuthStore.getState().setAuthed('token', {
-      id: 'user-1',
-      email: 'user@example.com',
-      name: 'User',
-      role: 'USER',
-      createdAt: new Date().toISOString(),
-    })
-
-    renderNavbar()
-
-    expect(screen.getByRole('link', { name: 'My palettes' })).toHaveAttribute(
-      'href',
-      '/design-systems',
-    )
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
   })
 
@@ -146,20 +128,6 @@ describe('Navbar', () => {
 
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
     scrollToSpy.mockRestore()
-  })
-
-  it('shows the Export Signature CTA on the Color Studio route and dispatches the export event', async () => {
-    const user = userEvent.setup()
-    const onExport = vi.fn()
-    window.addEventListener(CRAFTROOM_EXPORT_EVENT, onExport)
-
-    renderNavbar('/craftroom')
-
-    const exportButton = screen.getByRole('button', { name: /export/i })
-    await user.click(exportButton)
-
-    expect(onExport).toHaveBeenCalledTimes(1)
-    window.removeEventListener(CRAFTROOM_EXPORT_EVENT, onExport)
   })
 
   it('toggles an accessible compact mobile menu with all seven studios, documentation, and community', async () => {

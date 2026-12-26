@@ -38,6 +38,15 @@ class TestIntersectionObserver implements IntersectionObserver {
 
 Object.defineProperty(globalThis, 'IntersectionObserver', { writable: true, value: TestIntersectionObserver })
 
+// jsdom does not provide ResizeObserver, which react-resizable-panels uses on mount.
+class TestResizeObserver implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+Object.defineProperty(globalThis, 'ResizeObserver', { writable: true, value: TestResizeObserver })
+
 vi.mock('@firecms/neat', () => ({
   NeatGradient: class {
     yOffset = 0

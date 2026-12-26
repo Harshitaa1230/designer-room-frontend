@@ -11,29 +11,29 @@ describe('authRedirect', () => {
     sessionStorage.clear()
   })
 
-  it('sends signed-in users to the saved-palette dashboard by default', () => {
-    expect(DEFAULT_AUTH_REDIRECT).toBe('/design-systems')
-    expect(safeAuthRedirect(null)).toBe('/design-systems')
-    expect(safeAuthRedirect('')).toBe('/design-systems')
-    expect(consumeAuthRedirect()).toBe('/design-systems')
+  it('sends signed-in users to the craftroom by default', () => {
+    expect(DEFAULT_AUTH_REDIRECT).toBe('/craftroom')
+    expect(safeAuthRedirect(null)).toBe('/craftroom')
+    expect(safeAuthRedirect('')).toBe('/craftroom')
+    expect(consumeAuthRedirect()).toBe('/craftroom')
   })
 
   it('rejects external or protocol-relative redirects', () => {
-    expect(safeAuthRedirect('https://evil.example')).toBe('/design-systems')
-    expect(safeAuthRedirect('//evil.example')).toBe('/design-systems')
+    expect(safeAuthRedirect('https://evil.example')).toBe('/craftroom')
+    expect(safeAuthRedirect('//evil.example')).toBe('/craftroom')
   })
 
   it('remembers an in-app redirect and consumes it once', () => {
     rememberAuthRedirect('/craftroom?id=abc')
 
     expect(consumeAuthRedirect()).toBe('/craftroom?id=abc')
-    expect(consumeAuthRedirect()).toBe('/design-systems')
+    expect(consumeAuthRedirect()).toBe('/craftroom')
   })
 
   it('does not store the default redirect', () => {
-    rememberAuthRedirect('/design-systems')
+    rememberAuthRedirect('/craftroom')
 
     expect(sessionStorage.length).toBe(0)
-    expect(consumeAuthRedirect()).toBe('/design-systems')
+    expect(consumeAuthRedirect()).toBe('/craftroom')
   })
 })

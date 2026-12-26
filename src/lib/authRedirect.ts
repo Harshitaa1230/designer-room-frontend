@@ -1,8 +1,6 @@
 const AUTH_REDIRECT_KEY = 'designers-room-auth-redirect'
 
-// Signed-in users land on their saved palettes. This is the personalized home
-// for the account, so it is also the fallback after an interrupted redirect.
-export const DEFAULT_AUTH_REDIRECT = '/design-systems'
+export const DEFAULT_AUTH_REDIRECT = '/craftroom'
 
 export function safeAuthRedirect(value: string | null | undefined): string {
   if (!value || !value.startsWith('/') || value.startsWith('//')) {

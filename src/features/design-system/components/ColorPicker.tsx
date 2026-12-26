@@ -6,11 +6,11 @@ import {
   colorFromHsv,
   colorToHsv,
   formatColorValue,
-  normalizeColor,
   parseColorValue,
   type ColorFormat,
   type HsvValues,
-} from '@dr/color-engine'
+} from '@/lib/palette/color-format'
+import { normalizeHex } from '@/lib/palette/palette'
 import { ICON_BUTTON_CLASS } from '@/features/design-system/components/ui'
 
 const FORMATS: { value: ColorFormat; label: string }[] = [
@@ -50,7 +50,7 @@ export function ColorPicker({ color, readOnly, onChange, label = 'Automatic', si
   const popupRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState<Position | null>(null)
-  const swatch = normalizeColor(color) ?? FALLBACK_COLOR
+  const swatch = normalizeHex(color) ?? FALLBACK_COLOR
 
   useEffect(() => {
     if (!open || readOnly) return
@@ -257,7 +257,7 @@ function ColorPickerPopover({ color, label, onChange, onClose, popupRef, positio
     try {
       setSampling(true)
       const result = await new EyeDropperCtor().open()
-      const normalized = normalizeColor(result.sRGBHex)
+      const normalized = normalizeHex(result.sRGBHex)
       if (normalized) {
         if (colorToHsv(normalized).s <= 0.001) setStoredHue(hue)
         onChange(normalized)

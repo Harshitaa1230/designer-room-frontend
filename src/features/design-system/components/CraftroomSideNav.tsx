@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import {
   Blend,
   CaseSensitive,
   ChevronsLeft,
-  ChevronsRight,
   Component,
   Layers3,
   LayoutGrid,
@@ -114,11 +112,11 @@ export function CraftroomSideNav({
   activeStudio: CraftroomStudio
   onSelect: (studio: CraftroomStudio) => void
 }) {
-  const [collapsed, setCollapsed] = useState(false)
-  const collapseLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const collapsed = false
+  const collapseLabel = 'Collapse sidebar'
 
   return (
-    <aside className={collapsed ? 'craftroom-side-nav is-collapsed' : 'craftroom-side-nav'}>
+    <aside className="craftroom-side-nav">
       <nav
         id="craftroom-studios-nav"
         aria-label="Craftroom studios"
@@ -145,14 +143,14 @@ export function CraftroomSideNav({
       <div className="craftroom-side-nav__footer">
         <button
           type="button"
+          disabled
           aria-label={collapseLabel}
-          aria-expanded={!collapsed}
+          aria-expanded={true}
           aria-controls="craftroom-studios-nav"
           title={collapseLabel}
-          onClick={() => setCollapsed((current) => !current)}
           className="craftroom-side-nav__collapse"
         >
-          {collapsed ? <ChevronsRight aria-hidden="true" /> : <ChevronsLeft aria-hidden="true" />}
+          <ChevronsLeft aria-hidden="true" />
           <span className="craftroom-side-nav__tooltip" aria-hidden="true">
             {collapseLabel}
           </span>

@@ -4,12 +4,6 @@ import './Footer.css'
 
 const footerLinks = [
   {
-    title: 'Design system builder',
-    description: 'Build and manage design systems with shared visual decisions.',
-    label: 'Open builder',
-    to: '/design-systems',
-  },
-  {
     title: 'Design workspace',
     description: 'Create reusable UI components and connect them to your workflow.',
     label: 'Open workspace',

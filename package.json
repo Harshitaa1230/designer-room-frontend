@@ -19,10 +19,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@dr/color-engine": "github:Yash7256/dr-color-engine#48690fcd6986b4ac55a84df532320320975dfaba",
     "@firecms/neat": "^1.1.0",
     "@hookform/resolvers": "^5.9.1",
     "@tanstack/react-query": "^5.104.1",
+    "adaptive-harmony": "1.0.0",
     "axios": "^1.20.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -67,8 +67,5 @@
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.0",
     "vitest": "^5.0.3"
-  },
-  "allowScripts": {
-    "github:Yash7256/dr-color-engine#48690fcd6986b4ac55a84df532320320975dfaba": true
   }
 }
